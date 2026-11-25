@@ -11,7 +11,7 @@ import { createFirestoreStore } from '../src/firebase-store.mjs';
 import { renderGoogleReviewRequestEmail } from '../src/email/render.mjs';
 import { nextPermittedCallTime } from '../src/twilio-automation.mjs';
 
-const env = { FEEDBACK_TOKEN_SECRET: 'review-flow-test-secret', POSTMARK_MOCK_MODE: 'true', PUBLIC_SITE_URL: 'https://stonebellisimollc.com' };
+const env = { FEEDBACK_TOKEN_SECRET: 'review-flow-test-secret', EMAIL_MOCK_MODE: 'true', PUBLIC_SITE_URL: 'https://stonebellisimollc.com' };
 
 function transactionDb(seed = {}) {
   const collections = new Map(Object.entries(seed).map(([name, values]) => [name, new Map(Object.entries(values))]));
@@ -302,7 +302,7 @@ test('L1 pauses review outreach before the due queue is read', async () => {
   assert.equal(reads, 0);
 });
 
-test('an uncertain Postmark write is quarantined and never marked retryable', async () => {
+test('an uncertain Resend write is quarantined and never marked retryable', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('socket closed after request write'); };
   let uncertain = null;
@@ -312,7 +312,7 @@ test('an uncertain Postmark write is quarantined and never marked retryable', as
     reviewRequestDueAt: new Date(Date.now() - 1_000).toISOString()
   };
   try {
-    const result = await processDueFeedbackEmails({ ...env, POSTMARK_MOCK_MODE: 'false', POSTMARK_SERVER_TOKEN: 'test-token' }, {
+    const result = await processDueFeedbackEmails({ ...env, EMAIL_MOCK_MODE: 'false', RESEND_API_KEY: 'test-token' }, {
       store: {
         getDueReviewRequests: async () => [lead], getDueReviewReminders: async () => [],
         claimReviewRequest: async () => true, getLeadById: async () => lead,

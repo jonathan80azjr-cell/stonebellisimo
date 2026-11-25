@@ -2,7 +2,7 @@
 
 > **This is not legal advice.** It is a working checklist prepared for Stone Bellisimo LLC and its New Jersey attorney. The Privacy Policy (`public/privacy/index.html`) and Terms of Use (`public/terms/index.html`) are **drafts pending attorney review**. Nothing in this repo has been determined to comply with any law. Every statement of law below is an item for counsel to confirm, not a conclusion.
 
-Prepared November 1, 2026. Related: [HIGH_SPEED_TO_LEAD.md](./HIGH_SPEED_TO_LEAD.md) (call/text flow and launch gates), [POSTMARK_AUTOMATION.md](./POSTMARK_AUTOMATION.md) (email).
+Prepared November 1, 2026. Related: [HIGH_SPEED_TO_LEAD.md](./HIGH_SPEED_TO_LEAD.md) (call/text flow and launch gates), [EMAIL_AUTOMATION.md](./EMAIL_AUTOMATION.md) (email).
 
 ## (a) What is in place in code
 

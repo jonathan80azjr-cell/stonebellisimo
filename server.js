@@ -56,7 +56,8 @@ if (allowedOrigins.length > 0) {
   }));
 }
 
-app.use(express.json({ limit: '20kb' }));
+// Signed webhooks (Resend) are verified against the exact bytes received.
+app.use(express.json({ limit: '20kb', verify: (req, _res, buffer) => { req.rawBody = buffer.toString('utf8'); } }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 
 app.get('/favicon.ico', (req, res) => {
@@ -195,8 +196,7 @@ function localEnv(req) {
     ENVIRONMENT: isProduction ? 'production' : 'development',
     PUBLIC_SITE_URL: baseUrl,
     APP_BASE_URL: baseUrl,
-    POSTMARK_MOCK_MODE: process.env.POSTMARK_MOCK_MODE || (isProduction ? 'false' : 'true'),
-    POSTMARK_INBOUND_SECRET: process.env.POSTMARK_INBOUND_SECRET || (isProduction ? '' : 'local-dev-inbound-secret'),
+    EMAIL_MOCK_MODE: process.env.EMAIL_MOCK_MODE || (isProduction ? 'false' : 'true'),
     ADMIN_USERNAME: process.env.ADMIN_USERNAME || 'admin',
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || (isProduction ? '' : 'admin'),
     ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET || (isProduction ? '' : 'local-admin-session-secret')
@@ -597,32 +597,17 @@ app.all('/feedback', async (req, res) => {
   }
 });
 
-app.all('/api/postmark/inbound', webhookLimiter, async (req, res) => {
+app.all('/api/resend/webhook', webhookLimiter, async (req, res) => {
   try {
-    const { handlePostmarkInboundRequest } = await automationModule();
+    const { handleResendWebhookRequest } = await automationModule();
     const request = makeFetchRequest(req, {
-      body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body || {}),
+      body: ['GET', 'HEAD'].includes(req.method) ? undefined : (req.rawBody ?? JSON.stringify(req.body || {})),
       contentType: 'application/json'
     });
-    const response = await handlePostmarkInboundRequest(request, localEnv(req), { store: localStore });
+    const response = await handleResendWebhookRequest(request, localEnv(req), { store: localStore });
     await sendFetchResponse(res, response);
   } catch (error) {
-    console.error('Error handling Postmark inbound webhook:', error);
-    res.status(500).json({ success: false, message: 'An internal error occurred.' });
-  }
-});
-
-app.all('/api/postmark/webhook', webhookLimiter, async (req, res) => {
-  try {
-    const { handlePostmarkWebhookRequest } = await automationModule();
-    const request = makeFetchRequest(req, {
-      body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body || {}),
-      contentType: 'application/json'
-    });
-    const response = await handlePostmarkWebhookRequest(request, localEnv(req), { store: localStore });
-    await sendFetchResponse(res, response);
-  } catch (error) {
-    console.error('Error handling Postmark event webhook:', error);
+    console.error('Error handling Resend webhook:', error);
     res.status(500).json({ success: false, message: 'An internal error occurred.' });
   }
 });

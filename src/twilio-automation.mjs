@@ -133,7 +133,7 @@ function twilioAuthorization(env) {
   };
 }
 
-async function postTwilioResource(path, fields, env, fetchImpl) {
+export async function postTwilioResource(path, fields, env, fetchImpl = fetch) {
   const { accountSid, authorization } = twilioAuthorization(env);
   const response = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/${path}.json`, {
     method: 'POST',

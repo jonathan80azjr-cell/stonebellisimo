@@ -217,9 +217,9 @@ await db.collection('analytics_events').doc('conversion_household_stone').delete
 await db.collection('analytics_events').doc('conversion_household_rivera').delete();
 
 const leadEnv = {
-  ENVIRONMENT: 'test', PUBLIC_SITE_URL: 'http://localhost:5000', POSTMARK_MOCK_MODE: 'true',
+  ENVIRONMENT: 'test', PUBLIC_SITE_URL: 'http://localhost:5000', EMAIL_MOCK_MODE: 'true',
   FEEDBACK_TOKEN_SECRET: 'integration-feedback-token-secret', FEEDBACK_BATCH_LIMIT: '10', FEEDBACK_MAX_ATTEMPTS: '3',
-  POSTMARK_FROM_EMAIL: 'admin@stonebellisimollc.com', BUSINESS_REPLY_TO_EMAIL: 'admin@stonebellisimollc.com'
+  EMAIL_FROM: 'admin@stonebellisimollc.com', BUSINESS_REPLY_TO_EMAIL: 'admin@stonebellisimollc.com'
 };
 const dueAt = new Date(Date.now() - 86400000).toISOString();
 for (let index = 1; index <= 3; index += 1) {

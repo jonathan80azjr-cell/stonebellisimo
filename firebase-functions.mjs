@@ -14,8 +14,7 @@ import {
   handleContactRequest,
   handleFeedbackRequest,
   handleGoogleReviewRedirectRequest,
-  handlePostmarkInboundRequest,
-  handlePostmarkWebhookRequest,
+  handleResendWebhookRequest,
   json,
   processDueFeedbackEmails,
   SECURITY_HEADERS
@@ -37,6 +36,12 @@ import {
   handleTwilioVoiceWebhook,
   processDueTwilioFollowups
 } from './src/twilio-automation.mjs';
+import {
+  DEFAULT_WHATSAPP_ALERT_TO,
+  sendLeadWhatsAppAlert,
+  whatsappAlertConfig,
+  whatsappAlertReady
+} from './src/whatsapp-alerts.mjs';
 import { GROWTH_CLIENT } from './src/growth-client-config.mjs';
 import {
   handleAdminAnalytics,
@@ -76,10 +81,9 @@ import {
 
 const BASE_SECRET_NAMES = [
   'SB_PROXY_SECRET',
-  'POSTMARK_SERVER_TOKEN',
+  'RESEND_API_KEY',
+  'RESEND_WEBHOOK_SECRET',
   'FEEDBACK_TOKEN_SECRET',
-  'POSTMARK_INBOUND_SECRET',
-  'POSTMARK_WEBHOOK_SECRET',
   'GOOGLE_MAPS_API_KEY',
   'GOOGLE_MAPS_BROWSER_API_KEY'
 ];
@@ -90,6 +94,8 @@ const BASE_SECRET_PARAMETERS = BASE_SECRET_NAMES.map(name => SECRETS[name]);
 const TWILIO_SECRET_PARAMETERS = TWILIO_SECRET_NAMES.map(name => SECRETS[name]);
 const SITE_API_SECRET_NAMES = [...BASE_SECRET_NAMES, ...TWILIO_SECRET_NAMES];
 const SITE_API_SECRET_PARAMETERS = SITE_API_SECRET_NAMES.map(name => SECRETS[name]);
+// The new-lead trigger also needs Twilio to push the WhatsApp alert.
+const LEAD_ALERT_SECRET_PARAMETERS = SITE_API_SECRET_PARAMETERS;
 const HIGHLEVEL_WEBHOOK_SECRET_NAMES = ['HIGHLEVEL_WEBHOOK_SECRET'];
 const HIGHLEVEL_WEBHOOK_SECRET_PARAMETERS = HIGHLEVEL_WEBHOOK_SECRET_NAMES.map(name => SECRETS[name]);
 const PUBLISHING_SECRET_NAMES = ['HIGHLEVEL_PRIVATE_TOKEN'];
@@ -134,9 +140,8 @@ function runtimeEnv(secretNames = BASE_SECRET_NAMES) {
     ...process.env,
     ENVIRONMENT: process.env.ENVIRONMENT || 'production',
     PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL || 'https://stonebellisimollc.com',
-    POSTMARK_FROM_EMAIL: process.env.POSTMARK_FROM_EMAIL || 'admin@stonebellisimollc.com',
-    POSTMARK_MESSAGE_STREAM: process.env.POSTMARK_MESSAGE_STREAM || 'outbound',
-    POSTMARK_FEEDBACK_REPLY_DOMAIN: process.env.POSTMARK_FEEDBACK_REPLY_DOMAIN || 'stonebellisimollc.com',
+    EMAIL_FROM: process.env.EMAIL_FROM || 'Stone Bellisimo <admin@stonebellisimollc.com>',
+    FEEDBACK_REPLY_DOMAIN: process.env.FEEDBACK_REPLY_DOMAIN || 'reply.stonebellisimollc.com',
     BUSINESS_NOTIFICATION_EMAIL: process.env.BUSINESS_NOTIFICATION_EMAIL || 'cesaryunda@hotmail.com',
     BUSINESS_REPLY_TO_EMAIL: process.env.BUSINESS_REPLY_TO_EMAIL || 'cesaryunda@hotmail.com',
     FEEDBACK_DELAY_DAYS: process.env.FEEDBACK_DELAY_DAYS || '7',
@@ -154,6 +159,11 @@ function runtimeEnv(secretNames = BASE_SECRET_NAMES) {
     OPENAI_VOICE_AGENT_WEBSOCKET_URL: process.env.OPENAI_VOICE_AGENT_WEBSOCKET_URL || '',
     OPENAI_REALTIME_MODEL: process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime-2.1',
     OPENAI_REALTIME_VOICE: process.env.OPENAI_REALTIME_VOICE || 'marin',
+    WHATSAPP_LEAD_ALERTS_ENABLED: process.env.WHATSAPP_LEAD_ALERTS_ENABLED || 'false',
+    WHATSAPP_LEAD_ALERT_TO: process.env.WHATSAPP_LEAD_ALERT_TO || DEFAULT_WHATSAPP_ALERT_TO,
+    TWILIO_WHATSAPP_FROM: process.env.TWILIO_WHATSAPP_FROM || '',
+    TWILIO_WHATSAPP_MESSAGING_SERVICE_SID: process.env.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID || '',
+    TWILIO_WHATSAPP_LEAD_TEMPLATE_SID: process.env.TWILIO_WHATSAPP_LEAD_TEMPLATE_SID || '',
     ...Object.fromEntries(secretNames.map(name => [name, secretValue(name)]))
   };
 }
@@ -177,7 +187,7 @@ function requireProxy(request) {
   // emulator) call this function directly and cannot attach a secret, so a
   // missing secret is expected and allowed. Security is enforced per route
   // downstream: trusted-origin + App Check on public POSTs, Firebase Auth on
-  // /api/admin, shared secrets on /api/postmark, and signed tokens on
+  // /api/admin, signed webhooks on /api/resend, and signed tokens on
   // /feedback. A secret that IS presented must still match, so reinstating a
   // Cloudflare Worker proxy keeps working unchanged.
   if (!provided) return null;
@@ -347,8 +357,7 @@ async function routeRequest(request) {
   }
   if (url.pathname === '/feedback') return handleFeedbackRequest(request, env, { store });
   if (url.pathname === '/api/review/redirect') return handleGoogleReviewRedirectRequest(request, env, { store });
-  if (url.pathname === '/api/postmark/inbound') return handlePostmarkInboundRequest(request, env, { store });
-  if (url.pathname === '/api/postmark/webhook') return handlePostmarkWebhookRequest(request, env, { store });
+  if (url.pathname === '/api/resend/webhook') return handleResendWebhookRequest(request, env, { store });
   if (url.pathname === '/api/performance') return new Response(null, { status: 204, headers: SECURITY_HEADERS });
   return json({ success: false, message: 'Endpoint not found.' }, 404);
 }
@@ -411,17 +420,38 @@ export const summarizeAnalyticsEvent = onDocumentCreated('analytics_events/{even
 // redelivered event finds the slot taken and sends nothing.
 const HOUR_MS = 60 * 60 * 1000;
 
+// Pushes a new inquiry to the owner's WhatsApp. Each recipient claims its own
+// slot first and a failed or uncertain send is recorded, never retried, so a
+// redelivered trigger cannot message him twice.
+async function sendLeadWhatsAppAlerts(lead, env) {
+  const config = whatsappAlertConfig(env);
+  if (!whatsappAlertReady(config)) return;
+  for (const recipient of config.recipients) {
+    const key = `whatsapp_lead:${lead.id}:${recipient.replace(/\D/g, '')}`;
+    if (!await claimNotificationSlot(db, key, COOLDOWNS.perDocument, Date.now())) continue;
+    const record = { leadId: lead.id, to: recipient, templateSid: config.templateSid || null, createdAt: new Date().toISOString() };
+    try {
+      const message = await sendLeadWhatsAppAlert({ lead, env, to: recipient });
+      await db.collection('whatsapp_alerts').doc(key.replace(/:/g, '_')).set({ ...record, status: message.status || 'queued', messageSid: message.sid || null });
+    } catch (error) {
+      console.error(JSON.stringify({ message: 'WhatsApp lead alert failed', leadId: lead.id, error: error?.message || String(error) }));
+      await db.collection('whatsapp_alerts').doc(key.replace(/:/g, '_')).set({ ...record, status: 'failed', error: String(error?.message || error).slice(0, 500) })
+        .catch(() => {});
+    }
+  }
+}
+
 export const notifyNewLead = onDocumentCreated({
   document: 'leads/{leadId}',
   retry: true,
-  secrets: BASE_SECRET_PARAMETERS
+  secrets: LEAD_ALERT_SECRET_PARAMETERS
 }, async event => {
   const data = event.data?.data();
   if (!data) return;
   // QA submissions are already hidden from reporting; they should not ring phones either.
   if (data.attribution?.trafficClass === 'test') return;
   const lead = { ...data, id: event.params.leadId };
-  const env = runtimeEnv();
+  const env = runtimeEnv(SITE_API_SECRET_NAMES);
   if (await claimNotificationSlot(db, `lead:${event.params.leadId}`, COOLDOWNS.perDocument, Date.now())) {
     await sendAdminNotification({
       env,
@@ -435,7 +465,9 @@ export const notifyNewLead = onDocumentCreated({
     });
   }
 
-  // Queued after the staff email so a follow-up problem never delays it. Queueing is
+  await sendLeadWhatsAppAlerts(lead, env);
+
+  // Queued after the staff alerts so a follow-up problem never delays them. Queueing is
   // idempotent, so a retried event (the email slot is already claimed) only retries this.
   const followup = await enqueueLeadFollowup(db, lead, env);
   if (followup.queued) {

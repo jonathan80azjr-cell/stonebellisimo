@@ -92,7 +92,14 @@ test('only delivery failures that need a human are escalated', () => {
   assert.equal(isDeliveryProblem({ eventType: 'SpamComplaint' }), true);
   assert.equal(isDeliveryProblem({ eventType: 'SubscriptionChange' }), true);
 
-  // Postmark retries transient bounces on its own; only hard failures alert.
+  assert.equal(isDeliveryProblem({ eventType: 'Suppressed' }), true);
+  assert.equal(isDeliveryProblem({ eventType: 'Failed' }), true);
+  assert.equal(isDeliveryProblem({ eventType: 'DeliveryDelayed' }), false);
+
+  // Transient bounces are retried by the provider; only hard failures alert.
+  assert.equal(isDeliveryProblem({ eventType: 'Bounce', bounceType: 'Transient' }), false);
+  assert.equal(isDeliveryProblem({ eventType: 'Bounce', bounceType: 'Permanent' }), true);
+  // Events recorded before the Resend move keep their old payload shape.
   assert.equal(isDeliveryProblem({ eventType: 'Bounce', rawJson: '{"Type":"Transient"}' }), false);
   assert.equal(isDeliveryProblem({ eventType: 'Bounce', rawJson: '{"Type":"HardBounce"}' }), true);
   // Unparseable payloads must not crash the trigger.
@@ -220,7 +227,7 @@ test('a notification slot is claimed once per cooldown window', async () => {
 test('sending an alert never throws and records one event for the group', async () => {
   const saved = [];
   const store = { saveEmailEvent: async event => { saved.push(event); } };
-  const env = { ...ENV, POSTMARK_MOCK_MODE: 'true' };
+  const env = { ...ENV, EMAIL_MOCK_MODE: 'true' };
 
   const result = await sendAdminNotification({
     env,
@@ -246,7 +253,7 @@ test('sending an alert never throws and records one event for the group', async 
   assert.equal(leadAlert.sent, true);
   assert.equal(saved[1].recipient, [...ADMIN_EMAILS, 'cesaryunda@hotmail.com'].join(', '));
 
-  // Once Postmark accepts the alert, an audit-store outage must not turn it
+  // Once Resend accepts the alert, an audit-store outage must not turn it
   // into a retryable send and duplicate the owner notification.
   const failing = { saveEmailEvent: async () => { throw new Error('firestore down'); } };
   const failed = await sendAdminNotification({

@@ -7,6 +7,7 @@ import {
   renderFollowUpStatusEmail,
   renderImmediateConfirmationEmail
 } from '../src/email/render.mjs';
+import { sendResendEmail } from '../src/lead-automation.mjs';
 
 dotenv.config();
 
@@ -58,60 +59,22 @@ async function writePreview(name, email) {
   return { htmlPath, textPath };
 }
 
-async function sendPostmarkEmail(email, { to, tag }) {
-  const token = requiredEnv('POSTMARK_SERVER_TOKEN');
-  const from = optionalEnv('POSTMARK_FROM_EMAIL', 'admin@stonebellisimollc.com');
-  const replyTo = optionalEnv('BUSINESS_REPLY_TO_EMAIL', 'cesaryunda@hotmail.com');
-  const messageStream = optionalEnv('POSTMARK_MESSAGE_STREAM', 'outbound');
-
-  const response = await fetch('https://api.postmarkapp.com/email', {
-    method: 'POST',
-    headers: {
-      accept: 'application/json',
-      'content-type': 'application/json',
-      'x-postmark-server-token': token
-    },
-    body: JSON.stringify({
-      From: from,
-      To: to,
-      ReplyTo: replyTo,
-      Subject: `[Test] ${email.subject}`,
-      HtmlBody: email.html,
-      TextBody: email.text,
-      MessageStream: messageStream,
-      TrackOpens: false,
-      Metadata: {
-        email_type: tag,
-        source: 'email_preview_script'
-      }
-    })
+async function sendTestEmail(email, { to, tag }) {
+  requiredEnv('RESEND_API_KEY');
+  return sendResendEmail({ ...process.env, ENVIRONMENT: 'production', EMAIL_MOCK_MODE: 'false' }, {
+    to,
+    replyTo: optionalEnv('BUSINESS_REPLY_TO_EMAIL', 'cesaryunda@hotmail.com'),
+    subject: `[Test] ${email.subject}`,
+    html: email.html,
+    text: email.text,
+    metadata: { email_type: tag, source: 'email_preview_script' }
   });
-
-  const responseText = await response.text();
-  let responseJson = null;
-  try {
-    responseJson = responseText ? JSON.parse(responseText) : null;
-  } catch {
-    responseJson = null;
-  }
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      throw new Error(
-        'Postmark rejected POSTMARK_SERVER_TOKEN. Copy the Server API token from the same Postmark server that owns the outbound message stream, then update .env and rerun this command.'
-      );
-    }
-
-    throw new Error(`Postmark returned ${response.status}: ${responseText}`);
-  }
-
-  return responseJson;
 }
 
 async function main() {
   const type = argValue('--type', 'both');
   const shouldSend = process.argv.includes('--send');
-  const to = process.env.POSTMARK_TEST_EMAIL || '';
+  const to = process.env.EMAIL_TEST_TO || '';
   const lead = sampleLead(to);
   const baseUrl = optionalEnv('PUBLIC_SITE_URL', optionalEnv('APP_BASE_URL', 'https://stonebellisimollc.com'));
 
@@ -137,15 +100,13 @@ async function main() {
     console.log(`Text preview: ${paths.textPath}`);
 
     if (shouldSend) {
-      const recipient = requiredEnv('POSTMARK_TEST_EMAIL');
-      const result = await sendPostmarkEmail(email, {
+      const recipient = requiredEnv('EMAIL_TEST_TO');
+      const result = await sendTestEmail(email, {
         to: recipient,
         tag: name === 'feedback' ? 'feedback_request_test' : name === 'follow_up_status' ? 'follow_up_status_test' : 'immediate_confirmation_test'
       });
       console.log(`Sent ${name} test email to ${recipient}`);
-      if (result?.MessageID || result?.MessageId) {
-        console.log(`Message ID: ${result.MessageID || result.MessageId}`);
-      }
+      if (result?.messageId) console.log(`Message ID: ${result.messageId}`);
     }
   }
 }

@@ -43,7 +43,6 @@ export const CONSENT_COPY = Object.freeze({
   [AI_CALL_CONSENT_VERSION]: 'I agree to receive a call from Stone Bellisimo LLC’s AI voice assistant, which uses an artificial voice, about this inquiry at the phone number I provided. The call will be transcribed and shared with our team. Consent is not a condition of purchase.',
   [SMS_CONSENT_VERSION]: 'I agree to receive text messages from Stone Bellisimo LLC about this inquiry at the phone number I provided. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase.'
 });
-const POSTMARK_BODY_LIMIT = 256 * 1024;
 const DEFAULT_FEEDBACK_DELAY_DAYS = 3;
 const DEFAULT_TOKEN_TTL_DAYS = 90;
 const DEFAULT_REVIEW_TOKEN_TTL_DAYS = 90;
@@ -439,7 +438,7 @@ async function verifyFeedbackToken(token, env) {
 }
 
 async function hashIp(ip, env) {
-  const secret = getEnv(env, 'FEEDBACK_TOKEN_SECRET') || getEnv(env, 'POSTMARK_INBOUND_SECRET') || 'stonebellisimo-local-ip-hash';
+  const secret = getEnv(env, 'FEEDBACK_TOKEN_SECRET') || 'stonebellisimo-local-ip-hash';
   return sha256Hex(`${secret}:${ip}`);
 }
 
@@ -695,7 +694,7 @@ export function createD1Store(db) {
         event.subject || null,
         event.status,
         event.messageStream || null,
-        event.postmarkMessageId || null,
+        event.providerMessageId || event.postmarkMessageId || null,
         event.error || null,
         event.payloadJson || null,
         event.createdAt || nowIso()
@@ -714,7 +713,7 @@ export function createD1Store(db) {
       `).bind(
         event.id || randomId('inbound_event'),
         event.leadId || null,
-        event.postmarkMessageId || null,
+        event.providerMessageId || event.postmarkMessageId || null,
         event.fromEmail || null,
         event.mailboxHash || null,
         event.subject || null,
@@ -750,39 +749,62 @@ export function getStore(env, options = {}) {
   return createD1Store(env?.LEADS_DB);
 }
 
-function postmarkMessageStream(env) {
-  return getEnv(env, 'POSTMARK_MESSAGE_STREAM', 'outbound');
+const EMAIL_PROVIDER = 'resend';
+const RESEND_API_BASE = 'https://api.resend.com';
+const DEFAULT_FROM_EMAIL = 'Stone Bellisimo <admin@stonebellisimollc.com>';
+
+function emailFromAddress(env) {
+  return getEnv(env, 'EMAIL_FROM', DEFAULT_FROM_EMAIL);
 }
 
-function isPostmarkMockMode(env) {
-  const explicit = getEnv(env, 'POSTMARK_MOCK_MODE').toLowerCase();
+function isEmailMockMode(env) {
+  const explicit = getEnv(env, 'EMAIL_MOCK_MODE').toLowerCase();
   if (explicit === 'true' || explicit === '1') return true;
   if (explicit === 'false' || explicit === '0') return false;
-  return !isProductionEnv(env) && !getEnv(env, 'POSTMARK_SERVER_TOKEN');
+  return !isProductionEnv(env) && !getEnv(env, 'RESEND_API_KEY');
 }
 
-async function sendPostmarkEmail(env, email) {
-  const fromEmail = getEnv(env, 'POSTMARK_FROM_EMAIL', 'admin@stonebellisimollc.com');
-  const messageStream = postmarkMessageStream(env);
+function splitRecipients(value) {
+  const list = Array.isArray(value) ? value : String(value || '').split(',');
+  return [...new Set(list.map(item => String(item || '').trim()).filter(Boolean))];
+}
+
+// Resend tags only accept ASCII letters, numbers, underscores and dashes.
+function resendTagPart(value) {
+  return String(value ?? '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 256);
+}
+
+export function resendTags(metadata = {}) {
+  return Object.entries(metadata)
+    .filter(([name, value]) => name && value !== undefined && value !== null && value !== '')
+    .slice(0, 10)
+    .map(([name, value]) => ({ name: resendTagPart(name), value: resendTagPart(value) }))
+    .filter(tag => tag.name && tag.value);
+}
+
+export function buildResendPayload(env, email) {
   const payload = {
-    From: fromEmail,
-    To: email.to,
-    Subject: email.subject,
-    HtmlBody: email.html,
-    TextBody: email.text,
-    MessageStream: messageStream,
-    TrackOpens: false,
-    Metadata: email.metadata || {}
+    from: emailFromAddress(env),
+    to: splitRecipients(email.to),
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    tags: resendTags(email.metadata || {})
   };
+  const replyTo = splitRecipients(email.replyTo);
+  if (replyTo.length) payload.reply_to = replyTo;
+  return payload;
+}
 
-  if (email.replyTo) payload.ReplyTo = email.replyTo;
+export async function sendResendEmail(env, email, fetchImpl = fetch) {
+  const payload = buildResendPayload(env, email);
+  if (!payload.to.length) throw new Error('Email has no recipients.');
 
-  if (isPostmarkMockMode(env)) {
-    console.info('Mock Postmark email:', {
-      to: payload.To,
-      subject: payload.Subject,
-      stream: payload.MessageStream,
-      metadata: payload.Metadata
+  if (isEmailMockMode(env)) {
+    console.info('Mock Resend email:', {
+      to: payload.to,
+      subject: payload.subject,
+      tags: payload.tags
     });
     return {
       ok: true,
@@ -791,24 +813,29 @@ async function sendPostmarkEmail(env, email) {
     };
   }
 
-  const token = getEnv(env, 'POSTMARK_SERVER_TOKEN');
-  if (!token) {
-    throw new Error('POSTMARK_SERVER_TOKEN is not configured.');
+  const apiKey = getEnv(env, 'RESEND_API_KEY');
+  if (!apiKey) {
+    throw new Error('RESEND_API_KEY is not configured.');
   }
+
+  const headers = {
+    'content-type': 'application/json',
+    accept: 'application/json',
+    authorization: `Bearer ${apiKey}`
+  };
+  // Resend drops a repeat of the same key for 24 hours, which makes a retry
+  // after a lost response safe for callers that can name the send.
+  if (email.idempotencyKey) headers['idempotency-key'] = String(email.idempotencyKey).slice(0, 256);
 
   let response;
   try {
-    response = await fetch('https://api.postmarkapp.com/email', {
+    response = await fetchImpl(`${RESEND_API_BASE}/emails`, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'accept': 'application/json',
-        'x-postmark-server-token': token
-      },
+      headers,
       body: JSON.stringify(payload)
     });
   } catch (cause) {
-    const error = new Error(`Postmark delivery outcome is uncertain: ${cause?.message || 'network failure'}`);
+    const error = new Error(`Resend delivery outcome is uncertain: ${cause?.message || 'network failure'}`);
     error.uncertainWrite = true;
     throw error;
   }
@@ -820,22 +847,22 @@ async function sendPostmarkEmail(env, email) {
     if (response.ok) {
       return { ok: true, mock: false, messageId: null, response: null };
     }
-    const error = new Error(`Postmark delivery outcome is uncertain: ${cause?.message || 'response read failure'}`);
+    const error = new Error(`Resend delivery outcome is uncertain: ${cause?.message || 'response read failure'}`);
     error.uncertainWrite = response.status >= 500;
     throw error;
   }
   let responseJson = null;
   try {
     responseJson = responseText ? JSON.parse(responseText) : null;
-  } catch (error) {
+  } catch {
     responseJson = null;
   }
 
   if (!response.ok) {
-    const error = new Error(`Postmark returned ${response.status}: ${responseText.slice(0, 500)}`);
-    // A validation/authentication response is a definitive rejection. A 5xx
-    // can arrive after an upstream accepted the message, so retrying it would
-    // risk sending the same review request twice.
+    const error = new Error(`Resend returned ${response.status}: ${(responseJson?.message || responseText).slice(0, 500)}`);
+    // Validation, auth and rate-limit responses are definitive rejections. A 5xx
+    // can arrive after the message was accepted, so retrying it would risk
+    // sending the same customer email twice.
     error.uncertainWrite = response.status >= 500;
     throw error;
   }
@@ -843,15 +870,15 @@ async function sendPostmarkEmail(env, email) {
   return {
     ok: true,
     mock: false,
-    messageId: responseJson?.MessageID || responseJson?.MessageId || null,
+    messageId: responseJson?.id || null,
     response: responseJson
   };
 }
 
-export async function sendAndRecordEmail({ env, store, lead, eventType, email }) {
+export async function sendAndRecordEmail({ env, store, lead, eventType, email, fetchImpl = fetch }) {
   const createdAt = nowIso();
   try {
-    const result = await sendPostmarkEmail(env, email);
+    const result = await sendResendEmail(env, email, fetchImpl);
     try {
       await store.saveEmailEvent({
         leadId: lead?.id,
@@ -859,15 +886,15 @@ export async function sendAndRecordEmail({ env, store, lead, eventType, email })
         recipient: email.to,
         subject: email.subject,
         status: result.mock ? 'mock_sent' : 'sent',
-        messageStream: postmarkMessageStream(env),
-        postmarkMessageId: result.messageId,
+        provider: EMAIL_PROVIDER,
+        providerMessageId: result.messageId,
         payloadJson: safeJsonStringify({ response: result.response || null, metadata: email.metadata || {} }),
         createdAt
       });
     } catch (recordError) {
       // The provider already accepted the email. Failing the request here
       // would make the scheduler retry a customer-facing message.
-      console.error('Failed to record accepted Postmark delivery:', recordError?.message || recordError);
+      console.error('Failed to record accepted email delivery:', recordError?.message || recordError);
     }
     return result;
   } catch (error) {
@@ -878,13 +905,13 @@ export async function sendAndRecordEmail({ env, store, lead, eventType, email })
         recipient: email.to,
         subject: email.subject,
         status: error?.uncertainWrite ? 'uncertain' : 'failed',
-        messageStream: postmarkMessageStream(env),
-        error: error?.message || 'Unknown Postmark error.',
+        provider: EMAIL_PROVIDER,
+        error: error?.message || 'Unknown email provider error.',
         payloadJson: safeJsonStringify({ metadata: email.metadata || {} }),
         createdAt
       });
     } catch (recordError) {
-      console.error('Failed to record Postmark delivery error:', recordError?.message || recordError);
+      console.error('Failed to record email delivery error:', recordError?.message || recordError);
     }
     throw error;
   }
@@ -1127,6 +1154,7 @@ export async function handleContactRequest(request, env, options = {}) {
         ...confirmationEmail,
         to: lead.email,
         replyTo: getEnv(env, 'BUSINESS_REPLY_TO_EMAIL', BUSINESS_INFO.email),
+        idempotencyKey: `immediate_confirmation/${lead.id}`,
         metadata: {
           lead_id: lead.id,
           email_type: 'immediate_confirmation'
@@ -1135,7 +1163,7 @@ export async function handleContactRequest(request, env, options = {}) {
     });
     await store.markImmediateEmailSent(lead.id, nowIso(), result.messageId);
   } catch (error) {
-    console.error('Immediate Postmark email failed:', error?.message || error);
+    console.error('Immediate confirmation email failed:', error?.message || error);
   }
 
   if (!createWithAnalytics && options.recordAnalytics && attribution) {
@@ -1157,12 +1185,10 @@ export async function handleContactRequest(request, env, options = {}) {
   return json({ success: true, message: 'Thank you for your request! We will be in touch shortly.' });
 }
 
+// Replies land on a subdomain whose MX points at Resend, so the root domain's
+// existing mail routing is untouched.
 function getFeedbackReplyDomain(env) {
-  const configured = getEnv(env, 'POSTMARK_FEEDBACK_REPLY_DOMAIN');
-  if (configured) return configured.replace(/^@/, '');
-
-  const fromEmail = getEnv(env, 'POSTMARK_FROM_EMAIL', 'admin@stonebellisimollc.com');
-  return fromEmail.split('@')[1] || 'stonebellisimollc.com';
+  return getEnv(env, 'FEEDBACK_REPLY_DOMAIN', 'reply.stonebellisimollc.com').replace(/^@/, '');
 }
 
 export function getFeedbackReplyTo(env, lead) {
@@ -1470,77 +1496,139 @@ export async function handleFeedbackRequest(request, env, options = {}) {
   return renderThanksPage();
 }
 
-async function authorizePostmarkWebhook(request, env, secretName = 'POSTMARK_INBOUND_SECRET') {
-  const expected = getEnv(env, secretName) || (secretName !== 'POSTMARK_INBOUND_SECRET' ? getEnv(env, 'POSTMARK_INBOUND_SECRET') : '');
-  if (!expected) return false;
+const RESEND_SIGNATURE_TOLERANCE_SECONDS = 5 * 60;
 
-  const url = new URL(request.url);
-  const candidates = [
-    request.headers.get('x-postmark-webhook-secret'),
-    request.headers.get('x-postmark-inbound-secret'),
-    request.headers.get('x-webhook-secret'),
-    url.searchParams.get('secret')
-  ].filter(Boolean);
-
-  return candidates.some(candidate => timingSafeEqual(candidate, expected));
+function base64ToBytes(value) {
+  const binary = atob(String(value || ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
 }
 
-function parseLeadReference(payload) {
-  const candidates = [];
-  const mailboxHash = normalizeText(payload.MailboxHash, 240);
-  if (mailboxHash) candidates.push(mailboxHash);
+function bytesToBase64(bytes) {
+  let binary = '';
+  for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
 
-  const recipientFields = [
-    payload.To,
-    payload.OriginalRecipient,
-    payload.DeliveredTo,
-    payload.Recipient
-  ];
+// Resend signs webhooks with Svix: HMAC-SHA256 over "id.timestamp.rawBody",
+// keyed with the base64 part of the whsec_ secret, sent as "v1,<sig>" entries.
+export async function signResendWebhook(secret, id, timestamp, rawBody) {
+  const keyBytes = base64ToBytes(String(secret).replace(/^whsec_/, ''));
+  const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(`${id}.${timestamp}.${rawBody}`));
+  return bytesToBase64(signature);
+}
 
-  for (const recipient of recipientFields) {
-    if (typeof recipient === 'string') candidates.push(recipient);
+export async function verifyResendWebhook(rawBody, headers, secret, nowMs = Date.now()) {
+  if (!secret) return false;
+  const id = headers.get('svix-id') || headers.get('webhook-id');
+  const timestamp = headers.get('svix-timestamp') || headers.get('webhook-timestamp');
+  const signatureHeader = headers.get('svix-signature') || headers.get('webhook-signature');
+  if (!id || !timestamp || !signatureHeader) return false;
+  const seconds = Number(timestamp);
+  if (!Number.isFinite(seconds) || Math.abs(nowMs / 1000 - seconds) > RESEND_SIGNATURE_TOLERANCE_SECONDS) return false;
+
+  let expected;
+  try {
+    expected = await signResendWebhook(secret, id, timestamp, rawBody);
+  } catch {
+    return false;
   }
+  return signatureHeader.split(' ').some(entry => {
+    const [version, signature] = entry.split(',');
+    return version === 'v1' && signature && timingSafeEqual(signature, expected);
+  });
+}
 
-  if (Array.isArray(payload.Recipients)) {
-    for (const recipient of payload.Recipients) {
-      if (typeof recipient === 'string') candidates.push(recipient);
-      if (recipient?.Email) candidates.push(recipient.Email);
-    }
-  }
-
-  const pattern = /(feedback|review)\+([a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*)\.([a-f0-9]{12,64})@|^([a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*)\.([a-f0-9]{12,64})$/i;
-  for (const candidate of candidates) {
-    const match = String(candidate).match(pattern);
+function parseLeadReference(recipients = []) {
+  const pattern = /(feedback|review)\+([a-zA-Z0-9_-]+(?:-[a-zA-Z0-9_-]+)*)\.([a-f0-9]{12,64})@/i;
+  for (const candidate of recipients) {
+    const match = String(candidate || '').match(pattern);
     if (match) {
       return {
-        type: match[1] || 'feedback',
-        leadId: match[2] || match[4],
-        tokenRef: (match[3] || match[5]).toLowerCase(),
-        mailboxHash
+        type: match[1].toLowerCase(),
+        leadId: match[2],
+        tokenRef: match[3].toLowerCase()
       };
     }
   }
-
-  return { mailboxHash };
+  return {};
 }
 
 function stripHtml(value = '') {
   return String(value)
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<blockquote[\s\S]*?<\/blockquote>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/[ \t]+/g, ' ')
     .trim();
 }
 
-function extractInboundText(payload) {
-  return normalizeText(
-    payload.StrippedTextReply ||
-      payload.TextBody ||
-      stripHtml(payload.HtmlBody || ''),
-    FIELD_LIMITS.comment,
-    { preserveLines: true }
-  );
+function decodeDataUri(value = '') {
+  const match = String(value).match(/^data:([^,]*?),(.*)$/s);
+  if (!match) return String(value);
+  try {
+    if (/;base64/i.test(match[1])) return new TextDecoder().decode(base64ToBytes(match[2]));
+    return decodeURIComponent(match[2]);
+  } catch {
+    return '';
+  }
+}
+
+// Customers reply on top of our email, so everything from the first quote
+// marker down is our own message (which contains rating digits) and must not
+// be parsed as their answer.
+const QUOTE_MARKERS = [
+  /^On .+wrote:\s*$/i,
+  /^-{2,}\s*Original Message\s*-{2,}/i,
+  /^_{10,}/,
+  /^From:\s.+/i,
+  /^Sent from my /i,
+  /^>/
+];
+
+export function stripQuotedReply(text = '') {
+  const lines = String(text).replace(/\r\n/g, '\n').split('\n');
+  const kept = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index].trim();
+    const twoLines = `${line}\n${(lines[index + 1] || '').trim()}`;
+    if (QUOTE_MARKERS.some(marker => marker.test(line)) || /^On .+\n.*wrote:\s*$/i.test(twoLines)) break;
+    kept.push(lines[index]);
+  }
+  return kept.join('\n').trim();
+}
+
+function emailAddressOf(value = '') {
+  const text = String(value || '');
+  const bracketed = text.match(/<([^>]+)>/);
+  return (bracketed ? bracketed[1] : text).trim() || null;
+}
+
+export function normalizeResendInboundEmail(data = {}, content = {}) {
+  const html = content.html ? (content.html_format === 'data_uri' || /^data:/i.test(content.html) ? decodeDataUri(content.html) : content.html) : '';
+  const fullText = content.text || stripHtml(html);
+  const recipients = [
+    ...(Array.isArray(data.to) ? data.to : []),
+    ...(Array.isArray(data.received_for) ? data.received_for : []),
+    ...(Array.isArray(content.to) ? content.to : []),
+    ...(Array.isArray(content.received_for) ? content.received_for : [])
+  ].map(emailAddressOf).filter(Boolean);
+  return {
+    messageId: data.email_id || content.id || null,
+    fromEmail: emailAddressOf(content.from || data.from),
+    subject: content.subject || data.subject || null,
+    recipients: [...new Set(recipients)],
+    text: normalizeText(stripQuotedReply(fullText), FIELD_LIMITS.comment, { preserveLines: true })
+  };
 }
 
 function extractRatingAndComment(text) {
@@ -1555,34 +1643,26 @@ function extractRatingAndComment(text) {
   return { rating, comment };
 }
 
-export async function handlePostmarkInboundRequest(request, env, options = {}) {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
-  if (request.method !== 'POST') return methodNotAllowed(['POST', 'OPTIONS']);
-
-  if (!(await authorizePostmarkWebhook(request, env, 'POSTMARK_INBOUND_SECRET'))) {
-    return json({ success: false, message: 'Unauthorized.' }, 401);
-  }
-
-  const { body: payload, error, status } = await readJson(request, POSTMARK_BODY_LIMIT);
-  if (error) return json({ success: false, message: error }, status);
-
-  const store = getStore(env, options);
+// Shared by the Resend received-email webhook and tests. `inbound` is the
+// provider-neutral shape from normalizeResendInboundEmail.
+export async function processInboundReply({ inbound, env, store, request, eventId = null }) {
   const receivedAt = nowIso();
-  const rawJson = safeJsonStringify(payload, 60000);
-  const reference = parseLeadReference(payload || {});
+  const reference = parseLeadReference(inbound.recipients || []);
   const inboundBase = {
-    postmarkMessageId: payload?.MessageID || payload?.MessageId || null,
-    fromEmail: payload?.FromFull?.Email || payload?.From || null,
-    mailboxHash: reference.mailboxHash || null,
-    subject: payload?.Subject || null,
-    rawJson,
+    ...(eventId ? { id: eventId } : {}),
+    provider: EMAIL_PROVIDER,
+    providerMessageId: inbound.messageId || null,
+    fromEmail: inbound.fromEmail || null,
+    subject: inbound.subject || null,
+    bodyText: inbound.text || '',
+    rawJson: safeJsonStringify({ recipients: inbound.recipients || [], subject: inbound.subject, from: inbound.fromEmail }, 60000),
     receivedAt,
     createdAt: receivedAt
   };
 
   if (!reference.leadId || !reference.tokenRef) {
     await store.saveInboundEvent({ ...inboundBase, status: 'unmatched' });
-    return json({ success: true, message: 'Inbound message acknowledged.' });
+    return { status: 'unmatched' };
   }
 
   const lead = await store.getLeadById(reference.leadId);
@@ -1590,16 +1670,21 @@ export async function handlePostmarkInboundRequest(request, env, options = {}) {
   const tokenExpiresAt = reference.type === 'review' ? lead?.reviewRequestTokenExpiresAt : lead?.replyTokenExpiresAt;
   if (!lead || !String(tokenHash || '').toLowerCase().startsWith(reference.tokenRef)) {
     await store.saveInboundEvent({ ...inboundBase, leadId: reference.leadId, status: 'invalid_reference' });
-    return json({ success: true, message: 'Inbound message acknowledged.' });
+    return { status: 'invalid_reference' };
   }
 
   if (tokenExpiresAt && Date.now() > new Date(tokenExpiresAt).getTime()) {
     await store.saveInboundEvent({ ...inboundBase, leadId: lead.id, status: 'expired_reference' });
-    return json({ success: true, message: 'Inbound message acknowledged.' });
+    return { status: 'expired_reference' };
   }
 
-  const inboundText = extractInboundText(payload || {});
+  const inboundText = inbound.text || '';
   const parsed = extractRatingAndComment(inboundText);
+  const rawMetadataJson = safeJsonStringify({
+    providerMessageId: inboundBase.providerMessageId,
+    fromEmail: inboundBase.fromEmail,
+    subject: inboundBase.subject
+  });
 
   if (parsed.rating) {
     const feedback = {
@@ -1608,17 +1693,14 @@ export async function handlePostmarkInboundRequest(request, env, options = {}) {
       comment: parsed.comment,
       source: 'email_reply',
       receivedAt,
-      rawMetadataJson: safeJsonStringify({
-        postmarkMessageId: inboundBase.postmarkMessageId,
-        fromEmail: inboundBase.fromEmail,
-        subject: inboundBase.subject
-      })
+      rawMetadataJson
     };
     const saved = await store.saveFeedback(feedback);
     if (store.markReviewRequestReplied) await store.markReviewRequestReplied(lead.id, receivedAt);
-    await store.saveInboundEvent({ ...inboundBase, leadId: lead.id, rating: parsed.rating, status: saved.accepted ? 'parsed' : 'duplicate' });
+    const status = saved.accepted ? 'parsed' : 'duplicate';
+    await store.saveInboundEvent({ ...inboundBase, leadId: lead.id, rating: parsed.rating, status });
     if (saved.accepted) await notifyBusinessOfFeedback({ env, store, lead, feedback, request });
-    return json({ success: true, message: 'Feedback reply received.' });
+    return { status };
   }
 
   const feedback = {
@@ -1627,19 +1709,118 @@ export async function handlePostmarkInboundRequest(request, env, options = {}) {
     comment: inboundText,
     source: 'email_reply_unparsed',
     receivedAt,
-    rawMetadataJson: safeJsonStringify({
-      postmarkMessageId: inboundBase.postmarkMessageId,
-      fromEmail: inboundBase.fromEmail,
-      subject: inboundBase.subject
-    })
+    rawMetadataJson
   };
   const saved = await store.saveUnparsedFeedback(feedback);
   // An email reply is a response to the review invitation even when it does
   // not contain a parseable rating. It must suppress the one reminder.
   if (store.markReviewRequestReplied) await store.markReviewRequestReplied(lead.id, receivedAt);
-  await store.saveInboundEvent({ ...inboundBase, leadId: lead.id, status: saved.accepted ? 'unparsed' : 'duplicate' });
+  const status = saved.accepted ? 'unparsed' : 'duplicate';
+  await store.saveInboundEvent({ ...inboundBase, leadId: lead.id, status });
   if (saved.accepted) await notifyBusinessOfFeedback({ env, store, lead, feedback, request });
-  return json({ success: true, message: 'Feedback reply received for review.' });
+  return { status };
+}
+
+async function fetchResendReceivedEmail(emailId, env, fetchImpl = fetch) {
+  const apiKey = getEnv(env, 'RESEND_API_KEY');
+  if (!apiKey) throw new Error('RESEND_API_KEY is not configured.');
+  const response = await fetchImpl(`${RESEND_API_BASE}/emails/receiving/${encodeURIComponent(emailId)}`, {
+    headers: { authorization: `Bearer ${apiKey}`, accept: 'application/json' }
+  });
+  if (!response.ok) throw new Error(`Resend received-email lookup failed (${response.status}).`);
+  return response.json();
+}
+
+function tagValue(tags, name) {
+  if (Array.isArray(tags)) return tags.find(tag => tag?.name === name)?.value || null;
+  if (tags && typeof tags === 'object') return tags[name] || null;
+  return null;
+}
+
+// Provider event names mapped onto the delivery types the staff alerts use.
+const RESEND_DELIVERY_EVENT_TYPES = Object.freeze({
+  'email.sent': 'Sent',
+  'email.delivered': 'Delivery',
+  'email.delivery_delayed': 'DeliveryDelayed',
+  'email.bounced': 'Bounce',
+  'email.complained': 'SpamComplaint',
+  'email.suppressed': 'Suppressed',
+  'email.failed': 'Failed',
+  'email.opened': 'Open',
+  'email.clicked': 'Click'
+});
+
+export function normalizeResendDeliveryEvent(payload = {}, eventId = null) {
+  const data = payload.data || {};
+  const recipients = Array.isArray(data.to) ? data.to : [data.to].filter(Boolean);
+  return {
+    ...(eventId ? { id: eventId } : {}),
+    provider: EMAIL_PROVIDER,
+    leadId: tagValue(data.tags, 'lead_id') || tagValue(data.tags, 'leadId'),
+    eventType: RESEND_DELIVERY_EVENT_TYPES[payload.type] || payload.type || null,
+    bounceType: data.bounce?.type || null,
+    reason: data.bounce?.message || data.failed?.reason || data.suppressed?.message || null,
+    messageId: data.email_id || null,
+    recipient: recipients.join(', ') || null,
+    rawJson: safeJsonStringify(payload, 60000)
+  };
+}
+
+const RESEND_WEBHOOK_BODY_LIMIT = 256 * 1024;
+
+// One endpoint for every Resend webhook: received replies plus delivery events.
+export async function handleResendWebhookRequest(request, env, options = {}) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+  if (request.method !== 'POST') return methodNotAllowed(['POST', 'OPTIONS']);
+
+  if (Number(request.headers.get('content-length') || 0) > RESEND_WEBHOOK_BODY_LIMIT) {
+    return json({ success: false, message: 'Request is too large.' }, 413);
+  }
+  const rawBody = await request.text();
+  if (rawBody.length > RESEND_WEBHOOK_BODY_LIMIT) {
+    return json({ success: false, message: 'Request is too large.' }, 413);
+  }
+  if (!(await verifyResendWebhook(rawBody, request.headers, getEnv(env, 'RESEND_WEBHOOK_SECRET'), options.nowMs))) {
+    return json({ success: false, message: 'Unauthorized.' }, 401);
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return json({ success: false, message: 'Invalid JSON request.' }, 400);
+  }
+
+  const store = getStore(env, options);
+  const deliveryId = request.headers.get('svix-id') || request.headers.get('webhook-id');
+  const eventId = deliveryId ? `resend_${String(deliveryId).replace(/[^A-Za-z0-9_-]/g, '_')}` : null;
+
+  if (payload?.type === 'email.received') {
+    const emailId = payload.data?.email_id;
+    if (!emailId) return json({ success: true, message: 'Inbound message acknowledged.' });
+    let content;
+    try {
+      content = await fetchResendReceivedEmail(emailId, env, options.fetchImpl || fetch);
+    } catch (error) {
+      // A non-2xx makes Resend redeliver, so a transient lookup failure is not lost.
+      console.error('Resend received-email lookup failed:', error?.message || error);
+      return json({ success: false, message: 'Could not load the received email.' }, 502);
+    }
+    const inbound = normalizeResendInboundEmail(payload.data, content);
+    const result = await processInboundReply({ inbound, env, store, request, eventId });
+    return json({ success: true, message: 'Inbound message acknowledged.', status: result.status });
+  }
+
+  if (String(payload?.type || '').startsWith('email.')) {
+    try {
+      const receivedAt = nowIso();
+      await store.saveDeliveryEvent({ ...normalizeResendDeliveryEvent(payload, eventId), receivedAt, createdAt: receivedAt });
+    } catch (error) {
+      console.error('Failed to store Resend delivery event:', error?.message || error);
+    }
+  }
+
+  return json({ success: true, message: 'Resend event acknowledged.' });
 }
 
 function googleReviewUrl(env) {
@@ -1675,36 +1856,6 @@ export async function handleGoogleReviewRedirectRequest(request, env, options = 
     await store.markReviewRequestClicked(lead.id, nowIso());
   }
   return new Response(null, { status: 302, headers: { location: googleReviewUrl(env), 'cache-control': 'no-store' } });
-}
-
-export async function handlePostmarkWebhookRequest(request, env, options = {}) {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
-  if (request.method !== 'POST') return methodNotAllowed(['POST', 'OPTIONS']);
-
-  if (!(await authorizePostmarkWebhook(request, env, 'POSTMARK_WEBHOOK_SECRET'))) {
-    return json({ success: false, message: 'Unauthorized.' }, 401);
-  }
-
-  const { body: payload, error, status } = await readJson(request, POSTMARK_BODY_LIMIT);
-  if (error) return json({ success: false, message: error }, status);
-
-  try {
-    const store = getStore(env, options);
-    const receivedAt = nowIso();
-    await store.saveDeliveryEvent({
-      leadId: payload?.Metadata?.lead_id || payload?.Metadata?.leadId || null,
-      eventType: payload?.RecordType || payload?.Type || payload?.Event || null,
-      messageId: payload?.MessageID || payload?.MessageId || null,
-      recipient: payload?.Recipient || payload?.Email || null,
-      receivedAt,
-      rawJson: safeJsonStringify(payload, 60000),
-      createdAt: receivedAt
-    });
-  } catch (error) {
-    console.error('Failed to store Postmark delivery event:', error?.message || error);
-  }
-
-  return json({ success: true, message: 'Postmark event acknowledged.' });
 }
 
 export async function processDueFeedbackEmails(env, options = {}) {
@@ -1778,6 +1929,7 @@ export async function processDueFeedbackEmails(env, options = {}) {
           ...feedbackEmail,
           to: freshLead.email,
           replyTo,
+          idempotencyKey: `${kind === 'reminder' ? 'google_review_reminder' : 'google_review_request'}/${freshLead.id}`,
           metadata: {
             lead_id: freshLead.id,
             email_type: kind === 'reminder' ? 'google_review_reminder' : 'google_review_request'
@@ -1785,7 +1937,7 @@ export async function processDueFeedbackEmails(env, options = {}) {
         }
       });
 
-      // Once Postmark accepts the message, any later persistence failure is
+      // Once Resend accepts the message, any later persistence failure is
       // uncertain from the customer's perspective. Quarantine it rather than
       // retrying and risking a duplicate review invitation.
       deliveryAccepted = true;

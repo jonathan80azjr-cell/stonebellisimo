@@ -29,7 +29,7 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 // Firestore triggers are at-least-once, so per-document alerts use a long
-// window purely to deduplicate redelivery. The rate-limited alerts (a Postmark
+// window purely to deduplicate redelivery. The rate-limited alerts (a Resend
 // outage, a silent form) use a window chosen to be useful rather than noisy.
 export const COOLDOWNS = Object.freeze({
   perDocument: 7 * DAY,
@@ -251,7 +251,7 @@ export function isUnansweredReply(event = {}) {
 export function buildCustomerReplyAlert(event = {}, env = {}) {
   const payload = parsePayload(event);
   const from = event.fromEmail || payload.From || 'a customer';
-  const body = payload.StrippedTextReply || payload.TextBody || '';
+  const body = event.bodyText || payload.StrippedTextReply || payload.TextBody || '';
 
   return renderInternalAlertEmail({
     eyebrow: 'Unanswered reply',
@@ -275,15 +275,17 @@ export function buildCustomerReplyAlert(event = {}, env = {}) {
 // rather than here, so lead-automation.mjs does not have to import this module
 // back and create a cycle.
 
-// Postmark record types that mean the customer never got the mail. Transient
-// types (Delivery, Open, Click) are stored but not alerted on.
-const DELIVERY_PROBLEM_TYPES = Object.freeze(['Bounce', 'SpamComplaint', 'SubscriptionChange']);
+// Delivery types that mean the customer never got the mail. Informational
+// types (Sent, Delivery, DeliveryDelayed, Open, Click) are stored but not alerted on.
+// SubscriptionChange remains for events recorded before the move to Resend.
+const DELIVERY_PROBLEM_TYPES = Object.freeze(['Bounce', 'SpamComplaint', 'Suppressed', 'Failed', 'SubscriptionChange']);
 
 export function isDeliveryProblem(event = {}) {
   const type = String(event.eventType || '');
   if (!DELIVERY_PROBLEM_TYPES.includes(type)) return false;
-  // A soft bounce that Postmark will retry is not yet a problem worth an email.
-  if (type === 'Bounce' && parsePayload(event).Type === 'Transient') return false;
+  // A transient bounce is retried by the provider and is not yet a problem worth an email.
+  const bounceType = event.bounceType || parsePayload(event).Type;
+  if (type === 'Bounce' && bounceType === 'Transient') return false;
   return true;
 }
 
@@ -302,7 +304,9 @@ export function buildDeliveryProblemAlert(event = {}, env = {}) {
     ? 'marked our email as spam'
     : type === 'SubscriptionChange'
       ? 'unsubscribed from our email'
-      : 'did not receive our email';
+      : type === 'Suppressed'
+        ? 'is on the do-not-send list after an earlier bounce or complaint, so our email was not sent'
+        : 'did not receive our email';
 
   return renderInternalAlertEmail({
     eyebrow: 'Email problem',
@@ -312,7 +316,7 @@ export function buildDeliveryProblemAlert(event = {}, env = {}) {
     rows: [
       ['Recipient', event.recipient],
       ['Problem', type],
-      ['Reason', payload.Description || payload.Details || payload.Name],
+      ['Reason', event.reason || payload.Description || payload.Details || payload.Name],
       ['Lead', event.leadId],
       ['Received', formatDateTime(event.receivedAt)]
     ],
@@ -326,7 +330,7 @@ export function buildEmailFailureAlert(event = {}, env = {}) {
     eyebrow: 'System alert',
     tone: 'urgent',
     title: 'Automated email failed to send',
-    intro: 'Postmark rejected an outgoing message. If this repeats, customer confirmations and feedback requests are silently not being delivered.',
+    intro: 'Resend rejected an outgoing message. If this repeats, customer confirmations and feedback requests are silently not being delivered.',
     rows: [
       ['Email type', event.eventType],
       ['Recipient', event.recipient],

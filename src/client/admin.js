@@ -242,8 +242,8 @@ function renderLeadDetail(data) {
   const lead = data.lead;
   const [status, tone] = leadStatus(lead);
   const eventRows = [
-    ...(data.emailEvents || []).map(item => ({ title: `${item.eventType || 'Email'} · ${item.status || 'recorded'}`, date: item.createdAt, text: item.subject || item.error || item.postmarkMessageId })),
-    ...(data.deliveryEvents || []).map(item => ({ title: `Postmark · ${item.eventType || 'delivery'}`, date: item.receivedAt, text: item.recipient || item.messageId })),
+    ...(data.emailEvents || []).map(item => ({ title: `${item.eventType || 'Email'} · ${item.status || 'recorded'}`, date: item.createdAt, text: item.subject || item.error || item.providerMessageId || item.postmarkMessageId })),
+    ...(data.deliveryEvents || []).map(item => ({ title: `Email · ${item.eventType || 'delivery'}`, date: item.receivedAt, text: item.recipient || item.messageId })),
     ...(data.inboundEvents || []).map(item => ({ title: `Inbound reply · ${item.status || 'received'}`, date: item.receivedAt, text: item.subject || item.fromEmail }))
   ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   $('leadDetail').innerHTML = `<div class="detail-head"><div><span class="eyebrow">Lead profile</span><h2>${escapeHtml(lead.customerName || 'Unnamed lead')}</h2><span class="status-pill ${tone}">${status}</span></div><div class="detail-actions">${lead.phone ? `<a class="icon-button" href="tel:${escapeHtml(lead.phone)}">Call</a>` : ''}<button class="icon-button" id="composeEmail" type="button">Follow up</button></div></div>
