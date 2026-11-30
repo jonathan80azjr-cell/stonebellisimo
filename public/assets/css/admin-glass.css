@@ -1,0 +1,263 @@
+/* Glass dashboard.
+ *
+ * Ported from the BiteSites admin console's glass look (src/admin/glass.css
+ * in the BiteSites repo), in Stone Bellisimo's colours: frosted panels float
+ * over a slow-moving backdrop of cream, sand and gold. The sidebar, the top
+ * bar and every card blur what sits behind them. Stat tiles lift on hover,
+ * and each section fades in out of a blur when you switch tabs.
+ *
+ * Only top-level surfaces become see-through. Cards inside cards, inputs,
+ * menus, the toast and dialogs stay solid or near solid, so text over text
+ * never loses contrast. Loaded after admin.css; every rule is scoped under
+ * body.sb-glass.
+ */
+
+.sb-glass {
+  --glass: rgba(255, 253, 248, .66);
+  --glass-strong: rgba(255, 253, 248, .95);
+  --glass-dark: rgba(23, 22, 18, .88);
+  --glass-edge: rgba(255, 255, 255, .72);
+  --glass-edge-dark: rgba(255, 255, 255, .1);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .85);
+  --glass-shine-dark: inset 0 1px 0 rgba(255, 255, 255, .07);
+  --glass-blur: blur(22px) saturate(150%);
+  --glass-shadow: 0 18px 44px rgba(35, 30, 22, .09);
+  --glass-ease: cubic-bezier(.2, .7, .2, 1);
+  /* Deeper shades of the theme's grey and gold for small text, so it stays
+     above 4.5:1 where a gold field shows through a panel. */
+  --muted: #58534a;
+  --gold-text: #7a5e33;
+  --line: rgba(57, 49, 37, .12);
+  isolation: isolate;
+  background: var(--cream);
+}
+
+/* Backdrop: slow-moving colour fields in the brand palette. It sits fixed
+   behind everything, so the glass always has something to blur. */
+.glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f4ede0 0%, #f5f1e7 50%, #ebe2d2 100%);
+  pointer-events: none;
+}
+.glass-backdrop i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .5;
+  animation: glass-drift 28s ease-in-out infinite alternate;
+}
+.glass-backdrop i:nth-child(1) { width: 46vw; height: 46vw; left: -8vw; top: -12vw; background: #d1b17a; opacity: .42; }
+.glass-backdrop i:nth-child(2) { width: 38vw; height: 38vw; right: -6vw; top: 10vh; background: #c9b394; opacity: .42; animation-duration: 34s; animation-delay: -8s; }
+.glass-backdrop i:nth-child(3) { width: 30vw; height: 30vw; left: 30vw; bottom: -14vw; background: #aa8750; opacity: .2; animation-duration: 40s; animation-delay: -16s; }
+.glass-backdrop i:nth-child(4) { width: 24vw; height: 24vw; right: 18vw; bottom: 4vh; background: #8f8471; opacity: .18; animation-duration: 31s; animation-delay: -4s; }
+@keyframes glass-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6vw, 4vh, 0) scale(1.12); }
+}
+
+/* Shared glass recipe: light panels, and the dark ink sidebar. */
+.sb-glass .topbar,
+.sb-glass .panel,
+.sb-glass .metric-card,
+.sb-glass .breakdown-card,
+.sb-glass .analytics-toolbar,
+.sb-glass .mobile-tabs,
+.sb-glass .login-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.sb-glass .sidebar,
+.sb-glass .intent-card,
+.sb-glass .roi-note,
+.sb-glass .market-budget-strip {
+  background: var(--glass-dark);
+  border: 1px solid var(--glass-edge-dark);
+  box-shadow: var(--glass-shine-dark), 0 18px 44px rgba(23, 22, 18, .2);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Sidebar: a floating panel with a gap on every side. */
+.sb-glass .dashboard { padding: 14px 0 0 14px; gap: 14px; }
+.sb-glass .sidebar {
+  top: 14px;
+  height: calc(100vh - 28px);
+  border-radius: 22px;
+}
+.sb-glass .brand { border-bottom-color: var(--glass-edge-dark); }
+.sb-glass .sidebar-label { color: rgba(255, 255, 255, .5); }
+.sb-glass .side-tab { border-radius: 12px; color: rgba(255, 255, 255, .7); }
+.sb-glass .side-tab:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.sb-glass .side-tab.active {
+  background: rgba(209, 177, 122, .17);
+  box-shadow: inset 0 0 0 1px rgba(209, 177, 122, .28);
+  color: var(--gold-light);
+}
+.sb-glass .sidebar-note { border-radius: 14px; border-color: var(--glass-edge-dark); background: rgba(255, 255, 255, .04); }
+.sb-glass .sidebar-note small,
+.sb-glass .admin-profile small { color: rgba(255, 255, 255, .55); }
+.sb-glass .admin-profile { border-top-color: var(--glass-edge-dark); }
+.sb-glass .sign-out { color: rgba(255, 255, 255, .6); }
+
+/* Top bar: a floating glass strip instead of a full-width band. */
+.sb-glass .workspace { padding-right: 14px; }
+.sb-glass .topbar {
+  top: 14px;
+  min-height: 84px;
+  margin: 0 0 4px;
+  border-radius: 20px;
+  padding: 16px 28px;
+}
+.sb-glass .security-chip { background: rgba(255, 255, 255, .55); border-color: var(--glass-edge); }
+.sb-glass .view { padding: 22px 4px 64px; }
+
+/* Small gold text: the deeper bronze on light glass, the light gold on ink. */
+.sb-glass .eyebrow,
+.sb-glass .text-button,
+.sb-glass .secure-note span,
+.sb-glass .market-method a { color: var(--gold-text); }
+.sb-glass .roi-note .eyebrow,
+.sb-glass .market-budget-strip .eyebrow,
+.sb-glass .intent-card .eyebrow { color: var(--gold-light); }
+
+/* Text that sits straight on the backdrop, outside any card, reads darker. */
+.sb-glass .analytics-section > .section-heading p,
+.sb-glass .analytics-section > .quiet,
+.sb-glass .search-console-section > .section-heading p,
+.sb-glass .marketing-toolbar p,
+.sb-glass #trafficNotice { color: #4a463f; }
+.sb-glass .topbar .eyebrow,
+.sb-glass .analytics-section > .section-heading .eyebrow,
+.sb-glass .search-console-section > .section-heading .eyebrow,
+.sb-glass .marketing-toolbar .eyebrow { color: #684f28; }
+
+/* Cards, and what sits inside them. */
+.sb-glass .panel,
+.sb-glass .metric-card,
+.sb-glass .breakdown-card,
+.sb-glass .intent-card,
+.sb-glass .roi-note,
+.sb-glass .market-budget-strip { border-radius: 20px; }
+.sb-glass .analytics-toolbar { border-radius: 18px; }
+.sb-glass .panel-head { border-bottom-color: var(--line); }
+.sb-glass .lead-row:hover { background: rgba(255, 255, 255, .5); }
+.sb-glass .lead-row.active { background: rgba(244, 237, 223, .85); }
+.sb-glass .business-panel,
+.sb-glass .growth-card,
+.sb-glass .check-field,
+.sb-glass .channel-package,
+.sb-glass .health-row,
+.sb-glass .health-banner,
+.sb-glass .google-chip {
+  background: rgba(255, 255, 255, .58);
+  border-color: var(--glass-edge);
+  border-radius: 14px;
+}
+.sb-glass .health-banner { border-radius: 0 14px 14px 0; }
+.sb-glass .business-panel { border-color: rgba(213, 198, 173, .8); }
+.sb-glass .growth-warning { border-radius: 0 16px 16px 0; background: rgba(255, 247, 230, .82); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.sb-glass .share-card { border-radius: 12px; }
+.sb-glass .range-control { border-radius: 12px; background: rgba(232, 223, 207, .7); }
+.sb-glass .range-control button { border-radius: 9px; }
+.sb-glass .button,
+.sb-glass .icon-button,
+.sb-glass .close-button { border-radius: 10px; }
+.sb-glass .button.secondary,
+.sb-glass .icon-button { background: rgba(255, 255, 255, .6); border-color: rgba(57, 49, 37, .16); }
+.sb-glass .icon-button:hover,
+.sb-glass .button.secondary:hover { background: rgba(255, 255, 255, .85); border-color: var(--gold); }
+.sb-glass .text-button { border-radius: 0; background: transparent; }
+.sb-glass input,
+.sb-glass select,
+.sb-glass textarea { border-radius: 10px; background: rgba(255, 255, 255, .82); }
+.sb-glass .growth-card-meta span { border-radius: 8px; background: rgba(245, 241, 231, .8); }
+.sb-glass .funnel > div { border-radius: 0 12px 12px 0; }
+.sb-glass .campaign-ad-draft img { border-radius: 12px; }
+/* A card inside a card does not blur again: it is a light tint instead. */
+.sb-glass .panel .metric-card,
+.sb-glass .panel .panel {
+  background: rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.sb-glass .market-coverage { border-left-color: var(--line); }
+
+/* Stat tiles lift on hover, as in the reference. */
+.sb-glass .metric-card {
+  transition: transform .35s var(--glass-ease), box-shadow .35s var(--glass-ease), border-color .35s var(--glass-ease);
+}
+.sb-glass .metric-card:hover {
+  transform: translateY(-5px);
+  border-color: #fff;
+  box-shadow: var(--glass-shine), 0 26px 54px rgba(35, 30, 22, .14);
+}
+.sb-glass .panel .metric-card:hover { transform: none; box-shadow: none; }
+
+/* Email drawer. It sits over content, so it stays mostly opaque. */
+.sb-glass .email-drawer {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-left-color: var(--glass-edge);
+}
+.sb-glass .drawer-head { background: rgba(255, 253, 248, .82); }
+.sb-glass .email-drawer iframe { border-radius: 14px; }
+
+/* Sign-in: the form becomes a glass card over the backdrop. */
+.sb-glass .auth-loading,
+.sb-glass .login-view { background: transparent; }
+.sb-glass .login-card { padding: 40px 38px; border-radius: 24px; }
+/* The logo file carries its own light box; multiply lets the card show through it. */
+.sb-glass .login-logo { margin-bottom: 40px; mix-blend-mode: multiply; }
+
+/* Tab change: the new section fades up out of a blur. */
+.sb-glass .view { animation: glass-page-in .45s var(--glass-ease) both; }
+@keyframes glass-page-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(10px) scale(.99); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+
+/* Browsers without backdrop blur get a solid panel instead of a see-through one. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sb-glass {
+    --glass: rgba(255, 253, 248, .96);
+    --glass-strong: #fffdf8;
+    --glass-dark: rgba(23, 22, 18, .97);
+  }
+}
+
+@media (max-width: 980px) {
+  .sb-glass .dashboard { padding: 0; gap: 0; }
+  .sb-glass .sidebar { top: 0; height: auto; border-width: 0 0 1px; border-radius: 0 0 20px 20px; }
+  .sb-glass .workspace { padding: 10px 10px 0; }
+  /* Pinned glass over scrolling text was hard to read on a phone, so the top
+     bar scrolls away and only the short tab strip stays pinned, near solid. */
+  .sb-glass .topbar { position: static; min-height: 0; }
+  .sb-glass .mobile-tabs {
+    top: 8px;
+    margin-top: 10px;
+    padding: 0 8px;
+    border-radius: 16px;
+    background: var(--glass-strong);
+  }
+  .sb-glass .mobile-tabs button { border-bottom-width: 2px; }
+  .sb-glass .view { padding: 16px 0 55px; }
+}
+@media (max-width: 680px) {
+  .sb-glass .topbar { padding: 16px 18px; }
+  .sb-glass .login-form-wrap { padding: 16px; }
+  .sb-glass .login-card { padding: 30px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-backdrop i { animation: none; }
+  .sb-glass .view { animation: none; }
+  .sb-glass .metric-card:hover { transform: none; }
+}
