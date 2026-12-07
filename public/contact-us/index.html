@@ -356,35 +356,26 @@ a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible {
       <div class="wz-fields">
         <div class="wz-row">
           <div class="wz-fg">
-            <label for="wzFirst">First Name *</label>
-            <input type="text" id="wzFirst" placeholder="e.g. Jane" autocomplete="given-name" aria-required="true">
-            <div class="wz-error-msg" id="wzFirst-error">First name is required.</div>
+            <label for="wzName">Full Name *</label>
+            <input type="text" id="wzName" placeholder="e.g. Jane Smith" autocomplete="name" aria-required="true">
+            <div class="wz-error-msg" id="wzName-error">Please enter your name.</div>
           </div>
-          <div class="wz-fg">
-            <label for="wzLast">Last Name *</label>
-            <input type="text" id="wzLast" placeholder="e.g. Smith" autocomplete="family-name" aria-required="true">
-            <div class="wz-error-msg" id="wzLast-error">Last name is required.</div>
-          </div>
-        </div>
-        <div class="wz-row">
           <div class="wz-fg">
             <label for="wzPhone">Phone *</label>
-            <input type="tel" id="wzPhone" placeholder="e.g. (201) 555-0199" autocomplete="tel" aria-required="true">
+            <input type="tel" id="wzPhone" placeholder="e.g. (201) 555-0199" autocomplete="tel" inputmode="tel" aria-required="true">
             <div class="wz-error-msg" id="wzPhone-error">A valid phone number is required.</div>
           </div>
-          <div class="wz-fg">
-            <label for="wzEmail">Email *</label>
-            <input type="email" id="wzEmail" placeholder="e.g. jane.smith@gmail.com" autocomplete="email" aria-required="true">
-            <div class="wz-error-msg" id="wzEmail-error">A valid email address is required.</div>
-          </div>
         </div>
-        <div class="wz-fg">
-          <label for="wzAddr">Your Address / City (optional - for scheduling)</label>
-          <input type="text" id="wzAddr" placeholder="e.g. Union City, NJ" autocomplete="street-address">
-          </div>
         <div class="wz-row">
-            <div class="wz-fg"><label for="wzZip">Project ZIP (optional)</label><input id="wzZip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" pattern="[0-9]{5}(-[0-9]{4})?" placeholder="e.g. 07087"></div>
-            <div class="wz-fg"><label for="wzDiscovery">How did you find us? (optional)</label><select id="wzDiscovery"><option value="">Select a source</option><option value="google">Google</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="referral">A recommendation</option><option value="lead_provider">A paid lead service</option><option value="showroom">Showroom / walk-in</option><option value="other">Other</option></select></div>
+          <div class="wz-fg">
+            <label for="wzEmail">Email (optional)</label>
+            <input type="email" id="wzEmail" placeholder="e.g. jane.smith@gmail.com" autocomplete="email">
+            <div class="wz-error-msg" id="wzEmail-error">Please check the email address.</div>
+          </div>
+          <div class="wz-fg">
+            <label for="wzAddr">Address / City (optional)</label>
+            <input type="text" id="wzAddr" placeholder="e.g. Union City, NJ" autocomplete="street-address">
+          </div>
         </div>
         <div class="wz-fg">
           <label for="wzNote">Anything else we should know? (optional)</label>
@@ -545,23 +536,22 @@ function retryWizard(){
   nextStep(5);
 }
 async function submitWizard(){
-  const f=document.getElementById('wzFirst');
-  const l=document.getElementById('wzLast');
+  const n=document.getElementById('wzName');
   const p=document.getElementById('wzPhone');
   const e=document.getElementById('wzEmail');
-  const fErr=document.getElementById('wzFirst-error');
-  const lErr=document.getElementById('wzLast-error');
+  const nErr=document.getElementById('wzName-error');
   const pErr=document.getElementById('wzPhone-error');
   const eErr=document.getElementById('wzEmail-error');
 
-  [f,l,p,e].forEach(el=>el.classList.remove('err'));
-  [fErr,lErr,pErr,eErr].forEach(el=>el.classList.remove('show'));
+  // Hide visual errors
+  [n,p,e].forEach(el=>el.classList.remove('err'));
+  [nErr,pErr,eErr].forEach(el=>el.classList.remove('show'));
 
+  // Name and phone are required; email is optional but must look valid if given.
   let valid=true;
-  if(!f.value.trim()){f.classList.add('err');fErr.classList.add('show');valid=false}
-  if(!l.value.trim()){l.classList.add('err');lErr.classList.add('show');valid=false}
-  if(!p.value.trim()){p.classList.add('err');pErr.classList.add('show');valid=false}
-  if(!e.value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value)){e.classList.add('err');eErr.classList.add('show');valid=false}
+  if(!n.value.trim()){n.classList.add('err');nErr.classList.add('show');valid=false}
+  if(p.value.replace(/\D/g,'').length<10){p.classList.add('err');pErr.classList.add('show');valid=false}
+  if(e.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value.trim())){e.classList.add('err');eErr.classList.add('show');valid=false}
   if(!valid){window.StoneBellisimoAnalytics?.track('form_error',{result:'validation',formStep:5,placement:wzData.sourceCta});go('wizard-section');return}
 
   const submitBtn = document.getElementById('wz5submit');
@@ -572,12 +562,9 @@ async function submitWizard(){
   const projectSummaryStr = `Project: ${getProjectValue() || 'Not specified'}\nMaterial: ${wzData.material || 'Not specified'}\nSize: ${wzData.size || 'N/A'}\nTimeline: ${wzData.timeline || 'N/A'}\nAddress: ${document.getElementById('wzAddr').value.trim() || 'Not provided'}\nNotes: ${document.getElementById('wzNote').value.trim() || 'None'}`;
 
   const payload = {
-    firstName: f.value.trim(),
-    lastName: l.value.trim(),
+    fullName: n.value.trim(),
     email: e.value.trim(),
     phone: p.value.trim(),
-    postalCode: document.getElementById('wzZip').value.trim(),
-    discoverySource: document.getElementById('wzDiscovery').value,
     projectType: getProjectValue() || 'Not specified',
     material: wzData.material || 'Not specified',
     message: projectSummaryStr,
@@ -606,7 +593,7 @@ async function submitWizard(){
     document.querySelectorAll('.wz-step').forEach(s=>s.classList.remove('active'));
     document.getElementById('wzProgress').style.display='none';
 
-    const savedDataText = `Customer Name: ${f.value.trim()} ${l.value.trim()}\nPhone: ${p.value.trim()}\nEmail: ${e.value.trim()}\n\n${projectSummaryStr}`;
+    const savedDataText = `Customer Name: ${n.value.trim()}\nPhone: ${p.value.trim()}\nEmail: ${e.value.trim() || 'Not provided'}\n\n${projectSummaryStr}`;
     document.getElementById('wzSavedText').value = savedDataText;
 
     document.getElementById('wz-failure').classList.add('show');
@@ -642,6 +629,7 @@ document.querySelectorAll('.wz-fg input').forEach(el=>el.addEventListener('input
 document.getElementById('projectOther').addEventListener('input',updateProjectOther);
 </script>
 <script src="../components/google-map.js?v=3" defer></script>
+<script src="../assets/js/chat-widget.js?v=2" defer></script>
 <script src="../performance.js?v=5" defer></script>
 </body>
 </html>

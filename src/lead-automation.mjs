@@ -105,10 +105,19 @@ export function stripSubmissionMetadata(value) {
     .trim();
 }
 
+// The estimate forms ask for one "Full name" field. It is split here so every
+// downstream consumer (dashboard, identity matching, emails) keeps its
+// first/last shape; older clients that still send both fields are unaffected.
+function splitFullName(value) {
+  const parts = normalizeText(value, FIELD_LIMITS.firstName + FIELD_LIMITS.lastName + 1).split(/\s+/).filter(Boolean);
+  return { firstName: parts.shift() || '', lastName: parts.join(' ') };
+}
+
 export function validateContact(body) {
+  const fromFullName = !body?.firstName && body?.fullName ? splitFullName(body.fullName) : null;
   const payload = {
-    firstName: normalizeText(body?.firstName, FIELD_LIMITS.firstName),
-    lastName: normalizeText(body?.lastName, FIELD_LIMITS.lastName),
+    firstName: normalizeText(fromFullName ? fromFullName.firstName : body?.firstName, FIELD_LIMITS.firstName),
+    lastName: normalizeText(fromFullName ? fromFullName.lastName : body?.lastName, FIELD_LIMITS.lastName),
     email: normalizeText(body?.email, FIELD_LIMITS.email).toLowerCase(),
     phone: normalizeText(body?.phone, FIELD_LIMITS.phone),
     projectType: normalizeText(body?.projectType, FIELD_LIMITS.projectType),
@@ -119,11 +128,17 @@ export function validateContact(body) {
     message: normalizeText(stripSubmissionMetadata(body?.message), FIELD_LIMITS.message, { preserveLines: true })
   };
 
-  if (!payload.firstName || !payload.lastName || !payload.email || !payload.phone) {
+  // Name and phone are the only required fields: the team follows up by call
+  // or text. Email is optional, but if one is given it has to be valid.
+  if (!payload.firstName || !payload.phone) {
     return { error: 'Please fill out all required fields.' };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+  if (payload.phone.replace(/\D/g, '').length < 10) {
+    return { error: 'Please enter a valid phone number.' };
+  }
+
+  if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
     return { error: 'Please enter a valid email address.' };
   }
 
@@ -989,8 +1004,10 @@ export async function handleContactRequest(request, env, options = {}) {
     if (created?.leadId) lead.id = created.leadId;
   }
 
-  const confirmationEmail = renderImmediateConfirmationEmail({ lead });
-  try {
+  // Email is optional on the estimate forms; a lead without one simply gets no
+  // confirmation email (the team calls or texts instead).
+  const confirmationEmail = lead.email ? renderImmediateConfirmationEmail({ lead }) : null;
+  if (confirmationEmail) try {
     const result = await sendAndRecordEmail({
       env,
       store,
@@ -1610,7 +1627,7 @@ export async function processDueFeedbackEmails(env, options = {}) {
     let deliveryAccepted = false;
     try {
       const freshLead = await store.getLeadById(lead.id);
-      if (!freshLead || freshLead.businessStatus !== 'completed' || freshLead.dnd === true || freshLead.optedOutAt || freshLead.reviewRequestRepliedAt ||
+      if (!freshLead || !freshLead.email || freshLead.businessStatus !== 'completed' || freshLead.dnd === true || freshLead.optedOutAt || freshLead.reviewRequestRepliedAt ||
         (kind === 'request' ? freshLead.reviewRequestSentAt : freshLead.reviewReminderSentAt) ||
         (kind === 'reminder' && freshLead.reviewRequestClickedAt)) {
         if (store.releaseReviewRequestClaim) {
