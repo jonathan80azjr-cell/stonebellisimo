@@ -9,7 +9,7 @@
 <title>Terms of Use - Stone Bellisimo LLC</title>
 <meta name="description" content="Terms for using the Stone Bellisimo LLC website and for receiving calls and text messages about your inquiry.">
 <link rel="canonical" href="https://stonebellisimollc.com/terms/">
-<link rel="stylesheet" href="../components/bitesites-banner.css?v=7">
+<link rel="stylesheet" href="../components/bitesites-credit/bitesites-credit-footer.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" href="../assets/img/stone-bellisimo-favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="../assets/img/stone-bellisimo-favicon.png" type="image/png">
@@ -188,15 +188,7 @@ Email: <a href="mailto:cesaryunda@hotmail.com">cesaryunda@hotmail.com</a></p>
     <div class="foot-bottom">
       <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:+12015531919">201.553.1919</a> - <a href="/privacy/">Privacy</a> - <a href="/terms/">Terms</a></span>
     </div>
-    <div class="bitesites-credit">
-      <a class="bitesites-banner" href="https://bitesites.org" target="_blank" rel="noopener" aria-label="Made by Bite Sites">
-        <span class="bitesites-banner__eyebrow">Made by</span>
-        <span class="bitesites-banner__mark" aria-hidden="true">
-          <span class="bitesites-banner__logo bitesites-banner__logo--rest"></span>
-          <span class="bitesites-banner__logo bitesites-banner__logo--hover"></span>
-        </span>
-      </a>
-    </div>
+    <div data-bitesites-credit></div>
   </div>
 </footer>
 <script>
@@ -208,5 +200,6 @@ const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecti
 document.querySelectorAll('.r,.r2,.r3').forEach(el=>ro.observe(el));
 </script>
 <script src="../performance.js?v=5" defer></script>
+<script type="module" src="../components/bitesites-credit/bitesites-credit-init.js?v=1"></script>
 </body>
 </html>

@@ -264,7 +264,6 @@ function sharedHead({ title, description, canonical, image = 'https://stonebelli
 <meta property="twitter:title" content="${title}">
 <meta property="twitter:description" content="${description}">
 <meta property="twitter:image" content="${image}">
-<link rel="stylesheet" href="${cssPrefix}/components/bitesites-banner.css?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" href="${cssPrefix}/assets/img/stone-bellisimo-favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="${cssPrefix}/assets/img/stone-bellisimo-favicon.png" type="image/png">
