@@ -1,0 +1,114 @@
+
+<!-- GALLERY -->
+<section class="sec sec-white" id="gallery" data-analytics-gallery data-analytics-placement="homepage-gallery" style="padding-bottom:var(--s8)">
+  <div class="wrap sec-head">
+    <div>
+      <span class="eyebrow">Our work</span>
+      <h2 class="h2">Recent kitchens, baths <em>and details.</em></h2>
+    </div>
+    <div class="gal-controls">
+      <button class="gal-btn" type="button" onclick="scrollGallery(-1)" aria-label="Previous photos"><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+      <button class="gal-btn" type="button" onclick="scrollGallery(1)" aria-label="Next photos"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+  <div class="gallery-scroll" id="galScroll">
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: white quartz kitchen in Hoboken"><img src="./assets/img/portfolio1-1000.jpg" alt="White quartz countertop in a modern Hoboken kitchen" width="1000" height="764" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: grey quartz waterfall edge"><img src="./assets/img/portfolio2-1000.jpg" alt="Grey quartz countertops with a waterfall edge" width="1000" height="995" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: kitchen with grey cabinets"><img src="./assets/img/portfolio_kitchen_grey-800.jpg" alt="Quartz countertops with grey cabinets and a marble backsplash" width="800" height="800" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: quartz island"><img src="./assets/img/portfolio_island_view-800.jpg" alt="Large quartz kitchen island with seating" width="800" height="800" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: green cabinets kitchen"><img src="./assets/img/portfolio_kitchen_green-800.jpg" alt="Polished quartz on olive green cabinets in Jersey City" width="800" height="800" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: bookmatched marble backsplash"><img src="./assets/img/portfolio_marble_backsplash-800.jpg" alt="Bookmatched marble backsplash and countertop" width="800" height="800" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: kitchen peninsula"><img src="./assets/img/portfolio_kitchen_peninsula-800.jpg" alt="Quartz kitchen peninsula with a seamless joint" width="800" height="800" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: granite kitchen"><img src="./assets/img/portfolio4-1000.jpg" alt="Kitchen with granite countertops and custom backsplash" width="1000" height="980" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: custom vanity"><img src="./assets/img/portfolio_vanity-2-1440.jpg" alt="Custom bathroom vanity top by Stone Bellisimo" width="1440" height="1440" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: finished kitchen"><img src="./assets/img/portfolio_kitchen3-1440.jpg" alt="Finished kitchen countertop project" width="1440" height="1440" loading="lazy" decoding="async"></button>
+    <button class="g-img" type="button" onclick="openGalleryModal(this.querySelector('img').src)" aria-label="View larger: stone saddles"><img src="./assets/img/portfolio_saddles-1049.jpg" alt="Custom stone saddles and thresholds ready for install" width="1049" height="1049" loading="lazy" decoding="async"></button>
+    <div class="g-img g-video"><video src="./assets/video/kitchen.mp4" controls muted playsinline preload="metadata" aria-label="Kitchen countertop project video"></video></div>
+  </div>
+  <div class="wrap" style="margin-top:var(--s5)">
+    <a class="link-arrow" href="https://www.instagram.com/stonebellisimollc/" target="_blank" rel="noopener" data-analytics-id="social-instagram-gallery">More projects on Instagram <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="sec" id="reviews">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Reviews</span>
+        <h2 class="h2">What homeowners <em>say about us.</em></h2>
+      </div>
+      <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&amp;query=Stone%20Bellisimo%20LLC&amp;query_place_id=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener" data-analytics-id="reviews-google-all" data-analytics-type="review" data-analytics-placement="homepage-reviews">All Google reviews <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="reviews-grid" id="reviewsGrid" aria-busy="true">
+      <div class="review-skel" aria-hidden="true"></div>
+      <div class="review-skel" aria-hidden="true"></div>
+      <div class="review-skel" aria-hidden="true"></div>
+    </div>
+    <div class="reviews-footer" id="reviewsFooter"></div>
+    <div class="review-actions">
+      <div class="review-ask">
+        <div><h3>Loved your new stone?</h3><p>A quick Google review helps neighbors find us.</p></div>
+        <a class="btn btn-ink" href="https://search.google.com/local/writereview?placeid=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener">Write a review</a>
+      </div>
+      <div class="review-ask">
+        <div><h3>Make us a preferred source</h3><p>See more of our projects in your Google results.</p></div>
+        <a class="btn btn-line" href="https://www.google.com/preferences/source?q=stonebellisimollc.com" target="_blank" rel="noopener" data-analytics-id="google-preferred-source" data-analytics-type="preferred_source" data-analytics-placement="homepage-reviews">Add on Google</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="sec sec-dark" id="story">
+  <div class="wrap story-grid">
+    <div class="story-img r"><img src="./assets/img/story1-1200.jpg" alt="Owner Cesar Yunda and the Stone Bellisimo family team in Union City, NJ" width="1200" height="900" loading="lazy" decoding="async"></div>
+    <div class="story-copy">
+      <span class="eyebrow">Our story</span>
+      <h2 class="h2">A family's craft, <em>refined since the '90s.</em></h2>
+      <p>Cesar Yunda started in the stone trade in the mid-'90s and spent years learning every part of fabrication and installation. In 2013, with personal savings and family support, he opened Stone Bellisimo LLC in Union City, NJ.</p>
+      <p>Today Cesar works alongside his son Cristian, his daughter-in-law and a tight-knit family team. A single vanity gets the same care as a full kitchen.</p>
+      <div class="story-stats">
+        <div><strong>25+</strong><span>Years in stone</span></div>
+        <div><strong>2013</strong><span>Showroom opened</span></div>
+        <div><strong>100%</strong><span>Family operated</span></div>
+      </div>
+      <div style="margin-top:var(--s6)"><a class="btn btn-line" href="./about/">Meet the family</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- AREAS -->
+<section class="sec" id="service-areas">
+  <div class="wrap areas-grid">
+    <div>
+      <span class="eyebrow">Areas we serve</span>
+      <h2 class="h2">Hudson County first. <em>The Northeast too.</em></h2>
+      <p class="lede">Our showroom is in Union City. We install across New Jersey, New York City and New York State, with select projects in Pennsylvania, Connecticut and Massachusetts.</p>
+      <div class="area-chip-grid" aria-label="Featured service areas">
+        <a class="chip" href="./areas-we-serve/new-jersey/jersey-city/">Jersey City</a>
+        <a class="chip" href="./areas-we-serve/new-jersey/hoboken/">Hoboken</a>
+        <a class="chip" href="./areas-we-serve/new-jersey/north-bergen/">North Bergen</a>
+        <a class="chip" href="./areas-we-serve/new-jersey/weehawken/">Weehawken</a>
+        <a class="chip" href="./areas-we-serve/new-jersey/">New Jersey</a>
+        <a class="chip" href="./areas-we-serve/new-york-city/">New York City</a>
+        <a class="chip" href="./areas-we-serve/new-york/">New York State</a>
+        <a class="chip" href="./areas-we-serve/pennsylvania/">Pennsylvania</a>
+        <a class="chip" href="./areas-we-serve/connecticut/">Connecticut</a>
+        <a class="chip" href="./areas-we-serve/massachusetts/">Massachusetts</a>
+      </div>
+      <div class="area-actions">
+        <button class="btn btn-primary" type="button" onclick="openWizard('Homepage Service Areas')">Check my area</button>
+        <a class="btn btn-line" href="./areas-we-serve.html">All service areas</a>
+      </div>
+    </div>
+    <aside class="area-card" aria-label="Closest service areas">
+      <span class="eyebrow">618 23rd Street, Union City</span>
+      <h3>Local measuring, local fabrication, careful installation.</h3>
+      <dl>
+        <div><dt>Hudson County</dt><dd>Union City, Hoboken, Jersey City, North Bergen, Weehawken, West New York, Guttenberg, Secaucus</dd></div>
+        <div><dt>Bergen County</dt><dd>Edgewater and nearby Northern New Jersey</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>

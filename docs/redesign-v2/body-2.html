@@ -1,0 +1,206 @@
+
+<!-- ESTIMATE -->
+<section class="sec" id="estimate" data-analytics-placement="homepage-estimate">
+  <div class="wrap est-grid">
+    <div id="why">
+      <span class="eyebrow">Free in-home estimate</span>
+      <h2 class="h2">Tell us about the project. <em>We'll come measure.</em></h2>
+      <p class="lede">Cesar or Cristian calls or texts within one business day to book your free visit. Every job includes:</p>
+      <ul class="offers">
+        <li class="offer"><span class="offer-mark"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><h3>20% off selected quartz</h3><p>Handpicked slabs at the Union City showroom, while they last.</p></div></li>
+        <li class="offer"><span class="offer-mark"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><h3>Free stainless steel sink</h3><p>On kitchen projects of 40 sq ft or more.</p></div></li>
+        <li class="offer"><span class="offer-mark"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><h3>3 edge profiles at no charge</h3><p>Straight, round or bevel.</p></div></li>
+        <li class="offer"><span class="offer-mark"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><h3>Free templates &amp; written quote</h3><p>No pressure, no commitment.</p></div></li>
+      </ul>
+      <p class="est-alt">Rather talk? Call <a href="tel:+12015531919">201.553.1919</a> or text Cesar at <a href="sms:+12012816423">201.281.6423</a>.</p>
+    </div>
+
+    <div class="wizard-wrap" id="wizard-section">
+      <div class="wz-progress" id="wzProgress" aria-hidden="true">
+        <div class="wz-dot active" data-step="1">1</div><div class="wz-line" id="wl1"></div>
+        <div class="wz-dot" data-step="2">2</div><div class="wz-line" id="wl2"></div>
+        <div class="wz-dot" data-step="3">3</div><div class="wz-line" id="wl3"></div>
+        <div class="wz-dot" data-step="4">4</div><div class="wz-line" id="wl4"></div>
+        <div class="wz-dot" data-step="5">5</div>
+      </div>
+
+      <div class="wz-step active" id="wz1">
+        <div class="wz-step-tag">Step 1 of 5 · Project</div>
+        <div class="wz-q">What are you <em>renovating?</em></div>
+        <div class="wz-opts" role="radiogroup" aria-label="Select what you are renovating">
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'project','Kitchen Countertops')" onkeydown="handleWzKey(event, this, 'project', 'Kitchen Countertops')"><div class="wz-opt-label">Kitchen</div><div class="wz-opt-sub">Most popular</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'project','Bathroom Vanity')" onkeydown="handleWzKey(event, this, 'project', 'Bathroom Vanity')"><div class="wz-opt-label">Bathroom vanity</div><div class="wz-opt-sub">Single or double</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'project','Fireplace Surround')" onkeydown="handleWzKey(event, this, 'project', 'Fireplace Surround')"><div class="wz-opt-label">Fireplace</div><div class="wz-opt-sub">Surround &amp; hearth</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'project','Multiple Areas')" onkeydown="handleWzKey(event, this, 'project', 'Multiple Areas')"><div class="wz-opt-label">Multiple areas</div><div class="wz-opt-sub">Full home</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'project','Commercial')" onkeydown="handleWzKey(event, this, 'project', 'Commercial')"><div class="wz-opt-label">Commercial</div><div class="wz-opt-sub">Office or retail</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'project','Other')" onkeydown="handleWzKey(event, this, 'project', 'Other')"><div class="wz-opt-label">Other</div><div class="wz-opt-sub">Tell us more</div></div>
+        </div>
+        <div class="wz-other wz-fg" id="projectOtherWrap">
+          <label for="projectOther">What are you renovating? (required)</label>
+          <input type="text" id="projectOther" placeholder="e.g. Outdoor kitchen, laundry room, custom table" autocomplete="off" aria-required="true">
+          <div class="wz-error-msg" id="wz1-error">Please fill in this field to continue.</div>
+        </div>
+        <div class="wz-nav"><div></div><button class="wz-next-btn" type="button" onclick="nextStep(2)" id="wz1next" disabled>Continue</button></div>
+      </div>
+
+      <div class="wz-step" id="wz2">
+        <div class="wz-step-tag">Step 2 of 5 · Material</div>
+        <div class="wz-q">Which material <em>interests you?</em></div>
+        <div class="wz-hint">Not sure yet? Pick "Help me choose" and we'll walk you through it.</div>
+        <div class="wz-opts wz-material-opts" role="radiogroup" aria-label="Select material of interest">
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'material','Granite')" onkeydown="handleWzKey(event, this, 'material', 'Granite')"><div class="wz-opt-img"><img src="./assets/img/material1-800.jpg" alt="" width="800" height="533" loading="lazy" decoding="async"></div><div class="wz-opt-label">Granite</div><div class="wz-opt-sub">Most durable</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'material','Quartz')" onkeydown="handleWzKey(event, this, 'material', 'Quartz')"><div class="wz-opt-img"><img src="./assets/img/material2-800.jpg" alt="" width="800" height="533" loading="lazy" decoding="async"></div><div class="wz-opt-label">Quartz</div><div class="wz-opt-sub">20% off selected</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'material','Marble')" onkeydown="handleWzKey(event, this, 'material', 'Marble')"><div class="wz-opt-img"><img src="./assets/img/material3-800.jpg" alt="" width="533" height="800" loading="lazy" decoding="async"></div><div class="wz-opt-label">Marble</div><div class="wz-opt-sub">Timeless look</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'material','Quartzite')" onkeydown="handleWzKey(event, this, 'material', 'Quartzite')"><div class="wz-opt-img"><img src="./assets/img/material4-800.jpg" alt="" width="800" height="534" loading="lazy" decoding="async"></div><div class="wz-opt-label">Quartzite</div><div class="wz-opt-sub">Natural stone</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'material','Porcelain')" onkeydown="handleWzKey(event, this, 'material', 'Porcelain')"><div class="wz-opt-img"><img src="./assets/img/material5-800.jpg" alt="" width="800" height="407" loading="lazy" decoding="async"></div><div class="wz-opt-label">Porcelain</div><div class="wz-opt-sub">Ultra modern</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'material','Help me choose')" onkeydown="handleWzKey(event, this, 'material', 'Help me choose')"><div class="wz-opt-label">Help me choose</div><div class="wz-opt-sub">We'll advise</div></div>
+        </div>
+        <div class="wz-nav"><button class="wz-back-btn" type="button" onclick="nextStep(1)">Back</button><button class="wz-next-btn" type="button" onclick="nextStep(3)" id="wz2next" disabled>Continue</button></div>
+      </div>
+
+      <div class="wz-step" id="wz3">
+        <div class="wz-step-tag">Step 3 of 5 · Size</div>
+        <div class="wz-q">Roughly how big <em>is the space?</em></div>
+        <div class="wz-hint">A guess is fine. We take exact measurements at the free visit.</div>
+        <div class="wz-opts" role="radiogroup" aria-label="Select estimated project size">
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'size','Under 30 sqft')" onkeydown="handleWzKey(event, this, 'size', 'Under 30 sqft')"><div class="wz-opt-label">Under 30 sq ft</div><div class="wz-opt-sub">Vanity or bar</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'size','30–60 sqft')" onkeydown="handleWzKey(event, this, 'size', '30–60 sqft')"><div class="wz-opt-label">30–60 sq ft</div><div class="wz-opt-sub">Average kitchen</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'size','60–100 sqft')" onkeydown="handleWzKey(event, this, 'size', '60–100 sqft')"><div class="wz-opt-label">60–100 sq ft</div><div class="wz-opt-sub">Large kitchen</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'size','100+ sqft')" onkeydown="handleWzKey(event, this, 'size', '100+ sqft')"><div class="wz-opt-label">100+ sq ft</div><div class="wz-opt-sub">Full home or commercial</div></div>
+        </div>
+        <div class="wz-nav"><button class="wz-back-btn" type="button" onclick="nextStep(2)">Back</button><button class="wz-next-btn" type="button" onclick="nextStep(4)" id="wz3next" disabled>Continue</button></div>
+      </div>
+
+      <div class="wz-step" id="wz4">
+        <div class="wz-step-tag">Step 4 of 5 · Timing</div>
+        <div class="wz-q">When would you <em>like to start?</em></div>
+        <div class="wz-opts" role="radiogroup" aria-label="Select project timeline">
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'timeline','As soon as possible')" onkeydown="handleWzKey(event, this, 'timeline', 'As soon as possible')"><div class="wz-opt-label">As soon as possible</div><div class="wz-opt-sub">Ready to go</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'timeline','1–3 months')" onkeydown="handleWzKey(event, this, 'timeline', '1–3 months')"><div class="wz-opt-label">1–3 months</div><div class="wz-opt-sub">Planning ahead</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'timeline','3–6 months')" onkeydown="handleWzKey(event, this, 'timeline', '3–6 months')"><div class="wz-opt-label">3–6 months</div><div class="wz-opt-sub">Early stages</div></div>
+          <div class="wz-opt" tabindex="0" role="radio" aria-checked="false" onclick="selectOpt(this,'timeline','Just exploring')" onkeydown="handleWzKey(event, this, 'timeline', 'Just exploring')"><div class="wz-opt-label">Just exploring</div><div class="wz-opt-sub">No rush</div></div>
+        </div>
+        <div class="wz-nav"><button class="wz-back-btn" type="button" onclick="nextStep(3)">Back</button><button class="wz-next-btn" type="button" onclick="nextStep(5)" id="wz4next" disabled>Continue</button></div>
+      </div>
+
+      <div class="wz-step" id="wz5">
+        <div class="wz-step-tag">Step 5 of 5 · Your details</div>
+        <div class="wz-q">Where should we <em>reach you?</em></div>
+        <div class="wz-hint">Cesar or Cristian will call or text to set up your free visit.</div>
+        <div class="wz-summary">
+          <h4>Your project</h4>
+          <div class="wz-sum-row"><span>Project</span><span id="sumProject">—</span></div>
+          <div class="wz-sum-row"><span>Material</span><span id="sumMaterial">—</span></div>
+          <div class="wz-sum-row"><span>Size</span><span id="sumSize">—</span></div>
+          <div class="wz-sum-row"><span>Timing</span><span id="sumTimeline">—</span></div>
+        </div>
+        <div class="wz-fields">
+          <div class="wz-row">
+            <div class="wz-fg">
+              <label for="wzName">Full name</label>
+              <input type="text" id="wzName" placeholder="Jane Smith" autocomplete="name" aria-required="true">
+              <div class="wz-error-msg" id="wzName-error">Please enter your name.</div>
+            </div>
+            <div class="wz-fg">
+              <label for="wzPhone">Phone</label>
+              <input type="tel" id="wzPhone" placeholder="(201) 555-0199" autocomplete="tel" inputmode="tel" aria-required="true">
+              <div class="wz-error-msg" id="wzPhone-error">Please enter a 10-digit phone number.</div>
+            </div>
+          </div>
+          <div class="wz-row">
+            <div class="wz-fg">
+              <label for="wzEmail">Email (optional)</label>
+              <input type="email" id="wzEmail" placeholder="jane@example.com" autocomplete="email">
+              <div class="wz-error-msg" id="wzEmail-error">Please check the email address.</div>
+            </div>
+            <div class="wz-fg">
+              <label for="wzAddr">Town or address (optional)</label>
+              <input type="text" id="wzAddr" placeholder="Union City, NJ" autocomplete="street-address">
+            </div>
+          </div>
+          <div class="wz-fg">
+            <label for="wzNote">Anything else? (optional)</label>
+            <textarea id="wzNote" placeholder="Best days for a visit, current countertop, sink or cooktop model..."></textarea>
+          </div>
+        </div>
+        <div class="wz-nav"><button class="wz-back-btn" type="button" onclick="nextStep(4)">Back</button><button class="wz-next-btn" type="button" onclick="submitWizard()" id="wz5submit">Send request</button></div>
+      </div>
+
+      <div id="wz-success" role="status">
+        <div class="wz-success-icon"><svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true" style="color:var(--success)"><use href="#i-check"/></svg></div>
+        <h3>Request sent.</h3>
+        <p>Thank you. Cesar or Cristian will call or text within one business day to schedule your free in-home estimate.</p>
+        <div class="wz-what-next">
+          <p><strong>Need us sooner?</strong></p>
+          <p>Call the office at <a href="tel:+12015531919">201.553.1919</a> or text Cesar at <a href="sms:+12012816423">201.281.6423</a>.</p>
+          <p>Or call Bella, our 24/7 AI voice agent, at <a href="tel:+15512928353">551.292.8353</a>.</p>
+        </div>
+        <button class="btn btn-line" type="button" onclick="resetWizard()">Send another request</button>
+      </div>
+
+      <div id="wz-failure" role="alert">
+        <h3>We couldn't send that.</h3>
+        <p>Your details are saved below. Call or text us and we'll take it from there.</p>
+        <div class="wz-saved-data">
+          <label for="wzSavedText">Your project details (copy &amp; share)</label>
+          <textarea id="wzSavedText" readonly onclick="this.select()"></textarea>
+        </div>
+        <div class="wz-what-next">
+          <p><strong>Office:</strong> <a href="tel:+12015531919">201.553.1919</a></p>
+          <p><strong>Text Cesar (owner):</strong> <a href="sms:+12012816423">201.281.6423</a></p>
+          <p><strong>Bella, 24/7 AI agent:</strong> <a href="tel:+15512928353">551.292.8353</a></p>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="retryWizard()">Edit &amp; try again</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIALS -->
+<section class="sec sec-white" id="materials">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Materials</span>
+        <h2 class="h2">Quarried around the world. <em>Cut in Union City.</em></h2>
+        <p class="lede">Tap a material for price ranges and what it's best at.</p>
+      </div>
+    </div>
+    <div class="mat-grid" id="matScroll">
+      <div class="mat-slab r" tabindex="0" role="button" onclick="openMaterial('granite')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('granite')}"><img src="./assets/img/material1-800.jpg" alt="Polished granite slab with natural mineral pattern" width="800" height="533" loading="lazy" decoding="async"><div class="mat-slab-lbl">Granite <span>Most durable</span></div></div>
+      <div class="mat-slab r2" tabindex="0" role="button" onclick="openMaterial('quartz')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('quartz')}"><img src="./assets/img/material2-800.jpg" alt="White quartz slab with grey veining" width="800" height="533" loading="lazy" decoding="async"><div class="mat-slab-lbl">Quartz <span>20% off selected</span></div></div>
+      <div class="mat-slab r3" tabindex="0" role="button" onclick="openMaterial('marble')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('marble')}"><img src="./assets/img/material3-800.jpg" alt="Carrara marble slab with soft grey veining" width="533" height="800" loading="lazy" decoding="async"><div class="mat-slab-lbl">Marble <span>Timeless</span></div></div>
+      <div class="mat-slab r" tabindex="0" role="button" onclick="openMaterial('quartzite')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('quartzite')}"><img src="./assets/img/material4-800.jpg" alt="Quartzite slab with natural texture" width="800" height="534" loading="lazy" decoding="async"><div class="mat-slab-lbl">Quartzite <span>Harder than granite</span></div></div>
+      <div class="mat-slab r2" tabindex="0" role="button" onclick="openMaterial('porcelain')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('porcelain')}"><img src="./assets/img/material5-800.jpg" alt="Large-format porcelain slab in a matte finish" width="800" height="407" loading="lazy" decoding="async"><div class="mat-slab-lbl">Porcelain <span>Ultra modern</span></div></div>
+    </div>
+    <nav class="svc-links" aria-label="Countertop services">
+      <a class="chip" href="./kitchen-countertops/">Kitchen countertops</a>
+      <a class="chip" href="./quartz-countertops/">Quartz</a>
+      <a class="chip" href="./granite-countertops/">Granite</a>
+      <a class="chip" href="./marble-quartzite-countertops/">Marble &amp; quartzite</a>
+      <a class="chip" href="./soapstone-countertops/">Soapstone</a>
+      <a class="chip" href="./bathroom-vanity-tops/">Vanity tops</a>
+      <a class="chip" href="./fireplace-surrounds/">Fireplace surrounds</a>
+      <a class="chip" href="./countertop-repair/">Countertop repair</a>
+    </nav>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="sec" id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">How it works</span>
+        <h2 class="h2">Four steps, <em>one family, start to finish.</em></h2>
+      </div>
+      <button class="btn btn-primary" type="button" onclick="openWizard('Process Step')">Start my free estimate</button>
+    </div>
+    <ol class="steps">
+      <li class="step r"><div class="step-n">01</div><h3>Free measure</h3><p>We visit, measure and talk through your plans. No cost, no obligation.</p></li>
+      <li class="step r2"><div class="step-n">02</div><h3>Pick your slab</h3><p>See granite, quartz, marble, quartzite, soapstone and porcelain at our Union City showroom.</p></li>
+      <li class="step r3"><div class="step-n">03</div><h3>Cut in our shop</h3><p>Every slab is cut and edged in our own warehouse, so quality stays in our hands.</p></li>
+      <li class="step r"><div class="step-n">04</div><h3>Installed by us</h3><p>The same family team installs it, checks every seam and cleans up after.</p></li>
+    </ol>
+  </div>
+</section>
