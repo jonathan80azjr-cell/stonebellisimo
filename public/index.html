@@ -115,7 +115,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 
 /* PRODUCTS */
 .prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:60px}
-.prod-card{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.04);transition:transform .4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow .4s cubic-bezier(0.25, 0.46, 0.45, 0.94)}
+.prod-card{display:block;color:inherit;text-decoration:none;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.04);transition:transform .4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow .4s cubic-bezier(0.25, 0.46, 0.45, 0.94)}
 .prod-card img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.25,.46,.45,.94)}
 .prod-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-intense)}
 .prod-card:hover img{transform:scale(1.05)}
@@ -131,6 +131,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 
 /* MATERIALS */
 .mat{background:var(--sand)}
+.svc-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.svc-links a{font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);background:#fff;border:1px solid rgba(179,145,88,.2);border-radius:100px;padding:9px 14px;transition:border-color .2s,color .2s}.svc-links a:hover{border-color:var(--gold);color:var(--gold)}
 .mat-scroll{display:flex;gap:12px;margin-top:56px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--gold-pale) transparent;cursor:grab;scroll-snap-type:x mandatory}
 .mat-scroll:active{cursor:grabbing}
 .mat-scroll::-webkit-scrollbar{height:4px}
@@ -916,35 +917,26 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
       <div class="wz-fields">
         <div class="wz-row">
           <div class="wz-fg">
-            <label for="wzFirst">First Name *</label>
-            <input type="text" id="wzFirst" placeholder="e.g. Jane" autocomplete="given-name" aria-required="true">
-            <div class="wz-error-msg" id="wzFirst-error">First name is required.</div>
+            <label for="wzName">Full Name *</label>
+            <input type="text" id="wzName" placeholder="e.g. Jane Smith" autocomplete="name" aria-required="true">
+            <div class="wz-error-msg" id="wzName-error">Please enter your name.</div>
           </div>
-          <div class="wz-fg">
-            <label for="wzLast">Last Name *</label>
-            <input type="text" id="wzLast" placeholder="e.g. Smith" autocomplete="family-name" aria-required="true">
-            <div class="wz-error-msg" id="wzLast-error">Last name is required.</div>
-          </div>
-        </div>
-        <div class="wz-row">
           <div class="wz-fg">
             <label for="wzPhone">Phone *</label>
-            <input type="tel" id="wzPhone" placeholder="e.g. (201) 555-0199" autocomplete="tel" aria-required="true">
+            <input type="tel" id="wzPhone" placeholder="e.g. (201) 555-0199" autocomplete="tel" inputmode="tel" aria-required="true">
             <div class="wz-error-msg" id="wzPhone-error">A valid phone number is required.</div>
           </div>
-          <div class="wz-fg">
-            <label for="wzEmail">Email *</label>
-            <input type="email" id="wzEmail" placeholder="e.g. jane.smith@gmail.com" autocomplete="email" aria-required="true">
-            <div class="wz-error-msg" id="wzEmail-error">A valid email address is required.</div>
-          </div>
         </div>
-        <div class="wz-fg">
-          <label for="wzAddr">Your Address / City (optional - for scheduling)</label>
-          <input type="text" id="wzAddr" placeholder="e.g. Union City, NJ" autocomplete="street-address">
-          </div>
         <div class="wz-row">
-            <div class="wz-fg"><label for="wzZip">Project ZIP (optional)</label><input id="wzZip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" pattern="[0-9]{5}(-[0-9]{4})?" placeholder="e.g. 07087"></div>
-            <div class="wz-fg"><label for="wzDiscovery">How did you find us? (optional)</label><select id="wzDiscovery"><option value="">Select a source</option><option value="google">Google</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="referral">A recommendation</option><option value="lead_provider">A paid lead service</option><option value="showroom">Showroom / walk-in</option><option value="other">Other</option></select></div>
+          <div class="wz-fg">
+            <label for="wzEmail">Email (optional)</label>
+            <input type="email" id="wzEmail" placeholder="e.g. jane.smith@gmail.com" autocomplete="email">
+            <div class="wz-error-msg" id="wzEmail-error">Please check the email address.</div>
+          </div>
+          <div class="wz-fg">
+            <label for="wzAddr">Address / City (optional)</label>
+            <input type="text" id="wzAddr" placeholder="e.g. Union City, NJ" autocomplete="street-address">
+          </div>
         </div>
         <div class="wz-fg">
           <label for="wzNote">Anything else we should know? (optional)</label>
@@ -1002,21 +994,21 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
     <span class="s-tag r">Our Work</span>
     <h2 class="s-h r2">Beautiful stone for every<br><em>space in your home.</em></h2>
     <div class="prod-grid">
-      <div class="prod-card r" onclick="openWizard('Products: Kitchen', 'Kitchen Countertops')" title="Get a kitchen quote" data-cta="products-kitchen">
+      <a class="prod-card r" href="./kitchen-countertops/" title="Kitchen countertops: prices and free estimate" data-cta="products-kitchen">
         <img src="./assets/img/kitchen-1200.jpg" data-avif="./assets/img/kitchen-1200.avif" alt="Stunning white quartz kitchen island with waterfall edge in a modern NJ home" width="957" height="1200" loading="lazy" decoding="async">
         <div class="prod-ovl"></div>
-        <div class="prod-body"><h3>Kitchens</h3><p>The centerpiece of every home.</p><span class="prod-link">Request a quote →</span></div>
-      </div>
-      <div class="prod-card r2" onclick="openWizard('Products: Vanity', 'Bathroom Vanity')" title="Get a vanity quote" data-cta="products-vanity">
+        <div class="prod-body"><h3>Kitchens</h3><p>The centerpiece of every home.</p><span class="prod-link">See prices &amp; get an estimate →</span></div>
+      </a>
+      <a class="prod-card r2" href="./bathroom-vanity-tops/" title="Vanity tops: prices and free estimate" data-cta="products-vanity">
         <img src="./assets/img/vanity-1200.jpg" data-avif="./assets/img/vanity-1200.avif" alt="Elegant custom marble bathroom vanity countertop with double under-mount sinks" width="1200" height="800" loading="lazy" decoding="async">
         <div class="prod-ovl"></div>
-        <div class="prod-body"><h3>Vanities</h3><p>Elegant stone for your bathroom retreat.</p><span class="prod-link">Request a quote →</span></div>
-      </div>
-      <div class="prod-card r3" onclick="openWizard('Products: Fireplace', 'Fireplace Surround')" title="Get a fireplace quote" data-cta="products-fireplace">
+        <div class="prod-body"><h3>Vanities</h3><p>Elegant stone for your bathroom retreat.</p><span class="prod-link">See prices &amp; get an estimate →</span></div>
+      </a>
+      <a class="prod-card r3" href="./fireplace-surrounds/" title="Fireplace surrounds: prices and free estimate" data-cta="products-fireplace">
         <img src="./assets/img/fireplace-1200.jpg" data-avif="./assets/img/fireplace-1200.avif" alt="Custom quartzite fireplace surround and hearth, fabricated and installed in New Jersey" width="1200" height="1187" loading="lazy" decoding="async">
         <div class="prod-ovl"></div>
-        <div class="prod-body"><h3>Fireplaces</h3><p>A bold statement in any living space.</p><span class="prod-link">Request a quote →</span></div>
-      </div>
+        <div class="prod-body"><h3>Fireplaces</h3><p>A bold statement in any living space.</p><span class="prod-link">See prices &amp; get an estimate →</span></div>
+      </a>
       <div class="prod-card r" onclick="openWizard('Products: Custom', 'Custom Projects')" title="Get a custom quote" data-cta="products-custom">
         <img src="./assets/img/portfolio2-1000.jpg" data-avif="./assets/img/portfolio2-1000.avif" alt="Custom fabricated porcelain stone slab work for a modern residential interior" width="1000" height="995" loading="lazy" decoding="async">
         <div class="prod-ovl"></div>
@@ -1041,6 +1033,16 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
       <div class="mat-slab r" tabindex="0" role="button" aria-pressed="false" onclick="openMaterial('quartzite')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('quartzite')}"><img src="./assets/img/material4-800.jpg" data-avif="./assets/img/material4-800.avif" alt="Durable Quartzite countertop slab showcasing natural quartzite texture" width="800" height="534" loading="lazy" decoding="async"><div class="mat-slab-lbl">Quartzite <span>Natural stone</span></div></div>
       <div class="mat-slab r2" tabindex="0" role="button" aria-pressed="false" onclick="openMaterial('porcelain')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openMaterial('porcelain')}"><img src="./assets/img/material5-800.jpg" data-avif="./assets/img/material5-800.avif" alt="Sleek large-format Porcelain countertop slab in modern matte finish" width="800" height="407" loading="lazy" decoding="async"><div class="mat-slab-lbl">Porcelain <span>Ultra modern</span></div></div>
     </div>
+    <nav class="svc-links" aria-label="Countertop services">
+      <a href="./kitchen-countertops/">Kitchen countertops</a>
+      <a href="./quartz-countertops/">Quartz countertops</a>
+      <a href="./granite-countertops/">Granite countertops</a>
+      <a href="./marble-quartzite-countertops/">Marble &amp; quartzite</a>
+      <a href="./soapstone-countertops/">Soapstone</a>
+      <a href="./bathroom-vanity-tops/">Vanity tops</a>
+      <a href="./fireplace-surrounds/">Fireplace surrounds</a>
+      <a href="./countertop-repair/">Countertop repair</a>
+    </nav>
   </div>
 </section>
 
@@ -1422,31 +1424,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
   </div>
 </footer>
 
-<!-- CHAT WIDGET -->
-<button id="chat-bubble" type="button" title="Chat with us" aria-controls="chat-panel" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"></path></svg><span class="chat-ping"></span>
-</button>
-<div id="chat-panel">
-  <div class="chat-hdr">
-    <div class="chat-av"><svg viewBox="0 0 24 24" width="18" height="18" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
-    <div class="chat-hdr-info">
-      <div class="chat-hdr-name">Stone Bellisimo Chat</div>
-      <div class="chat-hdr-status"><span class="status-dot"></span>Available 24/7</div>
-    </div>
-    <button class="chat-x" id="chat-close" type="button" aria-label="Close chat">✕</button>
-  </div>
-  <div class="chat-msgs">
-    <div class="chat-msg"><strong>Hi, I am Bella.</strong> I am Stone Bellisimo's 24/7 AI Voice Agent.</div>
-    <div class="chat-msg">I can book your <strong>free quote</strong> and answer questions about materials, services, timing and your project inquiry.</div>
-  </div>
-  <div class="chat-acts">
-    <a class="chat-act" href="tel:+15512928353">Call Bella - 551.292.8353</a>
-    <button class="chat-act" type="button" onclick="openWizard('Chat Widget');toggleChat()">Book a Free Estimate</button>
-    <a class="chat-act" href="https://search.google.com/local/writereview?placeid=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener">Write a Google Review</a>
-    <a class="chat-act" href="tel:+12015531919">Call Us — 201.553.1919</a>
-    <button class="chat-act" type="button" onclick="go('materials');toggleChat()">View Our Materials</button>
-  </div>
-  <div class="chat-ftr">Bella · Stone Bellisimo LLC · Union City, NJ</div>
-</div>
+<!-- CHAT WIDGET: injected by assets/js/chat-widget.js (Bella) -->
 
 <!-- BACK TO TOP -->
 <button id="btt" onclick="scrollToTop()" title="Back to top">↑</button>
@@ -1570,7 +1548,7 @@ function scrollToTop(){window.scrollTo({top:0,behavior:'smooth'})}
 let menuOpen=false;
 function toggleMenu(){menuOpen=!menuOpen;document.getElementById('mob-menu').classList.toggle('open',menuOpen);document.getElementById('ham').classList.toggle('open',menuOpen);document.body.style.overflow=menuOpen?'hidden':''}
 function closeMob(){menuOpen=false;document.getElementById('mob-menu').classList.remove('open');document.getElementById('ham').classList.remove('open');document.body.style.overflow=''}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMob();closeModal();closeChatIfOpen()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMob();closeModal();window.closeChatIfOpen?.()}});
 
 /* ── REVEAL ── */
 const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{threshold:0.1});
@@ -1704,24 +1682,22 @@ function retryWizard(){
   nextStep(5);
 }
 async function submitWizard(){
-  const f=document.getElementById('wzFirst');
-  const l=document.getElementById('wzLast');
+  const n=document.getElementById('wzName');
   const p=document.getElementById('wzPhone');
   const e=document.getElementById('wzEmail');
-  const fErr=document.getElementById('wzFirst-error');
-  const lErr=document.getElementById('wzLast-error');
+  const nErr=document.getElementById('wzName-error');
   const pErr=document.getElementById('wzPhone-error');
   const eErr=document.getElementById('wzEmail-error');
-  
+
   // Hide visual errors
-  [f,l,p,e].forEach(el=>el.classList.remove('err'));
-  [fErr,lErr,pErr,eErr].forEach(el=>el.classList.remove('show'));
-  
+  [n,p,e].forEach(el=>el.classList.remove('err'));
+  [nErr,pErr,eErr].forEach(el=>el.classList.remove('show'));
+
+  // Name and phone are required; email is optional but must look valid if given.
   let valid=true;
-  if(!f.value.trim()){f.classList.add('err');fErr.classList.add('show');valid=false}
-  if(!l.value.trim()){l.classList.add('err');lErr.classList.add('show');valid=false}
-  if(!p.value.trim()){p.classList.add('err');pErr.classList.add('show');valid=false}
-  if(!e.value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value)){e.classList.add('err');eErr.classList.add('show');valid=false}
+  if(!n.value.trim()){n.classList.add('err');nErr.classList.add('show');valid=false}
+  if(p.value.replace(/\D/g,'').length<10){p.classList.add('err');pErr.classList.add('show');valid=false}
+  if(e.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value.trim())){e.classList.add('err');eErr.classList.add('show');valid=false}
   if(!valid){window.StoneBellisimoAnalytics?.track('form_error',{result:'validation',formStep:5,placement:wzData.sourceCta});go('wizard-section');return}
 
   const submitBtn = document.getElementById('wz5submit');
@@ -1732,12 +1708,9 @@ async function submitWizard(){
   const projectSummaryStr = `Project: ${getProjectValue() || 'Not specified'}\nMaterial: ${wzData.material || 'Not specified'}\nSize: ${wzData.size || 'N/A'}\nTimeline: ${wzData.timeline || 'N/A'}\nAddress: ${document.getElementById('wzAddr').value.trim() || 'Not provided'}\nNotes: ${document.getElementById('wzNote').value.trim() || 'None'}`;
 
   const payload = {
-    firstName: f.value.trim(),
-    lastName: l.value.trim(),
+    fullName: n.value.trim(),
     email: e.value.trim(),
     phone: p.value.trim(),
-    postalCode: document.getElementById('wzZip').value.trim(),
-    discoverySource: document.getElementById('wzDiscovery').value,
     projectType: getProjectValue() || 'Not specified',
     material: wzData.material || 'Not specified',
     message: projectSummaryStr,
@@ -1767,7 +1740,7 @@ async function submitWizard(){
     document.querySelectorAll('.wz-step').forEach(s=>s.classList.remove('active'));
     document.getElementById('wzProgress').style.display='none';
     
-    const savedDataText = `Customer Name: ${f.value.trim()} ${l.value.trim()}\nPhone: ${p.value.trim()}\nEmail: ${e.value.trim()}\n\n${projectSummaryStr}`;
+    const savedDataText = `Customer Name: ${n.value.trim()}\nPhone: ${p.value.trim()}\nEmail: ${e.value.trim() || 'Not provided'}\n\n${projectSummaryStr}`;
     document.getElementById('wzSavedText').value = savedDataText;
     
     document.getElementById('wz-failure').classList.add('show');
@@ -1803,6 +1776,22 @@ document.querySelectorAll('.wz-fg input').forEach(el=>el.addEventListener('input
 }));
 document.getElementById('projectOther').addEventListener('input',updateProjectOther);
 
+/* Deep link from the service pages, e.g. /?estimate=Service+Page%3A+Quartz&project=Kitchen+Countertops&material=Quartz#wizard-section
+   Opens the wizard with the source recorded on the lead and skips steps the visitor already answered. */
+(function(){
+  const q=new URLSearchParams(location.search);
+  const src=(q.get('estimate')||'').replace(/[^\w &:'-]/g,'').slice(0,60).trim();
+  if(!src)return;
+  const pick=(step,key,val)=>val?[...document.querySelectorAll(`#${step} .wz-opt`)].find(o=>(o.getAttribute('onclick')||'').includes(`'${key}','${val}'`)):null;
+  const projectEl=pick('wz1','project',q.get('project'));
+  const materialEl=pick('wz2','material',q.get('material'));
+  openWizard(src);
+  if(projectEl)selectOpt(projectEl,'project',q.get('project'));
+  if(materialEl)selectOpt(materialEl,'material',q.get('material'));
+  if(projectEl&&materialEl)nextStep(3);
+  else if(projectEl)nextStep(2);
+})();
+
 /* FAQ ACCORDION INTERACTIVITY */
 document.querySelectorAll('.faq-trigger').forEach(trigger => {
   trigger.addEventListener('click', () => {
@@ -1813,23 +1802,9 @@ document.querySelectorAll('.faq-trigger').forEach(trigger => {
   });
 });
 
-/* ── CHAT ── */
-let chatOpen=false;
-const chatPanel=document.getElementById('chat-panel');
-const chatBubble=document.getElementById('chat-bubble');
-const chatClose=document.getElementById('chat-close');
-function setChatOpen(open){
-  if(!chatPanel||!chatBubble)return;
-  chatOpen=open;
-  chatPanel.classList.toggle('open',chatOpen);
-  chatBubble.setAttribute('aria-expanded',String(chatOpen));
-}
-function toggleChat(){setChatOpen(!chatOpen)}
-function closeChatIfOpen(){setChatOpen(false)}
-if(chatBubble)chatBubble.addEventListener('click',toggleChat);
-if(chatClose)chatClose.addEventListener('click',toggleChat);
 </script>
 <script src="./components/google-map.js?v=3" defer></script>
+<script src="./assets/js/chat-widget.js?v=2" defer></script>
 <script src="./performance.js?v=5" defer></script>
 </body>
 </html>

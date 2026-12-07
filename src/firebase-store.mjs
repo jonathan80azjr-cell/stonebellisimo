@@ -221,6 +221,7 @@ export function createFirestoreStore(db) {
         .orderBy('reviewRequestDueAt', 'asc').limit(Math.min(Math.max(limit * 4, limit), 200)).get();
       return rows(snapshot)
         .filter(lead => lead.businessStatus === 'completed')
+        .filter(lead => Boolean(lead.email))
         .filter(lead => !lead.reviewRequestSentAt)
         .filter(lead => !lead.reviewRequestRepliedAt)
         .filter(lead => !lead.reviewRequestUncertainAt)

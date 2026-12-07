@@ -20,6 +20,7 @@ import {
   processDueFeedbackEmails,
   SECURITY_HEADERS
 } from './src/lead-automation.mjs';
+import { handleChatRequest } from './src/bella-chat.mjs';
 import { handleAdminRequest } from './src/admin-dashboard.mjs';
 import { handleMarketingRequest, refreshMarketingSnapshot } from './src/marketing-admin.mjs';
 import { handleGoogleReviewsRequest } from './src/google-reviews.mjs';
@@ -72,10 +73,11 @@ const BASE_SECRET_NAMES = [
   'GOOGLE_MAPS_API_KEY',
   'GOOGLE_MAPS_BROWSER_API_KEY'
 ];
-const SECRET_NAMES = [...BASE_SECRET_NAMES, 'HIGHLEVEL_PRIVATE_TOKEN', 'HIGHLEVEL_WEBHOOK_SECRET'];
+const SECRET_NAMES = [...BASE_SECRET_NAMES, 'HIGHLEVEL_PRIVATE_TOKEN', 'HIGHLEVEL_WEBHOOK_SECRET', 'ELEVENLABS_API_KEY'];
 const SECRETS = Object.fromEntries(SECRET_NAMES.map(name => [name, defineSecret(name)]));
 const BASE_SECRET_PARAMETERS = BASE_SECRET_NAMES.map(name => SECRETS[name]);
-const SITE_API_SECRET_NAMES = [...BASE_SECRET_NAMES];
+// ELEVENLABS_API_KEY powers Bella, the website chat (src/bella-chat.mjs).
+const SITE_API_SECRET_NAMES = [...BASE_SECRET_NAMES, 'ELEVENLABS_API_KEY'];
 const SITE_API_SECRET_PARAMETERS = SITE_API_SECRET_NAMES.map(name => SECRETS[name]);
 const HIGHLEVEL_WEBHOOK_SECRET_NAMES = ['HIGHLEVEL_WEBHOOK_SECRET'];
 const HIGHLEVEL_WEBHOOK_SECRET_PARAMETERS = HIGHLEVEL_WEBHOOK_SECRET_NAMES.map(name => SECRETS[name]);
@@ -283,6 +285,14 @@ async function routeRequest(request) {
       recordAnalytics: event => recordServerConversion(db, event),
       createLeadWithAnalytics: (lead, event) => createLeadWithServerConversion(db, lead, event)
     });
+  }
+
+  if (url.pathname === '/api/chat/session' || url.pathname === '/api/chat/message') {
+    const origin = requireTrustedOrigin(request, env);
+    if (origin) return origin;
+    const appCheck = await requireAppCheck(request, env);
+    if (appCheck) return appCheck;
+    return handleChatRequest(request, env, { db });
   }
 
   if (url.pathname === '/api/google-reviews') return handleGoogleReviewsRequest(request, env);
