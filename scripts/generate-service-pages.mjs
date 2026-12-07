@@ -526,7 +526,7 @@ function renderFooter() {
     </div>
     <hr class="foot-divider">
     <div class="foot-bottom">
-      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:${PHONE.tel}">${PHONE.display}</a></span>
+      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:${PHONE.tel}">${PHONE.display}</a> - <a href="/privacy/">Privacy</a> - <a href="/terms/">Terms</a></span>
     </div>
   </div>
 </footer>
