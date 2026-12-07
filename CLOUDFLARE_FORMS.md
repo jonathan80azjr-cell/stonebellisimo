@@ -120,7 +120,7 @@ Postmark does not schedule the delayed email. The delay is controlled by:
 }
 ```
 
-See [POSTMARK_AUTOMATION.md](./POSTMARK_AUTOMATION.md) for Postmark dashboard setup, inbound reply parsing, D1 schema, local testing, and webhook payloads.
+Legacy Worker notes. Production email now runs on Firebase + Resend; see [EMAIL_AUTOMATION.md](./EMAIL_AUTOMATION.md). See the git history of POSTMARK_AUTOMATION.md for Postmark dashboard setup, inbound reply parsing, D1 schema, local testing, and webhook payloads.
 
 ## Alternative
 

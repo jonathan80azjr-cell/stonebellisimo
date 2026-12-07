@@ -21,7 +21,7 @@ test('disabled SLA processing performs no alert work and records paused health',
 
 test('claimed conversations stop reminders while unclaimed conversations breach once', async () => {
   const milestones = [];
-  const result = await processGrowthSla({ GROWTH_NOTIFICATIONS_ENABLED: 'true', POSTMARK_MOCK_MODE: 'true' }, {
+  const result = await processGrowthSla({ GROWTH_NOTIFICATIONS_ENABLED: 'true', EMAIL_MOCK_MODE: 'true' }, {
     now: Date.parse('2026-08-25T14:31:00Z'),
     growthStore: {
       listOpenInquiries: async () => [
@@ -41,7 +41,7 @@ test('SLA clocks count staffed minutes and pause nights and weekends', async () 
   assert.equal(staffedMinutesElapsed('2026-08-28T20:55:00Z', '2026-08-31T12:20:00Z', 30), 25);
   assert.equal(staffedMinutesElapsed('2026-08-28T22:00:00Z', '2026-08-31T12:30:00Z', 30), 30);
   const milestones = [];
-  await processGrowthSla({ GROWTH_NOTIFICATIONS_ENABLED: 'true', POSTMARK_MOCK_MODE: 'true' }, {
+  await processGrowthSla({ GROWTH_NOTIFICATIONS_ENABLED: 'true', EMAIL_MOCK_MODE: 'true' }, {
     now: Date.parse('2026-08-31T12:20:00Z'),
     growthStore: {
       listOpenInquiries: async () => [{ id: 'weekend', platform: 'instagram', category: 'estimate_intent', createdAt: '2026-08-28T20:55:00Z' }],

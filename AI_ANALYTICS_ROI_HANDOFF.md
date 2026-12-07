@@ -54,7 +54,7 @@ Do not begin with ad-platform automation. Reliable lead outcomes and attribution
 - Node runtime declared by the project: Node 22
 - Primary package scripts: `package.json`
 - Existing Firebase/runbook documentation: `FIREBASE_ANALYTICS.md`
-- Existing email/lead automation documentation: `POSTMARK_AUTOMATION.md`
+- Existing email/lead automation documentation: `EMAIL_AUTOMATION.md`
 - Cloudflare configuration: `wrangler.jsonc`
 - Firebase configuration: `firebase.json`
 - Firestore indexes and rules: `firestore.indexes.json`, `firestore.rules`
@@ -210,7 +210,7 @@ Do not treat the synthetic event as a real customer lead or ROI evidence. Do not
 The executing agent must follow all of these constraints:
 
 1. Run `git status --short` before editing. Preserve unrelated or uncommitted user work.
-2. Never print access tokens, Firebase ID tokens, API keys, Postmark secrets, proxy secrets, or customer PII.
+2. Never print access tokens, Firebase ID tokens, API keys, Resend secrets, proxy secrets, or customer PII.
 3. Use configured CLIs and credentials only for task-relevant operations.
 4. Treat production event creation, backfills, Firestore writes, configuration changes, deployments, ad-platform uploads, and call-tracking changes as external mutations.
 5. Obtain explicit user authorization before production deployment or account-level setup that incurs cost or changes customer-facing behavior.

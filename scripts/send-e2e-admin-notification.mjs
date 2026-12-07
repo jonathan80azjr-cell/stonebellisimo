@@ -1,13 +1,13 @@
 // End-to-end check of the staff-notification path. Unlike send-test-admin-notification.mjs
-// (which renders a template and posts to Postmark directly, to POSTMARK_TEST_EMAIL only),
+// (which renders a template and posts to Resend directly, to EMAIL_TEST_TO only),
 // this drives the REAL sendAdminNotification() code path: it resolves recipients through
-// notificationRecipients(), records the send through a store, and performs a live Postmark
-// send with POSTMARK_MOCK_MODE forced off.
+// notificationRecipients(), records the send through a store, and performs a live Resend
+// send with EMAIL_MOCK_MODE forced off.
 //
 // Because notificationRecipients() resolves to the real admin allowlist, this can page the
 // actual staff. The alert content is therefore unmistakably marked as a test, and the live
 // send to real recipients is gated behind --yes-send-to-admins. Without that flag the send
-// is redirected to POSTMARK_TEST_EMAIL via SB_NOTIFY_EMAILS.
+// is redirected to EMAIL_TEST_TO via SB_NOTIFY_EMAILS.
 //
 // A store is required by sendAdminNotification (it records every send). To avoid writing a
 // synthetic row into production email_events, this uses an in-memory store and prints the
@@ -31,9 +31,9 @@ function buildTestAlert() {
     intro:
       'This is an automated end-to-end test of the Stone Bellisimo staff notification system. ' +
       'No customer submitted anything and no action is needed — please ignore this message. ' +
-      'It confirms that alerts render correctly and that Postmark delivery is working.',
+      'It confirms that alerts render correctly and that Resend delivery is working.',
     rows: [
-      ['Purpose', 'Verify sendAdminNotification -> Postmark delivery'],
+      ['Purpose', 'Verify sendAdminNotification -> Resend delivery'],
       ['Sent at', new Date().toISOString()],
       ['Action needed', 'None — safe to delete']
     ],
@@ -42,13 +42,13 @@ function buildTestAlert() {
 }
 
 async function main() {
-  const testEmail = process.env.POSTMARK_TEST_EMAIL;
+  const testEmail = process.env.EMAIL_TEST_TO;
 
   // Force a live send regardless of the .env default, and pick recipients.
-  const env = { ...process.env, POSTMARK_MOCK_MODE: 'false' };
+  const env = { ...process.env, ENVIRONMENT: 'production', EMAIL_MOCK_MODE: 'false' };
   if (!sendToAdmins) {
     if (!testEmail) {
-      throw new Error('POSTMARK_TEST_EMAIL is required unless --yes-send-to-admins is passed.');
+      throw new Error('EMAIL_TEST_TO is required unless --yes-send-to-admins is passed.');
     }
     // Redirect the real path to the test inbox instead of the admin allowlist.
     env.SB_NOTIFY_EMAILS = testEmail;
@@ -59,7 +59,7 @@ async function main() {
     throw new Error('No notification recipients resolved. Check ADMIN_NOTIFICATIONS_ENABLED / SB_NOTIFY_EMAILS.');
   }
 
-  console.log(`Mode: ${sendToAdmins ? 'LIVE -> real admin allowlist' : 'redirected -> POSTMARK_TEST_EMAIL'}`);
+  console.log(`Mode: ${sendToAdmins ? 'LIVE -> real admin allowlist' : 'redirected -> EMAIL_TEST_TO'}`);
   console.log(`Recipients: ${recipients.join(', ')}`);
 
   const recorded = [];
@@ -76,8 +76,8 @@ async function main() {
   console.log('sendAdminNotification result:', result);
   console.log(`email_events rows recorded: ${recorded.length}`);
   if (recorded[0]) {
-    const { eventType, recipient, subject, status, postmarkMessageId } = recorded[0];
-    console.log('Recorded event:', { eventType, recipient, subject, status, postmarkMessageId });
+    const { eventType, recipient, subject, status, providerMessageId } = recorded[0];
+    console.log('Recorded event:', { eventType, recipient, subject, status, providerMessageId });
   }
 
   if (!result.sent) {

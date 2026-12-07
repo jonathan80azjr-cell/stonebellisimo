@@ -6,7 +6,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onRequest } from 'firebase-functions/v2/https';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { beforeUserCreated, beforeUserSignedIn, HttpsError } from 'firebase-functions/v2/identity';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
@@ -14,8 +14,7 @@ import {
   handleContactRequest,
   handleFeedbackRequest,
   handleGoogleReviewRedirectRequest,
-  handlePostmarkInboundRequest,
-  handlePostmarkWebhookRequest,
+  handleResendWebhookRequest,
   json,
   processDueFeedbackEmails,
   SECURITY_HEADERS
@@ -30,6 +29,20 @@ import { handleGrowthAdminRequest, isGrowthOwnerEmail } from './src/growth-admin
 import { handleHighLevelEvents } from './src/growth-integration.mjs';
 import { processGrowthSla, sendGrowthOwnerAlert } from './src/growth-notifications.mjs';
 import { processPublishingQueue } from './src/growth-publishing.mjs';
+import {
+  enqueueLeadFollowup,
+  handleTwilioCallStatusWebhook,
+  handleTwilioInboundSms,
+  handleTwilioMessageStatusWebhook,
+  handleTwilioVoiceWebhook,
+  processDueTwilioFollowups
+} from './src/twilio-automation.mjs';
+import {
+  DEFAULT_WHATSAPP_ALERT_TO,
+  sendLeadWhatsAppAlert,
+  whatsappAlertConfig,
+  whatsappAlertReady
+} from './src/whatsapp-alerts.mjs';
 import { GROWTH_CLIENT } from './src/growth-client-config.mjs';
 import {
   handleAdminAnalytics,
@@ -50,9 +63,12 @@ import {
   buildCustomerReplyAlert,
   buildDeliveryProblemAlert,
   buildEmailFailureAlert,
+  buildInboundSmsAlert,
+  buildLeadCallTranscriptAlert,
   buildNewLeadAlert,
   buildNoLeadsAlert,
   buildSearchConsoleFailureAlert,
+  buildTwilioFollowupFailureAlert,
   buildWeeklyDigestAlert,
   claimNotificationSlot,
   COOLDOWNS,
@@ -66,19 +82,22 @@ import {
 
 const BASE_SECRET_NAMES = [
   'SB_PROXY_SECRET',
-  'POSTMARK_SERVER_TOKEN',
+  'RESEND_API_KEY',
+  'RESEND_WEBHOOK_SECRET',
   'FEEDBACK_TOKEN_SECRET',
-  'POSTMARK_INBOUND_SECRET',
-  'POSTMARK_WEBHOOK_SECRET',
   'GOOGLE_MAPS_API_KEY',
   'GOOGLE_MAPS_BROWSER_API_KEY'
 ];
-const SECRET_NAMES = [...BASE_SECRET_NAMES, 'HIGHLEVEL_PRIVATE_TOKEN', 'HIGHLEVEL_WEBHOOK_SECRET', 'ELEVENLABS_API_KEY'];
+const TWILIO_SECRET_NAMES = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'];
+const SECRET_NAMES = [...BASE_SECRET_NAMES, ...TWILIO_SECRET_NAMES, 'HIGHLEVEL_PRIVATE_TOKEN', 'HIGHLEVEL_WEBHOOK_SECRET', 'ELEVENLABS_API_KEY'];
 const SECRETS = Object.fromEntries(SECRET_NAMES.map(name => [name, defineSecret(name)]));
 const BASE_SECRET_PARAMETERS = BASE_SECRET_NAMES.map(name => SECRETS[name]);
+const TWILIO_SECRET_PARAMETERS = TWILIO_SECRET_NAMES.map(name => SECRETS[name]);
 // ELEVENLABS_API_KEY powers Bella, the website chat (src/bella-chat.mjs).
-const SITE_API_SECRET_NAMES = [...BASE_SECRET_NAMES, 'ELEVENLABS_API_KEY'];
+const SITE_API_SECRET_NAMES = [...BASE_SECRET_NAMES, ...TWILIO_SECRET_NAMES, 'ELEVENLABS_API_KEY'];
 const SITE_API_SECRET_PARAMETERS = SITE_API_SECRET_NAMES.map(name => SECRETS[name]);
+// The new-lead trigger also needs Twilio to push the WhatsApp alert.
+const LEAD_ALERT_SECRET_PARAMETERS = SITE_API_SECRET_PARAMETERS;
 const HIGHLEVEL_WEBHOOK_SECRET_NAMES = ['HIGHLEVEL_WEBHOOK_SECRET'];
 const HIGHLEVEL_WEBHOOK_SECRET_PARAMETERS = HIGHLEVEL_WEBHOOK_SECRET_NAMES.map(name => SECRETS[name]);
 const PUBLISHING_SECRET_NAMES = ['HIGHLEVEL_PRIVATE_TOKEN'];
@@ -123,9 +142,8 @@ function runtimeEnv(secretNames = BASE_SECRET_NAMES) {
     ...process.env,
     ENVIRONMENT: process.env.ENVIRONMENT || 'production',
     PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL || 'https://stonebellisimollc.com',
-    POSTMARK_FROM_EMAIL: process.env.POSTMARK_FROM_EMAIL || 'admin@stonebellisimollc.com',
-    POSTMARK_MESSAGE_STREAM: process.env.POSTMARK_MESSAGE_STREAM || 'outbound',
-    POSTMARK_FEEDBACK_REPLY_DOMAIN: process.env.POSTMARK_FEEDBACK_REPLY_DOMAIN || 'stonebellisimollc.com',
+    EMAIL_FROM: process.env.EMAIL_FROM || 'Stone Bellisimo <admin@stonebellisimollc.com>',
+    FEEDBACK_REPLY_DOMAIN: process.env.FEEDBACK_REPLY_DOMAIN || 'reply.stonebellisimollc.com',
     BUSINESS_NOTIFICATION_EMAIL: process.env.BUSINESS_NOTIFICATION_EMAIL || 'cesaryunda@hotmail.com',
     BUSINESS_REPLY_TO_EMAIL: process.env.BUSINESS_REPLY_TO_EMAIL || 'cesaryunda@hotmail.com',
     FEEDBACK_DELAY_DAYS: process.env.FEEDBACK_DELAY_DAYS || '7',
@@ -133,6 +151,21 @@ function runtimeEnv(secretNames = BASE_SECRET_NAMES) {
     GOOGLE_REVIEWS_LIMIT: process.env.GOOGLE_REVIEWS_LIMIT || '5',
     GOOGLE_REVIEWS_CACHE_SECONDS: process.env.GOOGLE_REVIEWS_CACHE_SECONDS || '900',
     SEARCH_CONSOLE_SITE_URL: process.env.SEARCH_CONSOLE_SITE_URL || 'sc-domain:stonebellisimollc.com',
+    AI_CALLING_ENABLED: process.env.AI_CALLING_ENABLED || 'false',
+    SMS_FOLLOWUP_ENABLED: process.env.SMS_FOLLOWUP_ENABLED || 'false',
+    AI_CALL_CONSENT_APPROVED_VERSION: process.env.AI_CALL_CONSENT_APPROVED_VERSION || '',
+    SMS_CONSENT_APPROVED_VERSION: process.env.SMS_CONSENT_APPROVED_VERSION || '',
+    TWILIO_CALLER_ID: process.env.TWILIO_CALLER_ID || '',
+    TWILIO_CALLER_ID_VERIFIED: process.env.TWILIO_CALLER_ID_VERIFIED || 'false',
+    AI_CALL_TRANSFER_NUMBER: process.env.AI_CALL_TRANSFER_NUMBER || '',
+    OPENAI_VOICE_AGENT_WEBSOCKET_URL: process.env.OPENAI_VOICE_AGENT_WEBSOCKET_URL || '',
+    OPENAI_REALTIME_MODEL: process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime-2.1',
+    OPENAI_REALTIME_VOICE: process.env.OPENAI_REALTIME_VOICE || 'marin',
+    WHATSAPP_LEAD_ALERTS_ENABLED: process.env.WHATSAPP_LEAD_ALERTS_ENABLED || 'false',
+    WHATSAPP_LEAD_ALERT_TO: process.env.WHATSAPP_LEAD_ALERT_TO || DEFAULT_WHATSAPP_ALERT_TO,
+    TWILIO_WHATSAPP_FROM: process.env.TWILIO_WHATSAPP_FROM || '',
+    TWILIO_WHATSAPP_MESSAGING_SERVICE_SID: process.env.TWILIO_WHATSAPP_MESSAGING_SERVICE_SID || '',
+    TWILIO_WHATSAPP_LEAD_TEMPLATE_SID: process.env.TWILIO_WHATSAPP_LEAD_TEMPLATE_SID || '',
     ...Object.fromEntries(secretNames.map(name => [name, secretValue(name)]))
   };
 }
@@ -156,7 +189,7 @@ function requireProxy(request) {
   // emulator) call this function directly and cannot attach a secret, so a
   // missing secret is expected and allowed. Security is enforced per route
   // downstream: trusted-origin + App Check on public POSTs, Firebase Auth on
-  // /api/admin, shared secrets on /api/postmark, and signed tokens on
+  // /api/admin, signed webhooks on /api/resend, and signed tokens on
   // /feedback. A secret that IS presented must still match, so reinstating a
   // Cloudflare Worker proxy keeps working unchanged.
   if (!provided) return null;
@@ -239,8 +272,9 @@ function firebaseClientConfig(env) {
 }
 
 async function routeRequest(request) {
-  const env = runtimeEnv(SITE_API_SECRET_NAMES);
   const url = new URL(request.url);
+  const twilioWebhook = url.pathname.startsWith('/api/twilio/');
+  const env = runtimeEnv(twilioWebhook ? SITE_API_SECRET_NAMES : BASE_SECRET_NAMES);
 
   if (url.pathname === '/api/firebase-config') return json({ success: true, ...firebaseClientConfig(env) });
 
@@ -295,6 +329,35 @@ async function routeRequest(request) {
     return handleChatRequest(request, env, { db });
   }
 
+  if (url.pathname === '/api/twilio/voice') {
+    const result = await handleTwilioVoiceWebhook(request, env, { store });
+    return new Response(result.body, {
+      status: result.status,
+      headers: { 'content-type': result.contentType || 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+    });
+  }
+  if (url.pathname === '/api/twilio/status') {
+    const result = await handleTwilioCallStatusWebhook(request, env, { store });
+    return new Response(result.body, {
+      status: result.status,
+      headers: { 'content-type': result.contentType || 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+    });
+  }
+  if (url.pathname === '/api/twilio/message-status') {
+    const result = await handleTwilioMessageStatusWebhook(request, env, { store });
+    return new Response(result.body, {
+      status: result.status,
+      headers: { 'content-type': result.contentType || 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+    });
+  }
+  if (url.pathname === '/api/twilio/sms') {
+    const result = await handleTwilioInboundSms(request, env, { db });
+    return new Response(result.body, {
+      status: result.status,
+      headers: { 'content-type': result.contentType || 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+    });
+  }
+
   if (url.pathname === '/api/google-reviews') return handleGoogleReviewsRequest(request, env);
   if (url.pathname === '/api/google-map-config') {
     const apiKey = env.GOOGLE_MAPS_BROWSER_API_KEY || '';
@@ -304,8 +367,7 @@ async function routeRequest(request) {
   }
   if (url.pathname === '/feedback') return handleFeedbackRequest(request, env, { store });
   if (url.pathname === '/api/review/redirect') return handleGoogleReviewRedirectRequest(request, env, { store });
-  if (url.pathname === '/api/postmark/inbound') return handlePostmarkInboundRequest(request, env, { store });
-  if (url.pathname === '/api/postmark/webhook') return handlePostmarkWebhookRequest(request, env, { store });
+  if (url.pathname === '/api/resend/webhook') return handleResendWebhookRequest(request, env, { store });
   if (url.pathname === '/api/performance') return new Response(null, { status: 204, headers: SECURITY_HEADERS });
   return json({ success: false, message: 'Endpoint not found.' }, 404);
 }
@@ -368,26 +430,120 @@ export const summarizeAnalyticsEvent = onDocumentCreated('analytics_events/{even
 // redelivered event finds the slot taken and sends nothing.
 const HOUR_MS = 60 * 60 * 1000;
 
+// Pushes a new inquiry to the owner's WhatsApp. Each recipient claims its own
+// slot first and a failed or uncertain send is recorded, never retried, so a
+// redelivered trigger cannot message him twice.
+async function sendLeadWhatsAppAlerts(lead, env) {
+  const config = whatsappAlertConfig(env);
+  if (!whatsappAlertReady(config)) return;
+  for (const recipient of config.recipients) {
+    const key = `whatsapp_lead:${lead.id}:${recipient.replace(/\D/g, '')}`;
+    if (!await claimNotificationSlot(db, key, COOLDOWNS.perDocument, Date.now())) continue;
+    const record = { leadId: lead.id, to: recipient, templateSid: config.templateSid || null, createdAt: new Date().toISOString() };
+    try {
+      const message = await sendLeadWhatsAppAlert({ lead, env, to: recipient });
+      await db.collection('whatsapp_alerts').doc(key.replace(/:/g, '_')).set({ ...record, status: message.status || 'queued', messageSid: message.sid || null });
+    } catch (error) {
+      console.error(JSON.stringify({ message: 'WhatsApp lead alert failed', leadId: lead.id, error: error?.message || String(error) }));
+      await db.collection('whatsapp_alerts').doc(key.replace(/:/g, '_')).set({ ...record, status: 'failed', error: String(error?.message || error).slice(0, 500) })
+        .catch(() => {});
+    }
+  }
+}
+
 export const notifyNewLead = onDocumentCreated({
   document: 'leads/{leadId}',
-  secrets: BASE_SECRET_PARAMETERS
+  retry: true,
+  secrets: LEAD_ALERT_SECRET_PARAMETERS
 }, async event => {
   const data = event.data?.data();
   if (!data) return;
   // QA submissions are already hidden from reporting; they should not ring phones either.
   if (data.attribution?.trafficClass === 'test') return;
-  if (!await claimNotificationSlot(db, `lead:${event.params.leadId}`, COOLDOWNS.perDocument, Date.now())) return;
-
-  const env = runtimeEnv();
   const lead = { ...data, id: event.params.leadId };
+  const env = runtimeEnv(SITE_API_SECRET_NAMES);
+  if (await claimNotificationSlot(db, `lead:${event.params.leadId}`, COOLDOWNS.perDocument, Date.now())) {
+    await sendAdminNotification({
+      env,
+      store,
+      type: NOTIFICATION_TYPES.newLead,
+      alert: buildNewLeadAlert(lead, env),
+      lead,
+      additionalRecipients: [env.BUSINESS_NOTIFICATION_EMAIL],
+      // Replying to the alert reaches the customer, not the alert system.
+      replyTo: lead.email || ''
+    });
+  }
+
+  await sendLeadWhatsAppAlerts(lead, env);
+
+  // Queued after the staff alerts so a follow-up problem never delays them. Queueing is
+  // idempotent, so a retried event (the email slot is already claimed) only retries this.
+  const followup = await enqueueLeadFollowup(db, lead, env);
+  if (followup.queued) {
+    console.info(JSON.stringify({ message: 'Consented lead follow-up queued', leadId: lead.id, kinds: followup.kinds }));
+  }
+});
+
+export const notifyLeadCallTranscript = onDocumentUpdated({
+  document: 'leads/{leadId}',
+  secrets: BASE_SECRET_PARAMETERS
+}, async event => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after || !after.aiCallTranscriptAt || after.aiCallTranscriptAt === before.aiCallTranscriptAt) return;
+  if (!await claimNotificationSlot(db, `ai_call_transcript:${event.params.leadId}:${after.aiCallSid || after.aiCallTranscriptAt}`, COOLDOWNS.perDocument, Date.now())) return;
+  const env = runtimeEnv();
+  const lead = { ...after, id: event.params.leadId };
   await sendAdminNotification({
     env,
     store,
-    type: NOTIFICATION_TYPES.newLead,
-    alert: buildNewLeadAlert(lead, env),
+    type: NOTIFICATION_TYPES.aiCallTranscript,
+    alert: buildLeadCallTranscriptAlert(lead, env),
     lead,
-    // Replying to the alert reaches the customer, not the alert system.
-    replyTo: lead.email || ''
+    additionalRecipients: [env.BUSINESS_NOTIFICATION_EMAIL]
+  });
+});
+
+export const notifyTwilioFollowupFailure = onDocumentUpdated({
+  document: 'leads/{leadId}',
+  secrets: BASE_SECRET_PARAMETERS
+}, async event => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after) return;
+  const failedStatuses = ['failed', 'uncertain', 'no-answer', 'busy', 'canceled', 'undelivered'];
+  const callFailed = failedStatuses.includes(after.aiCallStatus) && after.aiCallStatus !== before.aiCallStatus;
+  const smsFailed = failedStatuses.includes(after.smsStatus) && after.smsStatus !== before.smsStatus;
+  if (!callFailed && !smsFailed) return;
+  const statusKey = callFailed ? after.aiCallStatus : after.smsStatus;
+  if (!await claimNotificationSlot(db, `twilio_followup_failure:${event.params.leadId}:${statusKey}`, COOLDOWNS.perDocument, Date.now())) return;
+  const env = runtimeEnv();
+  const lead = { ...after, id: event.params.leadId };
+  await sendAdminNotification({
+    env,
+    store,
+    type: NOTIFICATION_TYPES.twilioFollowupFailure,
+    alert: buildTwilioFollowupFailureAlert(lead, env),
+    lead,
+    additionalRecipients: [env.BUSINESS_NOTIFICATION_EMAIL]
+  });
+});
+
+export const notifyInboundTwilioSms = onDocumentCreated({
+  document: 'twilio_sms_events/{messageSid}',
+  secrets: BASE_SECRET_PARAMETERS
+}, async event => {
+  const data = event.data?.data();
+  if (!data || data.status === 'opt_out') return;
+  if (!await claimNotificationSlot(db, `twilio_sms:${event.params.messageSid}`, COOLDOWNS.perDocument, Date.now())) return;
+  const env = runtimeEnv();
+  await sendAdminNotification({
+    env,
+    store,
+    type: NOTIFICATION_TYPES.inboundSms,
+    alert: buildInboundSmsAlert(data, env),
+    additionalRecipients: [env.BUSINESS_NOTIFICATION_EMAIL]
   });
 });
 
@@ -545,6 +701,16 @@ export const socialPublishingSchedule = onSchedule({
 }, async event => {
   const result = await processPublishingQueue(runtimeEnv(PUBLISHING_SECRET_NAMES), { growthStore, bucket: growthBucket });
   console.info(JSON.stringify({ message: 'Social publishing reconciliation processed', scheduleTime: event.scheduleTime, ...result }));
+});
+
+export const processTwilioLeadFollowupsSchedule = onSchedule({
+  schedule: 'every 1 minutes',
+  timeZone: GROWTH_CLIENT.timezone,
+  maxInstances: 1,
+  secrets: TWILIO_SECRET_PARAMETERS
+}, async event => {
+  const result = await processDueTwilioFollowups({ db, env: runtimeEnv(TWILIO_SECRET_NAMES) });
+  console.info(JSON.stringify({ message: 'Twilio lead follow-ups processed', scheduleTime: event.scheduleTime, ...result }));
 });
 
 export const importSearchConsoleSchedule = onSchedule({

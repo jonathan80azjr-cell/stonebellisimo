@@ -807,8 +807,8 @@ function adminPage() {
       ].map(([k,v]) => '<div>' + escapeHtml(k) + '</div><div>' + escapeHtml(v || '') + '</div>').join('');
       $('feedback').innerHTML = (data.feedback || []).map(item => '<div class="event"><strong>' + escapeHtml((item.rating ? item.rating + '/5 ' : '') + (item.source || 'Feedback')) + '</strong><span>' + fmt(item.receivedAt) + '</span><p>' + escapeHtml(item.comment || 'No comment provided.') + '</p></div>').join('') || '<p class="muted">No feedback yet.</p>';
       $('events').innerHTML = [
-        ...(data.emailEvents || []).map(item => ({ title: item.eventType + ' - ' + item.status, meta: fmt(item.createdAt), body: item.subject || item.error || item.postmarkMessageId || '' })),
-        ...(data.deliveryEvents || []).map(item => ({ title: 'Postmark ' + (item.eventType || 'event'), meta: fmt(item.receivedAt), body: item.messageId || item.recipient || '' })),
+        ...(data.emailEvents || []).map(item => ({ title: item.eventType + ' - ' + item.status, meta: fmt(item.createdAt), body: item.subject || item.error || item.providerMessageId || item.postmarkMessageId || '' })),
+        ...(data.deliveryEvents || []).map(item => ({ title: 'Email ' + (item.eventType || 'event'), meta: fmt(item.receivedAt), body: item.messageId || item.recipient || '' })),
         ...(data.inboundEvents || []).map(item => ({ title: 'Inbound reply - ' + item.status, meta: fmt(item.receivedAt), body: item.subject || item.fromEmail || '' }))
       ].map(item => '<div class="event"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.meta) + '</span><p>' + escapeHtml(item.body) + '</p></div>').join('') || '<p class="muted">No email events yet.</p>';
       await previewEmail();
