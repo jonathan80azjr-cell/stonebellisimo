@@ -44,8 +44,22 @@ clicks show as their own source in the Firebase dashboard.
   Manhattan, Montclair, Bernardsville, Basking Ridge). Bing had a 3-week-old copy.
 
 Bing was then synced (website now https). **The sync wiped the Bing-only description and
-services**, so both were re-applied right after. The UTM survived. After any future Sync,
-check Services provided and re-add the 15 services listed above.
+services**, so both were re-applied right after. The UTM survived.
+
+**Bing's Google sync does not import services.** GBP already had 4 services when Bing synced,
+and Bing came back with none. So services live in two places and must be kept separately:
+
+- **GBP (source for Google Search/Maps):** 21 services under Countertop store, each with a
+  description checked against the site (no prices, no brand names, no URLs). "Free in-home
+  estimate and templating" has its price set to Free. Added 2026-12-09, pending Google review
+  (up to a day). Services: countertop installation, kitchen countertop installation, bathroom
+  countertop installation, kitchen granite countertop, quartz, granite, marble, quartzite,
+  soapstone and porcelain countertops, kitchen island countertops, waterfall edge countertops,
+  bathroom vanity tops, stone backsplashes, fireplace surrounds and hearths, countertop repair,
+  commercial stone fabrication, custom stone fabrication, free in-home estimate and templating,
+  sink and faucet cutouts, countertop edge profiles.
+- **Bing (Bing-only field):** the 15 preset services listed above. **After every Bing Sync,
+  re-check Services provided and the description**; a sync can wipe both.
 
 Bing shows the primary category as "Home service" because it has no "Countertop store"
 category to map Google's to. That is not editable on a Google-synced listing.
