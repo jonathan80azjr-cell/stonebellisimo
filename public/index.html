@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://maps.googleapis.com https://maps.gstatic.com https://www.googletagmanager.com https://www.google.com https://www.gstatic.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://maps.googleapis.com https://maps.gstatic.com https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.google.com https://firebaseappcheck.googleapis.com; frame-src https://www.google.com https://maps.google.com; form-action 'self'">
 <meta name="google-maps-api-key-endpoint" content="/api/google-map-config">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="./assets/js/analytics.js"></script>
+<script src="./assets/js/analytics.js" defer></script>
 <title>Quartz & Granite Countertops | Jersey City & Union City NJ | Stone Bellisimo LLC</title>
 <meta name="description" content="Family-owned countertop installation for Jersey City, Hoboken & all of Hudson County, NJ — from our Union City shop. Quartz, granite, marble & quartzite. Free estimates!">
 <link rel="canonical" href="https://stonebellisimollc.com/">
@@ -24,11 +24,13 @@
 <meta property="twitter:image" content="https://stonebellisimollc.com/assets/img/logo-280.png">
 <link rel="stylesheet" href="./components/bitesites-banner.css?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="./assets/img/stone-bellisimo-favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="./assets/img/stone-bellisimo-favicon.png" type="image/png">
-<link rel="preload" as="image" href="./assets/img/hero-1920.jpg" type="image/jpeg" fetchpriority="high">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./components/google-maps-iframe.css">
+<link rel="preload" as="image" type="image/avif" imagesrcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" imagesizes="100vw" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="./components/google-maps-iframe.css" media="print" onload="this.media='all'">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--ink:#171614;--muted:#8b8b85;--sand:#fcfbf8;--cream:#faf9f4;--gold:#b39158;--gold-lt:#d1b68e;--gold-pale:#f4eedf;--shadow-soft:0 12px 36px rgba(176,141,88,.12);--shadow-intense:0 24px 60px rgba(23,22,20,.18)}
@@ -75,9 +77,9 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 .hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(18,16,13,.72);border:1px solid rgba(200,168,122,.48);border-radius:100px;padding:7px 17px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#fff3d6;margin-bottom:28px;animation:fadeUp .9s .1s both;box-shadow:0 10px 30px rgba(0,0,0,.22);text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .pill-dot{width:6px;height:6px;border-radius:50%;background:var(--gold-lt);animation:blink 2s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(54px,9.5vw,108px);font-weight:300;color:#fff;line-height:1;letter-spacing:-.025em;animation:fadeUp .9s .25s both;text-shadow:0 3px 24px rgba(0,0,0,.58),0 1px 2px rgba(0,0,0,.45)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(54px,9.5vw,108px);font-weight:300;color:#fff;line-height:1;letter-spacing:-.025em;text-shadow:0 3px 24px rgba(0,0,0,.58),0 1px 2px rgba(0,0,0,.45)}
 .hero h1 em{font-style:italic;color:var(--gold-lt)}
-.hero-sub{font-size:clamp(16px,2vw,19px);font-weight:300;color:rgba(255,255,255,.86);margin-top:22px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.65;animation:fadeUp .9s .4s both;text-shadow:0 2px 16px rgba(0,0,0,.72),0 1px 2px rgba(0,0,0,.55)}
+.hero-sub{font-size:clamp(16px,2vw,19px);font-weight:300;color:rgba(255,255,255,.86);margin-top:22px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.65;text-shadow:0 2px 16px rgba(0,0,0,.72),0 1px 2px rgba(0,0,0,.55)}
 .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px;animation:fadeUp .9s .55s both}
 .btn-gold{background:linear-gradient(135deg, var(--gold), #9e8151);color:#fff;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;padding:15px 36px;border-radius:100px;text-decoration:none;display:inline-block;transition:all .35s cubic-bezier(0.25, 0.46, 0.45, 0.94);cursor:pointer;border:none;box-shadow:var(--shadow-soft)}
 .btn-gold:hover{background:linear-gradient(135deg, var(--gold-lt), var(--gold));transform:translateY(-2px) scale(1.02);box-shadow:var(--shadow-intense)}
@@ -488,6 +490,8 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
       "@type": "HomeAndConstructionBusiness",
       "@id": "https://stonebellisimollc.com/#business",
       "name": "Stone Bellisimo LLC",
+      "alternateName": ["Stone Bellisimo", "Stone Bellissimo", "Stone Bellissimo LLC"],
+      "foundingDate": "2013",
       "image": "https://stonebellisimollc.com/assets/img/logo-280.png",
       "telephone": "+1-201-553-1919",
       "email": "cesaryunda@hotmail.com",
@@ -602,6 +606,61 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
               "@type": "Service",
               "name": "Commercial Stone Fabrication"
             }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Quartz Countertops",
+              "url": "https://stonebellisimollc.com/quartz-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Granite Countertops",
+              "url": "https://stonebellisimollc.com/granite-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Marble Countertops",
+              "url": "https://stonebellisimollc.com/marble-quartzite-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Quartzite Countertops",
+              "url": "https://stonebellisimollc.com/marble-quartzite-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Soapstone Countertops",
+              "url": "https://stonebellisimollc.com/soapstone-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Porcelain Countertops"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Countertop Repair",
+              "url": "https://stonebellisimollc.com/countertop-repair/"
+            }
           }
         ]
       },
@@ -670,7 +729,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           "name": "What countertop materials do you install?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "We fabricate and install Quartz, Granite, Marble, Quartzite, and Porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability."
+            "text": "We fabricate and install quartz, granite, marble, quartzite, porcelain and soapstone. We do not fabricate Dekton or other sintered stone; for that look, ask about porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability."
           }
         },
         {
@@ -694,7 +753,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           "name": "Can customers visit the showroom?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, customers are welcome to visit our showroom located at 618 23rd Street, Union City, NJ 07087. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you."
+            "text": "Yes, customers are welcome to visit our showroom at 618 23rd Street, Union City, NJ 07087. We are open Monday to Friday, 8 AM to 5 PM, and Saturday by appointment. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you."
           }
         },
         {
@@ -794,7 +853,10 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
 <!-- HERO -->
 <section class="hero" id="home">
   <div class="hero-bg" aria-hidden="true">
-    <img src="./assets/img/hero-1920.jpg" alt="Luxury quartz kitchen countertop fabrication and installation by Stone Bellisimo LLC" width="1920" height="1353" fetchpriority="high" decoding="async">
+    <picture>
+      <source type="image/avif" srcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" sizes="100vw">
+      <img src="./assets/img/hero-1920.jpg" srcset="./assets/img/hero-828.jpg 828w, ./assets/img/hero-1200.jpg 1200w, ./assets/img/hero-1920.jpg 1920w" sizes="100vw" alt="Luxury quartz kitchen countertop fabrication and installation by Stone Bellisimo LLC" width="1920" height="1353" fetchpriority="high" decoding="async">
+    </picture>
   </div>
   <div class="hero-content">
     <div class="hero-pill"><span class="pill-dot"></span>20% off selected quartz — Union City showroom</div>
@@ -1215,8 +1277,8 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           <span class="radius-pin"></span>
         </div>
         <div class="radius-meta">
-          <div><strong>Hudson</strong><span>Union City, Hoboken, Jersey City, North Bergen, Weehawken, West New York, Guttenberg, Secaucus</span></div>
-          <div><strong>Bergen</strong><span>Edgewater and nearby Northern New Jersey countertop projects</span></div>
+          <div><strong>Hudson</strong><span><a href="/areas-we-serve/new-jersey/union-city/" style="color:inherit">Union City</a>, <a href="/areas-we-serve/new-jersey/hoboken/" style="color:inherit">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/" style="color:inherit">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/" style="color:inherit">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/" style="color:inherit">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/" style="color:inherit">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/" style="color:inherit">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/" style="color:inherit">Secaucus</a></span></div>
+          <div><strong>Bergen</strong><span><a href="/areas-we-serve/new-jersey/edgewater/" style="color:inherit">Edgewater</a> and nearby Northern New Jersey countertop projects</span></div>
         </div>
       </div>
     </aside>
@@ -1258,7 +1320,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           </button>
         </h3>
         <div class="faq-answer" id="faq-ans-2" hidden>
-          <p>We fabricate and install Quartz, Granite, Marble, Quartzite, and Porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability.</p>
+          <p>We fabricate and install quartz, granite, marble, quartzite, porcelain and soapstone. We do not fabricate Dekton or other sintered stone; for that look, ask about porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability.</p>
         </div>
       </div>
       <div class="faq-item r3">
@@ -1269,7 +1331,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           </button>
         </h3>
         <div class="faq-answer" id="faq-ans-3" hidden>
-          <p>Yes! Our primary showroom is in Union City, NJ, and we regularly serve Hudson County, Bergen County, and surrounding NJ areas including Hoboken, Jersey City, North Bergen, Weehawken, West New York, Guttenberg, Secaucus, and Edgewater.</p>
+          <p>Yes! Our primary showroom is in <a href="/areas-we-serve/new-jersey/union-city/">Union City, NJ</a>, and we regularly serve Hudson County, Bergen County, and surrounding NJ areas including <a href="/areas-we-serve/new-jersey/hoboken/">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/">Secaucus</a>, and <a href="/areas-we-serve/new-jersey/edgewater/">Edgewater</a>.</p>
         </div>
       </div>
       <div class="faq-item r">
@@ -1291,7 +1353,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           </button>
         </h3>
         <div class="faq-answer" id="faq-ans-5" hidden>
-          <p>Yes, customers are welcome to visit our showroom located at 618 23rd Street, Union City, NJ 07087. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you.</p>
+          <p>Yes, customers are welcome to visit our showroom at 618 23rd Street, Union City, NJ 07087. We are open Monday to Friday, 8 AM to 5 PM, and Saturday by appointment. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you.</p>
         </div>
       </div>
       <div class="faq-item r3">
@@ -1328,6 +1390,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
         </div>
       </div>
     </div>
+    <p class="r" style="text-align:center;margin-top:36px;font-size:15px;color:var(--muted)">More answers in our <a href="/guides/" style="color:var(--gold);font-weight:600;text-decoration:none">countertop buyer guides</a>: prices per square foot, quartz vs. quartzite, how installation works, vanity sizes and fireplace stone.</p>
   </div>
 </section>
 
@@ -1362,7 +1425,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
         <div class="contact-actions r2">
           <div class="qc-btns">
             <a href="tel:+15512928353" class="qc-btn" data-analytics-id="phone-bella-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call Bella - 24/7 AI Voice Agent</div><div class="qc-sub">551.292.8353 · Free quotes &amp; project questions anytime</div></div></a>
-            <a href="tel:+12015531919" class="qc-btn" data-analytics-id="phone-office-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call the Office</div><div class="qc-sub">201.553.1919 · Mon–Fri 8am–5pm</div></div></a>
+            <a href="tel:+12015531919" class="qc-btn" data-analytics-id="phone-office-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call the Office</div><div class="qc-sub">201.553.1919 · Mon–Fri 8am–5pm · Sat by appt</div></div></a>
             <a href="tel:+12012816423" class="qc-btn" data-analytics-id="phone-owner-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call Cesar (Owner)</div><div class="qc-sub">201.281.6423 · Direct line</div></div></a>
             <a href="mailto:cesaryunda@hotmail.com" class="qc-btn" data-analytics-id="email-owner-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Send an Email</div><div class="qc-sub">cesaryunda@hotmail.com</div></div></a>
             <a href="https://search.google.com/local/writereview?placeid=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener" class="qc-btn"><div><div class="qc-label">Write a Google Review</div><div class="qc-sub">Share your experience in a minute</div></div></a>

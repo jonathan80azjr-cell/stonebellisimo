@@ -23,6 +23,13 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
+# Gemini and Apple Intelligence answers (lets them read and cite the site)
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 # AI training or bulk data collection opt-outs
 User-agent: GPTBot
 Disallow: /
@@ -30,13 +37,7 @@ Disallow: /
 User-agent: ClaudeBot
 Disallow: /
 
-User-agent: Google-Extended
-Disallow: /
-
 User-agent: CCBot
-Disallow: /
-
-User-agent: Applebot-Extended
 Disallow: /
 
 User-agent: Bytespider
