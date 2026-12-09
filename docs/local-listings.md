@@ -29,7 +29,7 @@ in Bing directly.
 |---|---|
 | Website UTM | Bing-specific UTM on: `utm_source=bing&utm_medium=organic&utm_campaign=bing_places` |
 | Description | "Stone Bellisimo is a Union City, NJ countertop fabricator with 25+ years of experience in quartz, granite, marble and soapstone. We design, cut, polish and install kitchen and bathroom countertops, vanities, fireplaces and commercial stonework in our own shop, and we repair existing countertops. Serving Hudson and Bergen County. Visit our showroom at 618 23rd Street (Mon-Fri, 8-5) or request a free estimate at stonebellisimollc.com." (old one was 528/500 chars) |
-| Services (15) | Stone slab, kitchen (install/repair/replace), bathroom, granite (install/repair), quartz, marble countertops; marble vanity; stone fabrication; stone installation; countertop design; commercial marble; fireplace facade |
+| Services (21, see below) | Stone slab, kitchen (install/repair/replace), bathroom, granite (install/repair), quartz, marble countertops; marble vanity; stone fabrication; stone installation; countertop design; commercial marble; fireplace facade |
 
 The site's analytics capture UTM fields (`AI_ANALYTICS_ROI_HANDOFF.md`), so Bing Places
 clicks show as their own source in the Firebase dashboard.
@@ -50,15 +50,17 @@ services**, so both were re-applied right after. The UTM survived.
 and Bing came back with none. So services live in two places and must be kept separately:
 
 - **GBP (source for Google Search/Maps):** 21 services under Countertop store, each with a
-  description checked against the site (no prices, no brand names, no URLs). "Free in-home
-  estimate and templating" has its price set to Free. Added 2026-12-09, pending Google review
-  (up to a day). Services: countertop installation, kitchen countertop installation, bathroom
+  description checked against the site. **No prices on any service** (owner decision), no
+  brand names, no URLs. Added 2026-12-09; description and website approved. Services: countertop installation, kitchen countertop installation, bathroom
   countertop installation, kitchen granite countertop, quartz, granite, marble, quartzite,
   soapstone and porcelain countertops, kitchen island countertops, waterfall edge countertops,
   bathroom vanity tops, stone backsplashes, fireplace surrounds and hearths, countertop repair,
   commercial stone fabrication, custom stone fabrication, free in-home estimate and templating,
   sink and faucet cutouts, countertop edge profiles.
-- **Bing (Bing-only field):** the 15 preset services listed above. **After every Bing Sync,
+- **Bing (Bing-only field):** 21 preset services: the 15 listed above plus Countertops,
+  Custom Marble Fabrication, Marble Fireplace Contractor, Marble Kitchens, Marble Bathrooms and
+  Consultation (Bing's match for the free estimate). Bing rejects custom per-material services
+  (soapstone, porcelain, quartzite) as duplicates of its "Countertops" preset. **After every Bing Sync,
   re-check Services provided and the description**; a sync can wipe both.
 
 Bing shows the primary category as "Home service" because it has no "Countertop store"
