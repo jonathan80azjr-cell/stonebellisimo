@@ -12,37 +12,42 @@ add `LLC` without signage/owner confirmation (see
 | Bing Places for Business | **Live 2026-12-09** (Microsoft "Your business is live on Bing" email) | <https://www.bing.com/maps?q=Stone+Bellisimo+618+23rd+Street+Union+City+NJ> | <https://www.bingplaces.com> — Microsoft account that claimed it (not yet recorded) |
 | Bing Webmaster Tools | See `FIREBASE_ANALYTICS.md` → Bing Webmaster Tools | — | — |
 
-## Bing Places profile (as live on 2026-12-09)
+## Bing Places profile
 
-| Field | Live value | Website truth | Status |
-|---|---|---|---|
-| Name | Stone Bellisimo | Stone Bellisimo (LLC on site) | OK |
-| Address | 618 23rd St, Union City, NJ 07087 | same | OK |
-| Phone | (201) 553-1919 | +1-201-553-1919 | OK |
-| Hours | Mon–Fri 8 AM–5 PM, Sat–Sun closed | same | OK |
-| Website | `http://www.stonebellisimollc.com` | `https://stonebellisimollc.com/` | **Fix** — use tracked URL below |
-| Category | Home service | Countertop / stone fabricator | **Fix** — primary: Countertop Store; add Kitchen Remodeler, Granite Supplier, Marble Contractor |
-| Description | "New York State countertop installation service areas for…" | NJ shop, Hudson/Bergen | **Fix** — wrong state, no CTA |
-| Service areas | North Arlington, Jersey City, Union City, Manhattan | Hudson + Bergen counties | **Fix** — add Hoboken, West New York, Weehawken, North Bergen, Secaucus, Bayonne, Fort Lee, Hackensack, Fair Lawn |
-| Services | Countertop Installation/Repair/Refinishing, Emergency Services, **Drip Irrigation Installation** | quartz, granite, marble, soapstone, fabrication, repairs, vanities, commercial | **Fix** — remove Drip Irrigation + Emergency Services; add stone services (no Dekton) |
-| Reviews shown | Facebook 5.0 (11) only | Google 4.9 (130+) | **Fix** — sync from Google Business Profile so Google reviews show |
-| Photos | 5 (lead photo is a charcuterie board on a counter) | — | **Fix** — lead with a finished kitchen; add logo + 10+ install photos |
-| Action buttons | Directions, Contact us | estimate form | Check where "Contact us" routes |
+Dashboard: <https://www.bing.com/forbusiness/singleEntity?bizid=cadae69c-34cb-4c24-bdcd-6c884870b522>
+(signed in through the Jensy Jimenez account; same dashboard also holds DG NY Contractors,
+BiteSites and Clifton Ave Animal Hospital).
 
-### Tracked website URL for Bing
+The listing is **synced with Google Business Profile**. Name, address, phone, website,
+categories and service areas are locked in Bing and only change by editing GBP and then
+pressing **Sync** in Bing Places. Description, services, UTM, email and photos are editable
+in Bing directly.
 
-```
-https://stonebellisimollc.com/?utm_source=bing&utm_medium=organic&utm_campaign=bing_places
-```
+> Before pressing Sync, check that it keeps the Bing-only description, services and UTM
+> below. Re-apply them if the sync overwrites them.
 
-The site's analytics already capture UTM fields (`AI_ANALYTICS_ROI_HANDOFF.md`), so
-Bing Places clicks then show as their own source in the Firebase dashboard instead of
-blending into organic/referral. Do not use the reserved test values (`qa`, `test`…).
+### Changes made 2026-12-09 (Bing-only fields)
 
-### Suggested description (≤ 750 chars)
+| Field | Now |
+|---|---|
+| Website UTM | Bing-specific UTM on: `utm_source=bing&utm_medium=organic&utm_campaign=bing_places` |
+| Description | "Stone Bellisimo is a Union City, NJ countertop fabricator with 25+ years of experience in quartz, granite, marble and soapstone. We design, cut, polish and install kitchen and bathroom countertops, vanities, fireplaces and commercial stonework in our own shop, and we repair existing countertops. Serving Hudson and Bergen County. Visit our showroom at 618 23rd Street (Mon-Fri, 8-5) or request a free estimate at stonebellisimollc.com." (old one was 528/500 chars) |
+| Services (15) | Stone slab, kitchen (install/repair/replace), bathroom, granite (install/repair), quartz, marble countertops; marble vanity; stone fabrication; stone installation; countertop design; commercial marble; fireplace facade |
 
-> Stone Bellisimo is a Union City, NJ stone fabrication shop for kitchen and bathroom
-> countertops — quartz, granite, marble and soapstone — plus vanities, commercial
-> stonework and countertop repairs. We measure, fabricate and install across Hudson
-> and Bergen County. Visit our showroom at 618 23rd Street (Mon–Fri, 8–5) or request
-> a free estimate online.
+The site's analytics capture UTM fields (`AI_ANALYTICS_ROI_HANDOFF.md`), so Bing Places
+clicks show as their own source in the Firebase dashboard.
+
+### Still open (must change in Google Business Profile, then Sync)
+
+| Field | Current | Target |
+|---|---|---|
+| Website | `http://www.stonebellisimollc.com/` | `https://stonebellisimollc.com/` |
+| Primary category | Home service | Countertop store (keep Granite supplier, Kitchen remodeling, Stone & masonry as additional) |
+| Service areas | North Arlington, Jersey City, Union City, Manhattan | Hudson + Bergen towns: Hoboken, West New York, Weehawken, North Bergen, Secaucus, Bayonne, Fort Lee, Hackensack, Fair Lawn |
+
+### Public Bing Maps card
+
+On 2026-12-09 the public card still showed Bing's own web-crawled data: a "New York State"
+description, "Drip Irrigation Installation" and "Emergency Services", a food photo as the
+lead image and Facebook reviews only. The listing data above should replace it once Bing
+reprocesses. Bing Places has no setting to show Google reviews or pick the lead photo.
