@@ -23,9 +23,6 @@ categories and service areas are locked in Bing and only change by editing GBP a
 pressing **Sync** in Bing Places. Description, services, UTM, email and photos are editable
 in Bing directly.
 
-> Before pressing Sync, check that it keeps the Bing-only description, services and UTM
-> below. Re-apply them if the sync overwrites them.
-
 ### Changes made 2026-12-09 (Bing-only fields)
 
 | Field | Now |
@@ -37,13 +34,21 @@ in Bing directly.
 The site's analytics capture UTM fields (`AI_ANALYTICS_ROI_HANDOFF.md`), so Bing Places
 clicks show as their own source in the Firebase dashboard.
 
-### Still open (must change in Google Business Profile, then Sync)
+### Google Business Profile changes 2026-12-09
 
-| Field | Current | Target |
-|---|---|---|
-| Website | `http://www.stonebellisimollc.com/` | `https://stonebellisimollc.com/` |
-| Primary category | Home service | Countertop store (keep Granite supplier, Kitchen remodeling, Stone & masonry as additional) |
-| Service areas | North Arlington, Jersey City, Union City, Manhattan | Hudson + Bergen towns: Hoboken, West New York, Weehawken, North Bergen, Secaucus, Bayonne, Fort Lee, Hackensack, Fair Lawn |
+- Website: `http://www.stonebellisimollc.com/` changed to `https://stonebellisimollc.com/` (approved).
+- Description: same text as Bing, ending "request a free estimate online" because Google
+  rejects URLs in descriptions (submitted, pending Google review).
+- Category and service areas were already right in GBP (primary Countertop store; Hoboken,
+  Secaucus, Jersey City, North Bergen, Weehawken, Guttenberg, Union City, West New York,
+  Manhattan, Montclair, Bernardsville, Basking Ridge). Bing had a 3-week-old copy.
+
+Bing was then synced (website now https). **The sync wiped the Bing-only description and
+services**, so both were re-applied right after. The UTM survived. After any future Sync,
+check Services provided and re-add the 15 services listed above.
+
+Bing shows the primary category as "Home service" because it has no "Countertop store"
+category to map Google's to. That is not editable on a Google-synced listing.
 
 ### Public Bing Maps card
 
