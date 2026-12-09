@@ -249,6 +249,9 @@ stub — tagging it would double-count the page it redirects to), and
 
 ## Bing Webmaster Tools
 
+The Bing Places business profile (separate from Webmaster Tools) is indexed in
+[`docs/local-listings.md`](docs/local-listings.md).
+
 Bing feeds Bing, Yahoo, DuckDuckGo, and Copilot answers, so it is worth the few
 minutes even though volume is far below Google.
 

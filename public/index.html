@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f6f3ee">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>document.documentElement.classList.add('js')</script>
-<script src="./assets/js/analytics.js"></script>
+<script src="./assets/js/analytics.js" defer></script>
 <title>Quartz & Granite Countertops | Jersey City & Union City NJ | Stone Bellisimo LLC</title>
 <meta name="description" content="Family-owned countertop installation for Jersey City, Hoboken & all of Hudson County, NJ — from our Union City shop. Quartz, granite, marble & quartzite. Free estimates!">
 <link rel="canonical" href="https://stonebellisimollc.com/">
@@ -26,11 +26,13 @@
 <meta property="twitter:image" content="https://stonebellisimollc.com/assets/img/logo-280.png">
 <link rel="stylesheet" href="./components/bitesites-credit/bitesites-credit-footer.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="./assets/img/stone-bellisimo-favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="./assets/img/stone-bellisimo-favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./components/google-maps-iframe.css">
+<link rel="preload" as="image" type="image/avif" imagesrcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" imagesizes="(max-width:880px) 100vw, 50vw" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="./components/google-maps-iframe.css" media="print" onload="this.media='all'">
 <style>
 /* ============================================================
    Stone Bellisimo homepage v2 — design system
@@ -467,6 +469,8 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
   *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
   .js .r,.js .r2,.js .r3{opacity:1;transform:none}
 }
+.faq-more{text-align:center;margin-top:var(--s6);font-size:var(--t-sm);color:var(--muted)}
+.faq-more a{color:var(--accent);font-weight:600}
 </style>
 <script type="application/ld+json">
 {
@@ -476,6 +480,8 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
       "@type": "HomeAndConstructionBusiness",
       "@id": "https://stonebellisimollc.com/#business",
       "name": "Stone Bellisimo LLC",
+      "alternateName": ["Stone Bellisimo", "Stone Bellissimo", "Stone Bellissimo LLC"],
+      "foundingDate": "2013",
       "image": "https://stonebellisimollc.com/assets/img/logo-280.png",
       "telephone": "+1-201-553-1919",
       "email": "cesaryunda@hotmail.com",
@@ -591,6 +597,61 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
               "@type": "Service",
               "name": "Commercial Stone Fabrication"
             }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Quartz Countertops",
+              "url": "https://stonebellisimollc.com/quartz-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Granite Countertops",
+              "url": "https://stonebellisimollc.com/granite-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Marble Countertops",
+              "url": "https://stonebellisimollc.com/marble-quartzite-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Quartzite Countertops",
+              "url": "https://stonebellisimollc.com/marble-quartzite-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Soapstone Countertops",
+              "url": "https://stonebellisimollc.com/soapstone-countertops/"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Porcelain Countertops"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Countertop Repair",
+              "url": "https://stonebellisimollc.com/countertop-repair/"
+            }
           }
         ]
       }
@@ -621,7 +682,7 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
           "name": "What countertop materials do you install?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "We fabricate and install Quartz, Granite, Marble, Quartzite, and Porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability."
+            "text": "We fabricate and install quartz, granite, marble, quartzite, porcelain and soapstone. We do not fabricate Dekton or other sintered stone; for that look, ask about porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability."
           }
         },
         {
@@ -645,7 +706,7 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
           "name": "Can customers visit the showroom?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, customers are welcome to visit our showroom located at 618 23rd Street, Union City, NJ 07087. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you."
+            "text": "Yes, customers are welcome to visit our showroom at 618 23rd Street, Union City, NJ 07087. We are open Monday to Friday, 8 AM to 5 PM, and Saturday by appointment. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you."
           }
         },
         {
@@ -798,8 +859,8 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
 
     <div class="hero-media">
       <picture>
-        <source type="image/avif" srcset="./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" sizes="(max-width:880px) 100vw, 50vw">
-        <img src="./assets/img/hero-1920.jpg" alt="Quartz kitchen countertop fabricated and installed by Stone Bellisimo LLC" width="1920" height="1353" fetchpriority="high" decoding="async">
+        <source type="image/avif" srcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" sizes="(max-width:880px) 100vw, 50vw">
+        <img src="./assets/img/hero-1920.jpg" srcset="./assets/img/hero-828.jpg 828w, ./assets/img/hero-1200.jpg 1200w, ./assets/img/hero-1920.jpg 1920w" sizes="(max-width:880px) 100vw, 50vw" alt="Quartz kitchen countertop fabricated and installed by Stone Bellisimo LLC" width="1920" height="1353" fetchpriority="high" decoding="async">
       </picture>
       <span class="hero-offer">20% off selected quartz</span>
       <a class="hero-badge" href="https://www.google.com/maps/search/?api=1&amp;query=Stone%20Bellisimo%20LLC&amp;query_place_id=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener" data-analytics-type="review" data-analytics-id="reviews-hero-badge">
@@ -1203,8 +1264,8 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
       <span class="eyebrow">618 23rd Street, Union City</span>
       <h3>Local measuring, local fabrication, careful installation.</h3>
       <dl>
-        <div><dt>Hudson County</dt><dd>Union City, Hoboken, Jersey City, North Bergen, Weehawken, West New York, Guttenberg, Secaucus</dd></div>
-        <div><dt>Bergen County</dt><dd>Edgewater and nearby Northern New Jersey</dd></div>
+        <div><dt>Hudson County</dt><dd><a href="/areas-we-serve/new-jersey/union-city/">Union City</a>, <a href="/areas-we-serve/new-jersey/hoboken/">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/">Secaucus</a></dd></div>
+        <div><dt>Bergen County</dt><dd><a href="/areas-we-serve/new-jersey/edgewater/">Edgewater</a> and nearby Northern New Jersey</dd></div>
       </dl>
     </aside>
   </div>
@@ -1219,13 +1280,13 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-1">Do you offer free estimates?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
         <div class="faq-answer" id="faq-ans-1" hidden><p>Yes, we offer 100% free in-home estimates and templating. Cristian or Cesar will visit your space, take precise measurements, and provide a full written quote with zero obligation.</p></div></div>
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-2">What countertop materials do you install?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
-        <div class="faq-answer" id="faq-ans-2" hidden><p>We fabricate and install Quartz, Granite, Marble, Quartzite, and Porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability.</p></div></div>
+        <div class="faq-answer" id="faq-ans-2" hidden><p>We fabricate and install quartz, granite, marble, quartzite, porcelain and soapstone. We do not fabricate Dekton or other sintered stone; for that look, ask about porcelain. You can see our current collection at our Union City showroom or ask our 24/7 AI agent Bella for material availability.</p></div></div>
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-3">Do you serve Union City, Hoboken, Jersey City, and nearby NJ towns?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
-        <div class="faq-answer" id="faq-ans-3" hidden><p>Yes! Our primary showroom is in Union City, NJ, and we regularly serve Hudson County, Bergen County, and surrounding NJ areas including Hoboken, Jersey City, North Bergen, Weehawken, West New York, Guttenberg, Secaucus, and Edgewater.</p></div></div>
+        <div class="faq-answer" id="faq-ans-3" hidden><p>Yes! Our primary showroom is in <a href="/areas-we-serve/new-jersey/union-city/">Union City, NJ</a>, and we regularly serve Hudson County, Bergen County, and surrounding NJ areas including <a href="/areas-we-serve/new-jersey/hoboken/">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/">Secaucus</a>, and <a href="/areas-we-serve/new-jersey/edgewater/">Edgewater</a>.</p></div></div>
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-4">How does the estimate process work?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
         <div class="faq-answer" id="faq-ans-4" hidden><p>It's simple: first, select your project details in our Free Estimate Wizard or call us. Next, we will schedule a quick, free in-home measurement visit. Once measured, we provide an exact quote, fabricate the stone in our local warehouse, and install it in your home.</p></div></div>
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-5">Can customers visit the showroom?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
-        <div class="faq-answer" id="faq-ans-5" hidden><p>Yes, customers are welcome to visit our showroom located at 618 23rd Street, Union City, NJ 07087. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you.</p></div></div>
+        <div class="faq-answer" id="faq-ans-5" hidden><p>Yes, customers are welcome to visit our showroom at 618 23rd Street, Union City, NJ 07087. We are open Monday to Friday, 8 AM to 5 PM, and Saturday by appointment. We recommend calling ahead (201.553.1919) to ensure Cristian or Cesar is available to guide you.</p></div></div>
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-6">Do you install kitchen countertops and bathroom vanities?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
         <div class="faq-answer" id="faq-ans-6" hidden><p>Yes, we specialize in kitchen countertops, bathroom vanity countertops, fireplace surrounds, custom stone work, and commercial stone fabrication.</p></div></div>
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-7">What promotions are currently offered?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
@@ -1233,6 +1294,7 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
       <div class="faq-item"><h3><button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-ans-8">How fast can someone get started?<span class="faq-icon" aria-hidden="true">+</span></button></h3>
         <div class="faq-answer" id="faq-ans-8" hidden><p>Very quickly! Once you request a free quote, Cesar or Cristian will call/text you within one business day to coordinate the in-home measurement. Fabrication and installation are handled entirely in-house, ensuring a fast turnaround time.</p></div></div>
     </div>
+    <p class="faq-more">More answers in our <a href="/guides/">countertop buyer guides</a>: prices per square foot, quartz vs. quartzite, how installation works, vanity sizes and fireplace stone.</p>
   </div>
 </section>
 
@@ -1251,7 +1313,7 @@ footer{background:var(--dark);color:var(--on-dark);padding:var(--s8) 0 var(--s6)
         <span class="eyebrow">Get in touch</span>
         <h2 class="h2">Call, text <em>or stop by.</em></h2>
         <div class="qc-btns">
-          <a href="tel:+12015531919" class="qc-btn" data-analytics-id="phone-office-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call the office</div><div class="qc-sub">201.553.1919 · Mon–Fri 8am–5pm</div></div><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
+          <a href="tel:+12015531919" class="qc-btn" data-analytics-id="phone-office-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call the office</div><div class="qc-sub">201.553.1919 · Mon–Fri 8am–5pm · Sat by appt</div></div><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
           <a href="tel:+15512928353" class="qc-btn" data-analytics-id="phone-bella-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Call Bella, 24/7 AI voice agent</div><div class="qc-sub">551.292.8353 · Quotes &amp; questions anytime</div></div><svg aria-hidden="true"><use href="#i-phone"/></svg></a>
           <a href="sms:+12012816423" class="qc-btn" data-analytics-id="sms-owner-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Text Cesar (owner)</div><div class="qc-sub">201.281.6423 · Direct line</div></div><svg aria-hidden="true"><use href="#i-text"/></svg></a>
           <a href="mailto:cesaryunda@hotmail.com" class="qc-btn" data-analytics-id="email-owner-contact" data-analytics-placement="homepage-contact"><div><div class="qc-label">Email us</div><div class="qc-sub">cesaryunda@hotmail.com</div></div><svg aria-hidden="true"><use href="#i-mail"/></svg></a>

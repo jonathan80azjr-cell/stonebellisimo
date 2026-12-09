@@ -265,9 +265,11 @@ function sharedHead({ title, description, canonical, image = 'https://stonebelli
 <meta property="twitter:description" content="${description}">
 <meta property="twitter:image" content="${image}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="${cssPrefix}/assets/img/stone-bellisimo-favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="${cssPrefix}/assets/img/stone-bellisimo-favicon.png" type="image/png">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="${cssPrefix}/assets/css/service-areas.css?v=1">`;
 }
 

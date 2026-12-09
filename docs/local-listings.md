@@ -1,0 +1,53 @@
+# Local listings — Stone Bellisimo
+
+Index of the business profiles that point at this site. Website truth (NAP, hours,
+canonical URL) is `public/index.html` JSON-LD and `public/contact-us/`. Every
+listing must match it. Name rule: keep the listing name **Stone Bellisimo** — do not
+add `LLC` without signage/owner confirmation (see
+`ops/growth-automation/stone-bellisimo/access-authorization-intake.md`).
+
+| Platform | Status | Public URL / lookup | Owner login |
+|---|---|---|---|
+| Google Business Profile | Live, verified (4.9★, 132 reviews at 2026-08 baseline) | Search "Stone Bellisimo Union City" | client Google account |
+| Bing Places for Business | **Live 2026-12-09** (Microsoft "Your business is live on Bing" email) | <https://www.bing.com/maps?q=Stone+Bellisimo+618+23rd+Street+Union+City+NJ> | <https://www.bingplaces.com> — Microsoft account that claimed it (not yet recorded) |
+| Bing Webmaster Tools | See `FIREBASE_ANALYTICS.md` → Bing Webmaster Tools | — | — |
+
+## Bing Places profile
+
+Dashboard: <https://www.bing.com/forbusiness/singleEntity?bizid=cadae69c-34cb-4c24-bdcd-6c884870b522>
+(signed in through the Jensy Jimenez account; same dashboard also holds DG NY Contractors,
+BiteSites and Clifton Ave Animal Hospital).
+
+The listing is **synced with Google Business Profile**. Name, address, phone, website,
+categories and service areas are locked in Bing and only change by editing GBP and then
+pressing **Sync** in Bing Places. Description, services, UTM, email and photos are editable
+in Bing directly.
+
+> Before pressing Sync, check that it keeps the Bing-only description, services and UTM
+> below. Re-apply them if the sync overwrites them.
+
+### Changes made 2026-12-09 (Bing-only fields)
+
+| Field | Now |
+|---|---|
+| Website UTM | Bing-specific UTM on: `utm_source=bing&utm_medium=organic&utm_campaign=bing_places` |
+| Description | "Stone Bellisimo is a Union City, NJ countertop fabricator with 25+ years of experience in quartz, granite, marble and soapstone. We design, cut, polish and install kitchen and bathroom countertops, vanities, fireplaces and commercial stonework in our own shop, and we repair existing countertops. Serving Hudson and Bergen County. Visit our showroom at 618 23rd Street (Mon-Fri, 8-5) or request a free estimate at stonebellisimollc.com." (old one was 528/500 chars) |
+| Services (15) | Stone slab, kitchen (install/repair/replace), bathroom, granite (install/repair), quartz, marble countertops; marble vanity; stone fabrication; stone installation; countertop design; commercial marble; fireplace facade |
+
+The site's analytics capture UTM fields (`AI_ANALYTICS_ROI_HANDOFF.md`), so Bing Places
+clicks show as their own source in the Firebase dashboard.
+
+### Still open (must change in Google Business Profile, then Sync)
+
+| Field | Current | Target |
+|---|---|---|
+| Website | `http://www.stonebellisimollc.com/` | `https://stonebellisimollc.com/` |
+| Primary category | Home service | Countertop store (keep Granite supplier, Kitchen remodeling, Stone & masonry as additional) |
+| Service areas | North Arlington, Jersey City, Union City, Manhattan | Hudson + Bergen towns: Hoboken, West New York, Weehawken, North Bergen, Secaucus, Bayonne, Fort Lee, Hackensack, Fair Lawn |
+
+### Public Bing Maps card
+
+On 2026-12-09 the public card still showed Bing's own web-crawled data: a "New York State"
+description, "Drip Irrigation Installation" and "Emergency Services", a food photo as the
+lead image and Facebook reviews only. The listing data above should replace it once Bing
+reprocesses. Bing Places has no setting to show Google reviews or pick the lead photo.
