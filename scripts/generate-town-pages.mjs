@@ -150,9 +150,52 @@ const TOWNS = [
       ['Which stone looks like marble but holds up better?', 'Quartzite. It has natural, marble-like veining but is harder and far less prone to etching. Marble-look quartz is another low-maintenance option.'],
       PRICE_FAQ('Edgewater')
     ],
-    related: [['north-bergen', 'North Bergen'], ['guttenberg', 'Guttenberg'], ['west-new-york', 'West New York'], ['weehawken', 'Weehawken']],
+    related: [['bergen-county', 'Bergen County'], ['north-bergen', 'North Bergen'], ['guttenberg', 'Guttenberg'], ['west-new-york', 'West New York'], ['weehawken', 'Weehawken']],
     ctaH2: 'Ready for new countertops in Edgewater?',
     ctaP: 'Tell us your address, building and timeline. We’ll confirm access requirements, book your template and get your Edgewater project moving.'
+  },
+  {
+    slug: 'bergen-county', name: 'Bergen County', county: 'Bergen County', isCounty: true,
+    title: 'Bergen County, NJ Countertops | Kitchens, Vanities, Fireplaces | Stone Bellisimo',
+    description: 'Kitchen countertops, bathroom vanity tops and fireplace surrounds for Bergen County, NJ homes. Fabricated in nearby Union City, granite from about $45/sq ft installed. Free in-home estimates.',
+    pill: 'Bergen County, New Jersey',
+    h1: 'Stone countertops, vanities and fireplaces for <em>Bergen County, NJ.</em>',
+    sub: 'We measure in your Bergen County home, cut the stone in our own Union City shop and install it ourselves. Quartz, granite, marble, quartzite, soapstone and porcelain.',
+    hero: 'portfolio_kitchen_grey-800.jpg',
+    introTag: 'Serving Bergen County', introH2: 'One family shop, <em>from template to install.</em>',
+    intro: [
+      'Stone Bellisimo is a family-owned fabricator in Union City, just south of the Bergen County line. The people who measure your kitchen are the same people who cut the stone and set it, so nothing gets lost between a showroom, a fabricator and an installer.',
+      `Every job starts with a free in-home estimate. Tell us your town when you <a href="${R}contact-us/">contact us</a> and we will confirm scheduling for your address.`
+    ],
+    jobsTag: 'What We Install', jobsH2: 'Kitchens, bathrooms <em>and fireplaces.</em>',
+    jobs: [
+      ['Kitchen Countertops', `Counters, islands, waterfall edges and full-height backsplashes. Kitchens of 40 sq ft or more get a free stainless steel sink. ${link('kitchen-countertops', 'Kitchens →')}`],
+      ['Bathroom Vanity Tops', `Single and double vanity tops cut to your cabinet, with openings for your sink and faucet and a matching splash. ${link('bathroom-vanity-tops', 'Vanity tops →')}`],
+      ['Fireplace Surrounds', `Surrounds, hearths and full-height feature walls, templated on site to your firebox. ${link('fireplace-surrounds', 'Fireplaces →')}`]
+    ],
+    priceTag: 'Installed Prices', priceH2: 'What it costs <em>per square foot.</em>',
+    prices: [['Granite', '$45 – $85'], ['Quartz', 'From about $50'], ['Marble', '$60 – $120'], ['Quartzite', '$65 – $130']],
+    hoodsTag: 'Towns Near Our Shop', hoodsH2: 'Bergen County towns <em>close to Union City.</em>',
+    hoods: ['Edgewater', 'Cliffside Park', 'Fairview', 'Fort Lee', 'Ridgefield', 'Palisades Park', 'Leonia', 'Englewood', 'Teaneck', 'Hackensack'],
+    hoodsNote: 'Don’t see your town? Search the full list on our <a href="../" style="color:var(--gold);font-weight:600;text-decoration:none">New Jersey page</a>.',
+    housingTag: 'Planning Your Project', housingH2: 'Condos, family homes <em>and renovations.</em>',
+    housingIntro: 'A little planning up front keeps install day simple:',
+    housing: [
+      ['Condos and managed buildings', COI],
+      ['Older homes', 'walls and cabinets are rarely perfectly square, so we template in person and cut the stone to the real shape of the room.'],
+      ['Full renovations', 'if you are doing the kitchen and bathrooms together, we price everything in one estimate and can match the stone across rooms.']
+    ],
+    quick: [['Shop Nearby', 'Template this week, install soon after.', 'We fabricate in Union City, so most projects are installed about one to two weeks after templating.'], REPLY],
+    faqs: [
+      ['Do you install countertops in Bergen County?', 'Yes. Our shop and showroom are in Union City, just south of Bergen County. We measure, fabricate and install, and we confirm scheduling for your town when you request an estimate.'],
+      PRICE_FAQ('Bergen County'),
+      ['Do you make bathroom vanity tops for Bergen County homes?', 'Yes. We cut single and double vanity tops in quartz, granite, marble and quartzite, with openings for your sink and faucet, and we can quote them together with a kitchen.'],
+      ['Is the in-home estimate free?', 'Yes. We measure at your home at no charge and give you an exact, itemized price.'],
+      ['Can I see the stone before I choose?', 'Yes. Visit our showroom at 618 23rd Street in Union City, Monday to Friday 8 AM to 5 PM. Saturday is by appointment, so call 201.553.1919 first.']
+    ],
+    related: [['edgewater', 'Edgewater'], ['north-bergen', 'North Bergen'], ['guttenberg', 'Guttenberg'], ['union-city', 'Union City']],
+    ctaH2: 'Ready to price your Bergen County project?',
+    ctaP: 'Tell us your town, the rooms you are doing and your timeline. We’ll book a free in-home measurement and give you an exact price.'
   }
 ];
 
@@ -161,7 +204,7 @@ const plain = s => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
 function schema(t) {
   const url = `${SITE}/areas-we-serve/new-jersey/${t.slug}/`;
-  const place = { '@type': 'City', name: t.name, containedInPlace: { '@type': 'AdministrativeArea', name: `${t.county}, New Jersey` } };
+  const place = t.isCounty ? { '@type': 'AdministrativeArea', name: `${t.county}, New Jersey` } : { '@type': 'City', name: t.name, containedInPlace: { '@type': 'AdministrativeArea', name: `${t.county}, New Jersey` } };
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -174,7 +217,7 @@ function schema(t) {
         url: `${SITE}/`,
         priceRange: '$$',
         address: { '@type': 'PostalAddress', streetAddress: '618 23rd Street', addressLocality: 'Union City', addressRegion: 'NJ', postalCode: '07087', addressCountry: 'US' },
-        areaServed: { '@type': 'City', name: t.name }
+        areaServed: { '@type': t.isCounty ? 'AdministrativeArea' : 'City', name: t.name }
       },
       {
         '@type': 'Service',
@@ -225,6 +268,19 @@ const EXTRA_CSS = `<style>
 .trust-card a{color:var(--gold);font-weight:600;text-decoration:none}
 .trust-card a:hover{text-decoration:underline}
 .quick-cta a{color:var(--gold);font-weight:600;text-decoration:none}
+.job-band{background:var(--sand)}
+.job-band a{color:#7d6232;font-weight:600;text-decoration:none;white-space:nowrap}
+.job-band a:hover{text-decoration:underline}
+.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.job-grid article{background:#fff;border:1px solid rgba(179,145,88,.25);border-radius:18px;padding:26px}
+.job-grid h3{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:500;color:var(--ink);margin-bottom:8px}
+.job-grid p{font-size:15px;line-height:1.7;color:var(--muted)}
+.price-h{margin-top:52px}
+.price-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 14px;border-top:1px solid rgba(179,145,88,.35)}
+.price-row div{padding:18px 16px 4px 0}
+.price-row dt{font-size:14px;color:var(--muted)}
+.price-row dd{margin:4px 0 0;font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:500;color:var(--ink)}
+@media(max-width:860px){.job-grid{grid-template-columns:1fr}.price-row{grid-template-columns:1fr 1fr}}
 </style>`;
 
 const materials = t => `
@@ -245,6 +301,22 @@ const showroom = () => `
     <div class="sw quick-grid">
       <article><span class="s-tag">Showroom &amp; Shop</span><h2>618 23rd Street, Union City, NJ 07087</h2><p>See stone samples in person, talk through your layout with our team, and bring photos or measurements of your space. <a href="${DIRECTIONS}" target="_blank" rel="noopener">Get directions →</a></p></article>
       <article><span class="s-tag">Showroom Hours</span><h2>Mon–Fri 8 AM–5 PM · Saturday by appointment</h2><p>Call <a href="tel:+12015531919">201.553.1919</a> before a Saturday visit so someone is at the showroom to meet you.</p></article>
+    </div>
+  </section>`;
+
+const jobs = t => `
+  <section class="s job-band">
+    <div class="sw">
+      <span class="s-tag">${t.jobsTag}</span>
+      <h2 class="s-h">${t.jobsH2}</h2>
+      <div class="job-grid">
+${t.jobs.map(([h, p]) => `        <article><h3>${h}</h3><p>${p}</p></article>`).join('\n')}
+      </div>
+      <h2 class="s-h price-h">${t.priceH2}</h2>
+      <dl class="price-row">
+${t.prices.map(([m, p]) => `        <div><dt>${m}</dt><dd>${p}</dd></div>`).join('\n')}
+      </dl>
+      <p class="note">Installed price per square foot. We confirm the exact price after a free in-home measurement.</p>
     </div>
   </section>`;
 
@@ -279,12 +351,12 @@ ${t.intro.map(p => `        <p>${p}</p>`).join('\n')}
       </div>
     </div>
   </section>
-${t.showroom ? showroom() : ''}
+${t.showroom ? showroom() : ''}${t.jobs ? jobs(t) : ''}
   <section class="s">
     <div class="sw">
-      <span class="s-tag">Neighborhoods We Serve</span>
-      <h2 class="s-h">Countertop installation across <em>${t.name}.</em></h2>
-      <div class="area-neighborhoods" aria-label="${t.name} neighborhoods served">
+      <span class="s-tag">${t.hoodsTag || 'Neighborhoods We Serve'}</span>
+      <h2 class="s-h">${t.hoodsH2 || `Countertop installation across <em>${t.name}.</em>`}</h2>
+      <div class="area-neighborhoods" aria-label="${t.name} ${t.isCounty ? 'towns' : 'neighborhoods'} served">
 ${t.hoods.map(h => `        <span>${h}</span>`).join('\n')}
       </div>
       <p class="note">${t.hoodsNote} <a href="${R}contact-us/" style="color:var(--gold);font-weight:600;text-decoration:none">Contact us</a> to confirm scheduling for your address.</p>

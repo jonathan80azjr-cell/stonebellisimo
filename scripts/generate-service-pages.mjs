@@ -175,10 +175,10 @@ const PAGES = [
   {
     slug: 'bathroom-vanity-tops',
     name: 'Bathroom Vanity Tops',
-    title: 'Stone Bathroom Vanity Tops in Union City, NJ | Stone Bellisimo',
-    description: 'Quartz, granite, marble and quartzite bathroom vanity tops with sink and faucet cutouts, fabricated in Union City, NJ. Free in-home estimate across Hudson County.',
+    title: 'Bathroom Vanity Tops in North Jersey | Quartz, Marble, Granite | Stone Bellisimo',
+    description: 'Quartz, granite, marble and quartzite bathroom vanity tops, cut and installed across North Jersey from our Union City shop. Single or double sinks. Free in-home estimate.',
     pill: 'Vanity Tops · Union City, NJ',
-    h1: 'Stone vanity tops for <em>every bathroom.</em>',
+    h1: 'Bathroom vanity tops, cut and installed across <em>North Jersey.</em>',
     sub: 'Custom quartz, granite, marble and quartzite vanity tops cut to your vanity, with sink and faucet cutouts and matching splashes. Fabricated in our Union City shop.',
     hero: 'vanity-1200.jpg',
     estimate: { src: 'Service Page: Vanity Tops', project: 'Bathroom Vanity' },
@@ -187,7 +187,7 @@ const PAGES = [
     intro: [
       'We template your existing or new vanity, then cut the top to size with openings for undermount or vessel sinks and your faucet. Add a matching backsplash or side splash so the whole bathroom looks finished.',
       'Quartz is the most popular choice for bathrooms because it never needs sealing. Marble gives a classic spa look, and granite and quartzite hold up to heavy daily use. Double vanities, powder rooms and multi-bathroom projects are all welcome.',
-      'Doing the kitchen too? We can quote both in one estimate.'
+      'We install vanity tops across Hudson County and <a href="../areas-we-serve/new-jersey/bergen-county/">Bergen County</a>. Not sure what size you need? See our <a href="../guides/bathroom-vanity-top-sizes/">vanity top size guide</a>. Doing the kitchen too? We can quote both in one estimate.'
     ],
     price: { label: 'Vanity top pricing', value: 'Priced by stone and size', note: 'For reference, our installed stone runs from about $45 / sq ft (granite) to $130 / sq ft (quartzite). Exact price after a free in-home measurement.' },
     perksTag: 'Included With Every Vanity', perksH2: 'What comes with <em>your vanity top.</em>', perks: ROOM_PERKS,
@@ -197,7 +197,10 @@ const PAGES = [
       ['What is the best stone for a bathroom vanity?', 'Quartz is the most popular because it never needs sealing and resists toothpaste, makeup and soap stains. Marble and quartzite give a high-end look and need periodic sealing.'],
       ['Can you cut the top for my sink and faucet?', 'Yes. We cut openings for undermount and vessel sinks and for your faucet during fabrication.'],
       ['Do you do double vanities and multiple bathrooms?', 'Yes. Double vanities, powder rooms and multi-bathroom projects are all welcome, and we can quote your kitchen in the same estimate.'],
-      ['How much does a stone vanity top cost?', 'It depends on the stone and the size. Book a free in-home estimate and we will give you an exact price.']
+      ['How much does a stone vanity top cost?', 'Installed stone starts at about $45 per square foot for granite and about $50 for quartz, with marble $60 to $120 and quartzite $65 to $130. The size, sink cutouts and edge set the final price, which we confirm after a free in-home measurement.'],
+      ['How long does a vanity top take?', 'Because we fabricate in Union City, most projects are installed about one to two weeks after templating.'],
+      ['Undermount or vessel sink: which should I choose?', 'An undermount sink makes the top easy to wipe clean and leaves more counter space. A vessel sink sits on top, so it adds height and usually needs a taller faucet. We cut the opening for either one.'],
+      ['Which areas do you install vanity tops in?', 'We install across Hudson County and Bergen County and take projects throughout North Jersey. Tell us your town and we will confirm scheduling.']
     ],
     related: ['quartz-countertops', 'marble-quartzite-countertops', 'granite-countertops', 'countertop-repair']
   },
@@ -367,7 +370,7 @@ function renderTop(p) {
 <link rel="alternate icon" href="../assets/img/stone-bellisimo-favicon.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../assets/css/service-areas.css?v=1">
+<link rel="stylesheet" href="../assets/css/service-areas.css?v=2">
 <link rel="preload" as="image" href="../assets/img/${p.hero}">
 <style>
 ${PAGE_CSS}
@@ -433,7 +436,7 @@ function renderBody(p) {
         </div>
       </div>
       <div class="copy-stack">
-        ${p.intro.map(t => `<p>${esc(t)}</p>`).join('\n        ')}
+        ${p.intro.map(t => `<p>${t.includes('<a ') ? t : esc(t)}</p>`).join('\n        ')}
       </div>
     </div>
   </section>
@@ -528,7 +531,7 @@ function renderFooter() {
     </div>
     <hr class="foot-divider">
     <div class="foot-bottom">
-      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:${PHONE.tel}">${PHONE.display}</a></span>
+      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:${PHONE.tel}">${PHONE.display}</a><br>Mon–Fri 8 AM–5 PM · Saturday by appointment</span>
     </div>
   </div>
 </footer>

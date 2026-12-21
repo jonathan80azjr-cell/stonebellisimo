@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="./components/google-maps-iframe.css" media="print" onload="this.media='all'">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--ink:#171614;--muted:#8b8b85;--sand:#fcfbf8;--cream:#faf9f4;--gold:#b39158;--gold-lt:#d1b68e;--gold-pale:#f4eedf;--shadow-soft:0 12px 36px rgba(176,141,88,.12);--shadow-intense:0 24px 60px rgba(23,22,20,.18)}
+:root{--ink:#171614;--muted:#6b6b65;--sand:#fcfbf8;--cream:#faf9f4;--gold:#b39158;--gold-lt:#d1b68e;--gold-pale:#f4eedf;--shadow-soft:0 12px 36px rgba(176,141,88,.12);--shadow-intense:0 24px 60px rgba(23,22,20,.18)}
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
 body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;line-height:1.65}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--gold-pale);border-radius:4px}
@@ -185,7 +185,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 .p-step{padding:0 20px;text-align:center}
 .p-num{width:56px;height:56px;border-radius:50%;background:var(--cream);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold);margin:0 auto 24px;position:relative;z-index:1;transition:background .25s,color .25s}
 .p-step:hover .p-num{background:var(--gold);color:#fff}
-.p-step h4{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-bottom:10px;color:var(--ink)}
+.p-step h3{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin-bottom:10px;color:var(--ink)}
 .p-step p{font-size:13px;color:var(--muted);line-height:1.65}
 
 /* GALLERY */
@@ -283,7 +283,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 .wz-step.active{display:block;animation:fadeUp .4s ease}
 .wz-q{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4vw,40px);font-weight:300;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
 .wz-q em{font-style:italic;color:var(--gold-lt)}
-.wz-hint{font-size:14px;color:rgba(255,255,255,.38);font-weight:300;margin-bottom:36px}
+.wz-hint{font-size:14px;color:rgba(255,255,255,.62);font-weight:300;margin-bottom:36px}
 .wz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:36px}
 .wz-opt{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 16px;cursor:pointer;transition:all .25s;text-align:center}
 .wz-opt:hover{border-color:var(--gold-lt);background:rgba(156,127,82,.1)}
@@ -292,7 +292,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 .wz-opt-img{width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin-bottom:12px;background:rgba(255,255,255,.07)}
 .wz-opt-img img{width:100%;height:100%;object-fit:cover;display:block}
 .wz-opt-label{font-size:13px;font-weight:500;color:rgba(255,255,255,.85)}
-.wz-opt-sub{font-size:11px;color:rgba(255,255,255,.3);margin-top:4px}
+.wz-opt-sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .wz-other{display:none;margin:-16px 0 32px}
 .wz-other.show{display:block;animation:fadeUp .25s ease}
 .wz-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -365,8 +365,8 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
 .foot-logo img{height:36px;display:block;filter:invert(1);mix-blend-mode:screen;opacity:.7;transition:opacity .2s}
 .foot-logo:hover img{opacity:1}
 .foot-nav{display:flex;gap:20px;list-style:none;flex-wrap:wrap}
-.foot-nav a{font-size:12px;color:rgba(255,255,255,.35);text-decoration:none;transition:color .2s;cursor:pointer}
-.foot-nav a:hover{color:rgba(255,255,255,.78)}
+.foot-nav a{font-size:12px;color:rgba(255,255,255,.68);text-decoration:none;transition:color .2s;cursor:pointer}
+.foot-nav a:hover{color:#fff}
 .foot-social{display:flex;gap:10px;flex-wrap:wrap}
 .soc{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-decoration:none;transition:border-color .2s,color .2s,background .2s}
 .soc:hover{border-color:var(--gold);color:var(--gold-lt);background:rgba(156,127,82,.12)}
@@ -377,8 +377,8 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
 .foot-bella-call{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#fff;text-decoration:none;border-radius:100px;padding:11px 18px;font-size:13px;font-weight:500;transition:background .2s,transform .15s;white-space:nowrap}
 .foot-bella-call:hover{background:#b8945f;transform:scale(1.02)}
 .foot-bottom{margin-top:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.foot-copy{font-size:11px;color:rgba(255,255,255,.22)}
-.foot-copy a{color:rgba(255,255,255,.35);text-decoration:none;transition:color .2s}
+.foot-copy{font-size:12px;line-height:1.8;color:rgba(255,255,255,.62)}
+.foot-copy a{color:rgba(255,255,255,.8);text-decoration:underline;transition:color .2s}
 .foot-copy a:hover{color:var(--gold-lt)}
 .back-top{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.3);background:none;border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:7px 16px;cursor:pointer;transition:color .2s,border-color .2s}
 .back-top:hover{color:var(--gold-lt);border-color:var(--gold)}
@@ -1137,10 +1137,10 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
     <span class="s-tag r">How It Works</span>
     <h2 class="s-h r2">Four steps to your<br><em>perfect countertop.</em></h2>
     <div class="process-steps">
-      <div class="p-step r"><div class="p-num">01</div><h4>Free Consultation</h4><p>We visit your space, take measurements, and discuss your vision — no cost, no obligation.</p></div>
-      <div class="p-step r2"><div class="p-num">02</div><h4>Choose Your Stone</h4><p>Visit our Union City showroom and choose from granite, quartz, marble, quartzite, porcelain and more.</p></div>
-      <div class="p-step r3"><div class="p-num">03</div><h4>Precision Fabrication</h4><p>Every slab is cut and edge-finished in our own warehouse — full quality control start to finish.</p></div>
-      <div class="p-step r"><div class="p-num">04</div><h4>Expert Installation</h4><p>Our family team installs with meticulous care, guaranteeing a flawless fit every time.</p></div>
+      <div class="p-step r"><div class="p-num">01</div><h3>Free Consultation</h3><p>We visit your space, take measurements, and discuss your vision — no cost, no obligation.</p></div>
+      <div class="p-step r2"><div class="p-num">02</div><h3>Choose Your Stone</h3><p>Visit our Union City showroom and choose from granite, quartz, marble, quartzite, porcelain and more.</p></div>
+      <div class="p-step r3"><div class="p-num">03</div><h3>Precision Fabrication</h3><p>Every slab is cut and edge-finished in our own warehouse — full quality control start to finish.</p></div>
+      <div class="p-step r"><div class="p-num">04</div><h3>Expert Installation</h3><p>Our family team installs with meticulous care, guaranteeing a flawless fit every time.</p></div>
     </div>
     <div style="text-align:center;margin-top:56px" class="r2">
       <button onclick="openWizard('Process Step')" class="btn-gold">Start Your Project →</button>
@@ -1167,7 +1167,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
     <div class="g-img" tabindex="0" role="button" aria-label="View large bathroom vanity countertop installation" onclick="openGalleryModal(this.querySelector('img').src)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openGalleryModal(this.querySelector('img').src)}"><img src="./assets/img/portfolio_vanity2-768.jpg" alt="Bathroom vanity countertop installation with polished stone" width="768" height="768" loading="lazy" decoding="async"></div>
     <div class="g-img" tabindex="0" role="button" aria-label="View large custom vanity stone countertop" onclick="openGalleryModal(this.querySelector('img').src)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openGalleryModal(this.querySelector('img').src)}"><img src="./assets/img/portfolio_vanity-2-1440.jpg" alt="Custom bathroom vanity stone countertop fabricated by Stone Bellisimo" width="1440" height="1440" loading="lazy" decoding="async"></div>
     <div class="g-img" tabindex="0" role="button" aria-label="View large custom stone saddles and thresholds" onclick="openGalleryModal(this.querySelector('img').src)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openGalleryModal(this.querySelector('img').src)}"><img src="./assets/img/portfolio_saddles-1049.jpg" alt="Custom stone saddles and thresholds prepared for installation" width="1049" height="1049" loading="lazy" decoding="async"></div>
-    <div class="g-img g-video" aria-label="Watch kitchen countertop project video"><video src="./assets/video/kitchen.mp4" controls muted playsinline preload="metadata"></video></div>
+    <div class="g-img g-video" role="group" aria-label="Watch kitchen countertop project video"><video src="./assets/video/kitchen.mp4" controls muted playsinline preload="metadata"></video></div>
   </div>
 </section>
 
@@ -1179,7 +1179,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
     <div class="reviews-grid" id="reviewsGrid">
       <div class="review-card r">
         <div class="review-top">
-          <div class="review-stars" aria-label="5 out of 5 stars"><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span></div>
+          <div class="review-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span></div>
           <a class="review-source" href="https://www.google.com/maps/search/?api=1&amp;query=Stone%20Bellisimo%20LLC&amp;query_place_id=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener" data-analytics-type="review">Google</a>
         </div>
         <p class="review-text">"Cesar and his team did an incredible job on our kitchen. From the moment they came to measure to the final installation, everything was professional and seamless. The granite looks absolutely stunning — better than I imagined."</p>
@@ -1187,7 +1187,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
       </div>
       <div class="review-card r2">
         <div class="review-top">
-          <div class="review-stars" aria-label="5 out of 5 stars"><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span></div>
+          <div class="review-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span></div>
           <a class="review-source" href="https://www.google.com/maps/search/?api=1&amp;query=Stone%20Bellisimo%20LLC&amp;query_place_id=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener" data-analytics-type="review">Google</a>
         </div>
         <p class="review-text">"We used Stone Bellisimo for our bathroom vanity and couldn't be happier. Fair pricing, no surprises, and the quality is top-notch. Cristian was very helpful walking us through the material options. Highly recommend!"</p>
@@ -1195,7 +1195,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
       </div>
       <div class="review-card r3">
         <div class="review-top">
-          <div class="review-stars" aria-label="5 out of 5 stars"><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span></div>
+          <div class="review-stars" role="img" aria-label="5 out of 5 stars"><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span><span aria-hidden="true">★</span></div>
           <a class="review-source" href="https://www.google.com/maps/search/?api=1&amp;query=Stone%20Bellisimo%20LLC&amp;query_place_id=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener" data-analytics-type="review">Google</a>
         </div>
         <p class="review-text">"Family-owned and it really shows — they treat every project like it's their own home. We had quartz installed in the kitchen and got the free sink too. Can't beat the value. We'll be using them again for the master bath."</p>
@@ -1278,7 +1278,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
         </div>
         <div class="radius-meta">
           <div><strong>Hudson</strong><span><a href="/areas-we-serve/new-jersey/union-city/" style="color:inherit">Union City</a>, <a href="/areas-we-serve/new-jersey/hoboken/" style="color:inherit">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/" style="color:inherit">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/" style="color:inherit">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/" style="color:inherit">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/" style="color:inherit">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/" style="color:inherit">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/" style="color:inherit">Secaucus</a></span></div>
-          <div><strong>Bergen</strong><span><a href="/areas-we-serve/new-jersey/edgewater/" style="color:inherit">Edgewater</a> and nearby Northern New Jersey countertop projects</span></div>
+          <div><strong><a href="/areas-we-serve/new-jersey/bergen-county/" style="color:inherit">Bergen</a></strong><span><a href="/areas-we-serve/new-jersey/edgewater/" style="color:inherit">Edgewater</a> and nearby Northern New Jersey countertop projects</span></div>
         </div>
       </div>
     </aside>
@@ -1331,7 +1331,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
           </button>
         </h3>
         <div class="faq-answer" id="faq-ans-3" hidden>
-          <p>Yes! Our primary showroom is in <a href="/areas-we-serve/new-jersey/union-city/">Union City, NJ</a>, and we regularly serve Hudson County, Bergen County, and surrounding NJ areas including <a href="/areas-we-serve/new-jersey/hoboken/">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/">Secaucus</a>, and <a href="/areas-we-serve/new-jersey/edgewater/">Edgewater</a>.</p>
+          <p>Yes! Our primary showroom is in <a href="/areas-we-serve/new-jersey/union-city/">Union City, NJ</a>, and we regularly serve Hudson County, <a href="/areas-we-serve/new-jersey/bergen-county/">Bergen County</a>, and surrounding NJ areas including <a href="/areas-we-serve/new-jersey/hoboken/">Hoboken</a>, <a href="/areas-we-serve/new-jersey/jersey-city/">Jersey City</a>, <a href="/areas-we-serve/new-jersey/north-bergen/">North Bergen</a>, <a href="/areas-we-serve/new-jersey/weehawken/">Weehawken</a>, <a href="/areas-we-serve/new-jersey/west-new-york/">West New York</a>, <a href="/areas-we-serve/new-jersey/guttenberg/">Guttenberg</a>, <a href="/areas-we-serve/new-jersey/secaucus/">Secaucus</a>, and <a href="/areas-we-serve/new-jersey/edgewater/">Edgewater</a>.</p>
         </div>
       </div>
       <div class="faq-item r">
@@ -1472,7 +1472,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
       <a class="foot-bella-call" href="tel:+15512928353">Call Bella - 551.292.8353</a>
     </div>
     <div class="foot-bottom">
-      <span class="foot-copy">© 2026 Stone Bellisimo LLC · 618 23rd Street, Union City, NJ 07087 · <a href="tel:+12015531919">201.553.1919</a></span>
+      <span class="foot-copy">© 2026 Stone Bellisimo LLC · 618 23rd Street, Union City, NJ 07087 · <a href="tel:+12015531919">201.553.1919</a><br>Mon–Fri 8 AM–5 PM · Saturday by appointment</span>
       <button class="back-top" onclick="scrollToTop()">↑ Back to top</button>
     </div>
     <div class="bitesites-credit">

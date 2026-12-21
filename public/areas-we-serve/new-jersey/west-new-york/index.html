@@ -26,7 +26,7 @@
 <link rel="alternate icon" href="../../../assets/img/stone-bellisimo-favicon.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../../../assets/css/service-areas.css?v=1">
+<link rel="stylesheet" href="../../../assets/css/service-areas.css?v=2">
 <style>
 .area-neighborhoods{display:flex;flex-wrap:wrap;gap:10px;margin-top:38px}
 .area-neighborhoods span{font-size:13px;font-weight:500;color:var(--ink);background:#fff;border:1px solid rgba(179,145,88,.2);border-radius:100px;padding:9px 15px;box-shadow:0 8px 24px rgba(65,48,21,.04)}
@@ -43,6 +43,19 @@
 .trust-card a{color:var(--gold);font-weight:600;text-decoration:none}
 .trust-card a:hover{text-decoration:underline}
 .quick-cta a{color:var(--gold);font-weight:600;text-decoration:none}
+.job-band{background:var(--sand)}
+.job-band a{color:#7d6232;font-weight:600;text-decoration:none;white-space:nowrap}
+.job-band a:hover{text-decoration:underline}
+.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.job-grid article{background:#fff;border:1px solid rgba(179,145,88,.25);border-radius:18px;padding:26px}
+.job-grid h3{font-family:'Cormorant Garamond',serif;font-size:25px;font-weight:500;color:var(--ink);margin-bottom:8px}
+.job-grid p{font-size:15px;line-height:1.7;color:var(--muted)}
+.price-h{margin-top:52px}
+.price-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 14px;border-top:1px solid rgba(179,145,88,.35)}
+.price-row div{padding:18px 16px 4px 0}
+.price-row dt{font-size:14px;color:var(--muted)}
+.price-row dd{margin:4px 0 0;font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:500;color:var(--ink)}
+@media(max-width:860px){.job-grid{grid-template-columns:1fr}.price-row{grid-template-columns:1fr 1fr}}
 </style>
 <script type="application/ld+json">
 {
@@ -338,7 +351,7 @@
     </div>
     <hr class="foot-divider">
     <div class="foot-bottom">
-      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:+12015531919">201.553.1919</a></span>
+      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:+12015531919">201.553.1919</a><br>Mon–Fri 8 AM–5 PM · Saturday by appointment</span>
     </div>
   </div>
 </footer>

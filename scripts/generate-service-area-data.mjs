@@ -237,7 +237,7 @@ function footer(prefix = '.') {
     </div>
     <hr class="foot-divider">
     <div class="foot-bottom">
-      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:+12015531919">201.553.1919</a></span>
+      <span class="foot-copy">(c) 2026 Stone Bellisimo LLC - 618 23rd Street, Union City, NJ 07087 - <a href="tel:+12015531919">201.553.1919</a><br>Mon–Fri 8 AM–5 PM · Saturday by appointment</span>
     </div>
   </div>
 </footer>`;
@@ -271,7 +271,7 @@ function sharedHead({ title, description, canonical, image = 'https://stonebelli
 <link rel="alternate icon" href="${cssPrefix}/assets/img/stone-bellisimo-favicon.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="${cssPrefix}/assets/css/service-areas.css?v=1">`;
+<link rel="stylesheet" href="${cssPrefix}/assets/css/service-areas.css?v=2">`;
 }
 
 function schemaForPage(page, url, crumbs, areas = []) {
