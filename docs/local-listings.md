@@ -72,7 +72,8 @@ category to map Google's to. That is not editable on a Google-synced listing.
 
 - GBP: main hours were already right. "Online service hours" listed Saturday 12-5 PM, which Google's AI repeated; Saturday removed. Description now ends "(Mon-Fri 8-5, Saturday by appointment)". Both submitted for Google review 2026-12-21.
 - Bing: description still says "(Mon-Fri, 8-5)". Edit it in Bing directly; do not press Sync (it wipes the description and services).
-- Houzz and CountertopLocator: Saturday not shown when last checked (early December 2026).
+- Yelp: **still shows Saturday 9 AM to 3 PM** (checked 2026-12-21). Needs the owner's Yelp login.
+- Houzz: no hours shown (checked 2026-12-21). CountertopLocator: Saturday not listed (early December 2026).
 
 ### Public Bing Maps card
 
@@ -80,3 +81,26 @@ On 2026-12-09 the public card still showed Bing's own web-crawled data: a "New Y
 description, "Drip Irrigation Installation" and "Emergency Services", a food photo as the
 lead image and Facebook reviews only. The listing data above should replace it once Bing
 reprocesses. Bing Places has no setting to show Google reviews or pick the lead photo.
+
+## Houzz, Yelp, Angi and Thumbtack (checked 2026-12-21)
+
+| Platform | What is there | To do |
+|---|---|---|
+| Yelp | <https://www.yelp.com/biz/stone-bellisimo-union-city-4>. Claimed, 41 photos, 0 recommended reviews, office phone correct. Not in the Archive Studios Yelp account. | Find who claimed it. Saturday to closed, with "Saturday by appointment" in the description. Services list only granite. Confirm "Accepts cryptocurrency". |
+| Houzz | <https://www.houzz.com/professionals/kitchen-and-bath-remodelers/stone-bellisimo-llc-pfvwus-pf~1137251458>. 22 projects, 1 review (5.0), shows the owner's cell (201) 281-6423. | Owner login. Change phone to (201) 553-1919. Add a countertop category if Houzz offers it (now three remodeler categories). |
+| Angi | No profile found by search. | Create after owner OK. |
+| Thumbtack | No profile found by search. | Create after owner OK. |
+
+Do not ask customers for Yelp reviews (Yelp's rules). Send review requests to Google.
+
+### Details to paste
+
+- Name: Stone Bellisimo
+- Address: 618 23rd St, Union City, NJ 07087
+- Phone: (201) 553-1919
+- Website: https://stonebellisimollc.com
+- Hours: Monday to Friday 8 AM to 5 PM. Saturday by appointment. Sunday closed.
+- Main category: Countertop installation
+- Description: Stone Bellisimo is a family-owned countertop fabricator in Union City, NJ. We design, cut, polish and install quartz, granite, marble, quartzite, soapstone and porcelain in our own shop: kitchen countertops, islands, bathroom vanities, backsplashes and fireplaces. We also repair countertops and take on commercial stonework. Free in-home estimates. Showroom open Monday to Friday 8 to 5, Saturday by appointment.
+- Services: kitchen countertops, kitchen islands, waterfall edges, bathroom vanity tops, backsplashes, fireplace surrounds, countertop repair, commercial stone fabrication
+- Needed from the owner: license number and insurance (if the site asks), a login email, someone to receive the verification code
