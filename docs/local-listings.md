@@ -66,6 +66,14 @@ and Bing came back with none. So services live in two places and must be kept se
 Bing shows the primary category as "Home service" because it has no "Countertop store"
 category to map Google's to. That is not editable on a Google-synced listing.
 
+### Hours (owner decision, 2026-12-21)
+
+**Monday to Friday 8 AM to 5 PM, Saturday by appointment, Sunday closed.** Same wording on every listing.
+
+- GBP: main hours were already right. "Online service hours" listed Saturday 12-5 PM, which Google's AI repeated; Saturday removed. Description now ends "(Mon-Fri 8-5, Saturday by appointment)". Both submitted for Google review 2026-12-21.
+- Bing: description still says "(Mon-Fri, 8-5)". Edit it in Bing directly; do not press Sync (it wipes the description and services).
+- Houzz and CountertopLocator: Saturday not shown when last checked (early December 2026).
+
 ### Public Bing Maps card
 
 On 2026-12-09 the public card still showed Bing's own web-crawled data: a "New York State"
