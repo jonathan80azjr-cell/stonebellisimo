@@ -1,3 +1,4 @@
+import { sendResendEmail } from './resend-email.mjs';
 import {
   BUSINESS_INFO,
   renderFeedbackRequestEmail,
@@ -759,8 +760,13 @@ async function sendPostmarkEmail(env, email) {
 
 export async function sendAndRecordEmail({ env, store, lead, eventType, email }) {
   const createdAt = nowIso();
+  const provider = getEnv(env, 'EMAIL_PROVIDER', 'postmark').toLowerCase();
+  const stream = provider === 'resend' ? 'resend' : postmarkMessageStream(env);
   try {
-    const result = await sendPostmarkEmail(env, email);
+    if (!['postmark', 'resend'].includes(provider)) throw new Error('EMAIL_PROVIDER is invalid.');
+    const result = provider === 'resend'
+      ? await sendResendEmail({ apiKey: getEnv(env, 'RESEND_API_KEY'), from: getEnv(env, 'RESEND_FROM_EMAIL'), email })
+      : await sendPostmarkEmail(env, email);
     try {
       await store.saveEmailEvent({
         leadId: lead?.id,
@@ -768,17 +774,18 @@ export async function sendAndRecordEmail({ env, store, lead, eventType, email })
         recipient: email.to,
         subject: email.subject,
         status: result.mock ? 'mock_sent' : 'sent',
-        messageStream: postmarkMessageStream(env),
-        postmarkMessageId: result.messageId,
-        payloadJson: safeJsonStringify({ response: result.response || null, metadata: email.metadata || {} }),
+        messageStream: stream,
+        // This legacy field is used by existing lead views; do not store a Resend ID as a Postmark ID.
+        postmarkMessageId: provider === 'postmark' ? result.messageId : null,
+        payloadJson: safeJsonStringify({ provider, response: result.response || null, metadata: email.metadata || {} }),
         createdAt
       });
     } catch (recordError) {
       // The provider already accepted the email. Failing the request here
       // would make the scheduler retry a customer-facing message.
-      console.error('Failed to record accepted Postmark delivery:', recordError?.message || recordError);
+      console.error('Failed to record accepted email:', recordError?.message || recordError);
     }
-    return result;
+    return { ...result, provider };
   } catch (error) {
     try {
       await store.saveEmailEvent({
@@ -787,13 +794,13 @@ export async function sendAndRecordEmail({ env, store, lead, eventType, email })
         recipient: email.to,
         subject: email.subject,
         status: error?.uncertainWrite ? 'uncertain' : 'failed',
-        messageStream: postmarkMessageStream(env),
-        error: error?.message || 'Unknown Postmark error.',
-        payloadJson: safeJsonStringify({ metadata: email.metadata || {} }),
+        messageStream: stream,
+        error: error?.message || 'Unknown email transport error.',
+        payloadJson: safeJsonStringify({ provider, metadata: email.metadata || {} }),
         createdAt
       });
     } catch (recordError) {
-      console.error('Failed to record Postmark delivery error:', recordError?.message || recordError);
+      console.error('Failed to record email delivery error:', recordError?.message || recordError);
     }
     throw error;
   }
@@ -1023,7 +1030,7 @@ export async function handleContactRequest(request, env, options = {}) {
         }
       }
     });
-    await store.markImmediateEmailSent(lead.id, nowIso(), result.messageId);
+    await store.markImmediateEmailSent(lead.id, nowIso(), result.provider === 'resend' ? null : result.messageId);
   } catch (error) {
     console.error('Immediate Postmark email failed:', error?.message || error);
   }
@@ -1679,7 +1686,7 @@ export async function processDueFeedbackEmails(env, options = {}) {
       // uncertain from the customer's perspective. Quarantine it rather than
       // retrying and risking a duplicate review invitation.
       deliveryAccepted = true;
-      await store.markReviewRequestSent(freshLead.id, kind, nowIso(), result.messageId);
+      await store.markReviewRequestSent(freshLead.id, kind, nowIso(), result.provider === 'resend' ? null : result.messageId);
       summary.sent += 1;
     } catch (error) {
       summary.failed += 1;

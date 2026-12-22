@@ -67,6 +67,7 @@ import {
 const BASE_SECRET_NAMES = [
   'SB_PROXY_SECRET',
   'POSTMARK_SERVER_TOKEN',
+  'RESEND_API_KEY',
   'FEEDBACK_TOKEN_SECRET',
   'POSTMARK_INBOUND_SECRET',
   'POSTMARK_WEBHOOK_SECRET',
@@ -123,6 +124,8 @@ function runtimeEnv(secretNames = BASE_SECRET_NAMES) {
     ...process.env,
     ENVIRONMENT: process.env.ENVIRONMENT || 'production',
     PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL || 'https://stonebellisimollc.com',
+    EMAIL_PROVIDER: process.env.EMAIL_PROVIDER || 'postmark',
+    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL || '',
     POSTMARK_FROM_EMAIL: process.env.POSTMARK_FROM_EMAIL || 'admin@stonebellisimollc.com',
     POSTMARK_MESSAGE_STREAM: process.env.POSTMARK_MESSAGE_STREAM || 'outbound',
     POSTMARK_FEEDBACK_REPLY_DOMAIN: process.env.POSTMARK_FEEDBACK_REPLY_DOMAIN || 'stonebellisimollc.com',
