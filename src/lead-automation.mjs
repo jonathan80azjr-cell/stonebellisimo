@@ -4,6 +4,8 @@ import {
   renderFeedbackRequestEmail,
   renderGoogleReviewRequestEmail,
   renderImmediateConfirmationEmail,
+  isPorcelainMaterial,
+  renderPorcelainAdvisoryEmail,
   renderInternalFeedbackNotificationEmail
 } from './email/render.mjs';
 import { notificationRecipients } from './admin-accounts.mjs';
@@ -906,6 +908,29 @@ async function enforceContactRateLimit(store, request, env) {
   return null;
 }
 
+async function sendPorcelainAdvisory({ env, store, lead }) {
+  const advisory = renderPorcelainAdvisoryEmail({ lead });
+  try {
+    await sendAndRecordEmail({
+      env,
+      store,
+      lead,
+      eventType: 'porcelain_advisory',
+      email: {
+        ...advisory,
+        to: lead.email,
+        replyTo: getEnv(env, 'BUSINESS_REPLY_TO_EMAIL', BUSINESS_INFO.email),
+        metadata: {
+          lead_id: lead.id,
+          email_type: 'porcelain_advisory'
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Porcelain advisory email failed:', error?.message || error);
+  }
+}
+
 export async function handleContactRequest(request, env, options = {}) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (request.method !== 'POST') return methodNotAllowed(['POST', 'OPTIONS']);
@@ -1033,6 +1058,10 @@ export async function handleContactRequest(request, env, options = {}) {
     await store.markImmediateEmailSent(lead.id, nowIso(), result.provider === 'resend' ? null : result.messageId);
   } catch (error) {
     console.error('Immediate Postmark email failed:', error?.message || error);
+  }
+
+  if (lead.email && isPorcelainMaterial(lead.material)) {
+    await sendPorcelainAdvisory({ env, store, lead });
   }
 
   if (!createWithAnalytics && options.recordAnalytics && attribution) {

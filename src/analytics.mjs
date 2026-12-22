@@ -183,18 +183,30 @@ export async function handleAnalyticsEvents(request, db) {
     return json({ success: false, message: `Send between 1 and ${MAX_BATCH} events.` }, 400);
   }
 
+  // Validate each event on its own. Browsers keep unsent events in a local
+  // queue and retry the same batch until it is accepted, so rejecting the
+  // whole batch for one stale or out-of-place event (an old timestamp, a
+  // phone-dwell signal recorded after the window was resized) would block
+  // every later event from that visitor. Invalid events are skipped instead.
   const events = [];
+  const rejectedReasons = [];
   for (const candidate of body.events) {
     const validated = validateAnalyticsEvent(candidate);
-    if (validated.error) return json({ success: false, message: validated.error }, 400);
-    events.push(validated.event);
+    if (validated.error) rejectedReasons.push(validated.error);
+    else events.push(validated.event);
   }
 
   let accepted = 0;
   for (const event of events) {
     if (await storeAnalyticsEvent(db, event)) accepted += 1;
   }
-  return json({ success: true, accepted, duplicates: events.length - accepted }, 202);
+  return json({
+    success: true,
+    accepted,
+    duplicates: events.length - accepted,
+    rejected: rejectedReasons.length,
+    ...(rejectedReasons.length ? { rejectedReasons: [...new Set(rejectedReasons)] } : {})
+  }, 202);
 }
 
 export async function recordServerConversion(db, input = {}) {

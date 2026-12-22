@@ -154,7 +154,7 @@ export function renderImmediateConfirmationEmail({ lead }) {
   const message = customerVisibleMessage(lead.message);
   const bodyHtml = `
     <p style="margin:0 0 16px;font:400 16px/1.75 Arial,sans-serif;color:${COLORS.ink};">Hi ${escapeHtml(customerName)}, thank you for reaching out to Stone Bellisimo. We received your project request and our team will review it shortly. Cesar, Cristian, or Bella may contact you to help schedule your free estimate and answer any questions.</p>
-    <p style="margin:0;font:400 15px/1.75 Arial,sans-serif;color:${COLORS.muted};">We are a family-owned stone fabrication team specializing in quartz, granite, marble, quartzite, porcelain, and custom countertop work throughout Union City and nearby New Jersey communities.</p>
+    <p style="margin:0;font:400 15px/1.75 Arial,sans-serif;color:${COLORS.muted};">We are a family-owned stone fabrication team specializing in quartz, granite, marble, quartzite, and custom countertop work throughout Union City and nearby New Jersey communities.</p>
     ${summaryRows(lead)}
     <div style="margin-top:26px;padding:22px;border-radius:14px;background:${COLORS.goldPale};border:1px solid ${COLORS.border};">
       <div style="font:600 14px Arial,sans-serif;color:${COLORS.ink};margin-bottom:8px;">Need help sooner?</div>
@@ -193,6 +193,59 @@ export function renderImmediateConfirmationEmail({ lead }) {
       title: subject,
       bodyHtml
     }),
+    text
+  };
+}
+
+export function isPorcelainMaterial(material = '') {
+  return /\bporcelain\b/i.test(String(material || ''));
+}
+
+// Sent automatically to leads who pick porcelain on the estimate form (and
+// available to staff from the admin composer). Porcelain is accepted by
+// consultation only, so this sets expectations before anyone is quoted.
+export function renderPorcelainAdvisoryEmail({ lead = {} }) {
+  const customerName = lead.customerName || `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'there';
+  const projectLabel = lead.projectType && lead.projectType !== 'Not specified' ? lead.projectType.toLowerCase() : 'project';
+  const subject = 'About porcelain for your Stone Bellisimo project';
+  const concerns = [
+    ['Brittleness', 'Large porcelain panels can crack or break during transportation, handling, cutting, and installation.'],
+    ['Cutting', 'Porcelain needs specialized blades.'],
+    ['Fabrication', 'The equipment and techniques are different from what natural stone requires.'],
+    ['Edges and cutouts', 'Exposed edges and cutouts need very careful finishing.'],
+    ['Installation', 'Large-format panels need special handling and installation methods.']
+  ];
+  const p = (text, color = COLORS.muted, margin = '0 0 16px') =>
+    `<p style="margin:${margin};font:400 15px/1.75 Arial,sans-serif;color:${color};">${text}</p>`;
+  const bodyHtml = `
+    <p style="margin:0 0 16px;font:400 16px/1.75 Arial,sans-serif;color:${COLORS.ink};">Hi ${escapeHtml(customerName)},</p>
+    ${p(`Thank you for considering Stone Bellisimo for your ${escapeHtml(projectLabel)}. You selected porcelain, so before we talk numbers we want to give you our honest take on it.`)}
+    ${p('Porcelain can be used for certain things, but it is considerably more demanding to fabricate than natural stone:')}
+    <div style="margin:0 0 20px;padding:20px 22px;border-radius:14px;background:${COLORS.goldPale};border:1px solid ${COLORS.border};">
+      ${concerns.map(([title, detail]) => `<div style="margin:0 0 8px;font:400 14px/1.65 Arial,sans-serif;color:${COLORS.ink};"><strong>${escapeHtml(title)}:</strong> ${escapeHtml(detail)}</div>`).join('')}
+    </div>
+    ${p('Put simply, there is a real chance of the material being damaged somewhere between fabrication, delivery, and installation. That is why we usually steer clients toward stones that are thicker and easier to work with, such as quartzite, marble, granite, or quartz. Many of them give you a very similar look.')}
+    ${p('Our team will review your project and give you a professional opinion on the best material for it. You are also welcome to visit the Union City showroom and compare slabs in person.')}
+    ${p('Questions? Just reply to this email or give us a call.', COLORS.muted, '0')}
+    ${contactGridHtml()}
+  `;
+  const text = [
+    `Hi ${customerName},`, '',
+    `Thank you for considering Stone Bellisimo for your ${projectLabel}. You selected porcelain, so before we talk numbers we want to give you our honest take on it.`, '',
+    'Porcelain can be used for certain things, but it is considerably more demanding to fabricate than natural stone:',
+    ...concerns.map(([title, detail]) => `- ${title}: ${detail}`), '',
+    'Put simply, there is a real chance of the material being damaged somewhere between fabrication, delivery, and installation. That is why we usually steer clients toward stones that are thicker and easier to work with, such as quartzite, marble, granite, or quartz. Many of them give you a very similar look.', '',
+    'Our team will review your project and give you a professional opinion on the best material for it. You are also welcome to visit the Union City showroom and compare slabs in person.', '',
+    'Questions? Just reply to this email or give us a call.', '',
+    'Thank you,', BUSINESS_INFO.name, '',
+    `Office: ${BUSINESS_INFO.officePhone}`,
+    `Bella AI Voice Agent: ${BUSINESS_INFO.bellaPhone}`,
+    `Email: ${BUSINESS_INFO.email}`,
+    `Showroom: ${BUSINESS_INFO.showroom}`
+  ].join('\n');
+  return {
+    subject,
+    html: emailShell({ preheader: 'Our honest guidance on porcelain before your estimate.', eyebrow: 'A note on porcelain', title: 'About porcelain for your project', bodyHtml }),
     text
   };
 }

@@ -3,7 +3,8 @@ import {
   renderCustomBrandedEmail,
   renderFeedbackRequestEmail,
   renderFollowUpStatusEmail,
-  renderImmediateConfirmationEmail
+  renderImmediateConfirmationEmail,
+  renderPorcelainAdvisoryEmail
 } from './email/render.mjs';
 import {
   createFeedbackToken,
@@ -417,6 +418,13 @@ async function renderAdminEmail({ env, lead, body }) {
     };
   }
 
+  if (template === 'porcelain_advisory') {
+    return {
+      eventType: 'admin_porcelain_advisory',
+      email: renderPorcelainAdvisoryEmail({ lead })
+    };
+  }
+
   if (template === 'feedback_request') {
     if (!lead?.id) throw new Error('Choose a lead before previewing the feedback email.');
     if (['received', 'unparsed'].includes(lead.feedbackStatus)) {
@@ -688,6 +696,7 @@ function adminPage() {
                 <option value="follow_up_status">Personalized status check</option>
                 <option value="feedback_request">Feedback request</option>
                 <option value="immediate_confirmation">Confirmation</option>
+                <option value="porcelain_advisory">Porcelain advisory</option>
               </select>
               <label for="subject">Subject</label>
               <input id="subject" value="A note from Stone Bellisimo">
