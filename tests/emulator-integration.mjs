@@ -84,7 +84,7 @@ assert.equal(analytics.ctas.find(row => row.ctaId === 'phone-office').uniqueCtr,
 // trace of the call. Two numbers held in one visit is still one likely call.
 const dwellEvents = [
   event('dwell_1', 'phone_dwell', { ctaId: 'phone-office', ctaType: 'phone', ctaLabel: 'Call office', targetLabel: '+12015531919', placement: 'homepage-contact', dwellMs: 14000, exitReason: 'blur' }),
-  event('dwell_2', 'phone_dwell', { ctaId: 'phone-bella', ctaType: 'phone', ctaLabel: 'Call Bella', targetLabel: '+15512928353', placement: 'homepage-contact', dwellMs: 6000, exitReason: 'idle' })
+  event('dwell_2', 'phone_dwell', { ctaId: 'phone-bella', ctaType: 'phone', ctaLabel: 'Call Bella', targetLabel: '+15513139438', placement: 'homepage-contact', dwellMs: 6000, exitReason: 'idle' })
 ];
 response = await handleAnalyticsEvents(new Request('http://localhost/api/analytics/events', {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: dwellEvents })
