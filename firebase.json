@@ -50,7 +50,6 @@
       { "source": "/security.txt", "destination": "/.well-known/security.txt", "type": 301 }
     ],
     "rewrites": [
-      { "source": "/api/integrations/highlevel/events", "function": { "functionId": "highLevelEventsApi", "region": "us-east1" } },
       { "source": "/api/**", "function": { "functionId": "siteApi", "region": "us-east1" } },
       { "source": "/feedback", "function": { "functionId": "siteApi", "region": "us-east1" } }
     ],
