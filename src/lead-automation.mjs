@@ -808,7 +808,7 @@ export async function sendAndRecordEmail({ env, store, lead, eventType, email })
   }
 }
 
-function createLeadPayload(contact, request, env) {
+export function createLeadPayload(contact, request, env) {
   const submittedAt = new Date();
   const replyTokenExpiresAt = addDays(submittedAt, getTokenTtlDays(env));
   const id = randomId('lead');

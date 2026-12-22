@@ -21,6 +21,7 @@ import {
   SECURITY_HEADERS
 } from './src/lead-automation.mjs';
 import { handleChatRequest } from './src/bella-chat.mjs';
+import { handleBellaVoiceRequest } from './src/bella-voice.mjs';
 import { handleAdminRequest } from './src/admin-dashboard.mjs';
 import { handleMarketingRequest, refreshMarketingSnapshot } from './src/marketing-admin.mjs';
 import { handleGoogleReviewsRequest } from './src/google-reviews.mjs';
@@ -77,6 +78,7 @@ const BASE_SECRET_NAMES = [
 const SECRET_NAMES = [...BASE_SECRET_NAMES, 'HIGHLEVEL_PRIVATE_TOKEN', 'HIGHLEVEL_WEBHOOK_SECRET', 'ELEVENLABS_API_KEY'];
 const SECRETS = Object.fromEntries(SECRET_NAMES.map(name => [name, defineSecret(name)]));
 const BASE_SECRET_PARAMETERS = BASE_SECRET_NAMES.map(name => SECRETS[name]);
+const BELLA_VOICE_WEBHOOK_SECRET = defineSecret('BELLA_VOICE_WEBHOOK_SECRET');
 // ELEVENLABS_API_KEY powers Bella, the website chat (src/bella-chat.mjs).
 const SITE_API_SECRET_NAMES = [...BASE_SECRET_NAMES, 'ELEVENLABS_API_KEY'];
 const SITE_API_SECRET_PARAMETERS = SITE_API_SECRET_NAMES.map(name => SECRETS[name]);
@@ -315,6 +317,20 @@ async function routeRequest(request) {
 
 export const marketingResearchSchedule = onSchedule({ schedule: '0 8 * * *', timeZone: 'America/New_York', retryCount: 2 }, async () => {
   await refreshMarketingSnapshot(db);
+});
+
+// Dedicated server-to-server API: no changes to the browser-facing siteApi or its secrets.
+export const bellaVoiceApi = onRequest({ secrets: [BELLA_VOICE_WEBHOOK_SECRET], maxInstances: 3, timeoutSeconds: 20 }, async (request, response) => {
+  try {
+    await sendFetchResponse(response, await handleBellaVoiceRequest(toFetchRequest(request), {
+      BELLA_VOICE_WEBHOOK_SECRET: BELLA_VOICE_WEBHOOK_SECRET.value(),
+      BELLA_TRANSFER_CLOSED_DATES: process.env.BELLA_TRANSFER_CLOSED_DATES,
+      BELLA_TRANSFER_FORCE_CLOSED: process.env.BELLA_TRANSFER_FORCE_CLOSED
+    }, { store }));
+  } catch {
+    console.error('Bella voice API failed.');
+    await sendFetchResponse(response, json({ success: false, message: 'Unable to complete request.' }, 500));
+  }
 });
 
 export const siteApi = onRequest({ secrets: SITE_API_SECRET_PARAMETERS }, async (request, response) => {
