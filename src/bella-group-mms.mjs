@@ -2,7 +2,7 @@
 import { createHash,createHmac,timingSafeEqual } from 'node:crypto';
 import { BELLA_PHONE_AGENT_ID,VOICE_SOURCE } from './bella-voice.mjs';
 export const BELLA_MMS_SENDER = '+15513139438';
-export const CONSENT_VERSION = 'bella-group-mms-v1';
+export const CONSENT_VERSION = 'bella-group-mms-v2';
 const identity = 'stone-bella';
 const digest = s => createHash('sha256').update(String(s)).digest('hex');
 const plusOne = s => typeof s==='string' && /^\+1[2-9]\d{9}$/.test(s);
@@ -33,37 +33,74 @@ export function groupConfig(env,now=new Date()) {
  return {accountSid:env.BELLA_GROUP_MMS_ACCOUNT_SID,serviceSid:env.BELLA_GROUP_MMS_SERVICE_SID,messagingServiceSid:env.BELLA_GROUP_MMS_MESSAGING_SERVICE_SID,
    phoneSid:env.BELLA_GROUP_MMS_PHONE_SID,campaignSid:env.BELLA_GROUP_MMS_CAMPAIGN_SID,team,rosterVersion,termsUrl:policyUrls[0],privacyUrl:policyUrls[1]};
 }
-export function consentOffer(config,language='en'){
+export function consentOffer(config,language='en',preview=''){
  if(!config)return {available:false};
  const name=new Intl.ListFormat(language==='es'?'es':'en',{style:'long',type:'conjunction'}).format(config.team.map(p=>p.name.trim()));
  return {available:true,rosterVersion:config.rosterVersion,consentVersion:CONSENT_VERSION,teamName:name,teamNames:config.team.map(p=>p.name.trim()),
-  script:language==='es'?`¿Aceptas que Bella cree un chat de texto grupal MMS con ${name} de Stone Bellisimo? Tu número y los de todos los miembros del equipo serán visibles, compartiré tu nombre y un resumen del proyecto. Solo será para tu solicitud; la frecuencia varía según el proyecto y pueden aplicar tarifas de mensajes y datos. Los términos y privacidad están en ${config.termsUrl} y ${config.privacyUrl}. Es opcional; STOP para dejar mensajes de Bella y HELP para ayuda. ¿Te parece bien?`:
-  `May Bella start a group MMS text with ${name} from Stone Bellisimo? Your phone number and all team members’ phone numbers will be visible; I'll share your name and project summary. This is only for your request; message frequency varies by inquiry and message and data rates may apply. Terms and privacy: ${config.termsUrl} and ${config.privacyUrl}. It's optional; reply STOP to stop Bella's messages or HELP for help. Is that okay?`};
+  script:language==='es'?`¿Aceptas que Bella cree un chat de texto grupal MMS con ${name} de Stone Bellisimo? Tu número y los de todos los miembros del equipo serán visibles, compartiré tu nombre y este resumen: ${preview || 'los datos del proyecto que confirmaste'}. ¿Confirmas que esos datos son correctos y que podemos compartirlos? Solo será para tu solicitud; la frecuencia varía según el proyecto y pueden aplicar tarifas de mensajes y datos. Los términos y privacidad están en ${config.termsUrl} y ${config.privacyUrl}. Es opcional; STOP para dejar mensajes de Bella y HELP para ayuda. ¿Te parece bien?`:
+  `May Bella start a group MMS text with ${name} from Stone Bellisimo? Your phone number and all team members’ phone numbers will be visible; I'll share your name and this summary: ${preview || 'the project details you confirmed'}. Are those details correct and may I share them? This is only for your request; message frequency varies by inquiry and message and data rates may apply. Terms and privacy: ${config.termsUrl} and ${config.privacyUrl}. It's optional; reply STOP to stop Bella's messages or HELP for help. Is that okay?`};
 }
 const groupLeadId = c => 'lead_bella_'+digest(c);
 function cleanFact(s,n){return typeof s==='string'?s.replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,n):'';}
-export function buildIntroduction(lead,config,language) {
- const name=cleanFact(lead.customerName||lead.firstName,80)||'customer';
- const project=cleanFact(lead.projectType,100)||'your stone project';
- const material=cleanFact(lead.material,60)||'';
+const requests={sample_delivery:['sample delivery','entrega de muestras'],showroom_visit:['showroom visit','visita a la tienda'],measurement_estimate:['measurement/estimate','medición/cotización'],material_advice:['material advice','asesoría de material'],installation_timeline:['installation timing','plazo de instalación']};
+const projects={countertops:['countertops','encimeras'],'kitchen countertops':['kitchen countertops','encimeras de cocina'],'bathroom vanity':['bathroom vanity','tocador de baño'],'fireplace':['fireplace','chimenea'],'countertop repair':['countertop repair','reparación de encimeras']};
+const materials={quartz:'quartz',granite:'granite',marble:'marble',quartzite:'quartzite',soapstone:'soapstone',porcelain:'porcelain'};
+const materialEs={quartz:'cuarzo',granite:'granito',marble:'mármol',quartzite:'cuarcita',soapstone:'esteatita',porcelain:'porcelana'};
+export function normalizeGroupFacts(facts){
+ if(!facts||Array.isArray(facts)||typeof facts!=='object'||Object.keys(facts).some(k=>!['requests','projectSqFt','sampleCount','areaZip'].includes(k)))return null;
+ if(!Array.isArray(facts.requests)||facts.requests.length>5||new Set(facts.requests).size!==facts.requests.length||facts.requests.some(x=>typeof x!=='string'||!Object.hasOwn(requests,x)))return null;
+ const {projectSqFt,sampleCount,areaZip}=facts;
+ if(projectSqFt!==undefined&&(!Number.isInteger(projectSqFt)||projectSqFt<1||projectSqFt>100000))return null;
+ if(sampleCount!==undefined&&(!facts.requests.includes('sample_delivery')||![3,4].includes(sampleCount)))return null;
+ if(areaZip!==undefined&&(typeof areaZip!=='string'||!/^\d{5}$/.test(areaZip)))return null;
+ return {requests:[...facts.requests].sort(),...(projectSqFt===undefined?{}:{projectSqFt}),...(sampleCount===undefined?{}:{sampleCount}),...(areaZip===undefined?{}:{areaZip})};
+}
+function groupName(lead){const value=cleanFact(lead.customerName||lead.firstName,80);return /^[\p{L}\p{M} .'-]{1,80}$/u.test(value)?value:'';}
+export function summarizeGroupFacts(lead,facts,language){
+ const es=language==='es', i=es?1:0;
+ const projectKey=String(lead.projectType||'').trim().toLowerCase(),materialKey=String(lead.material||'').trim().toLowerCase();
+ const project=(Object.hasOwn(projects,projectKey)?projects[projectKey][i]:null)||(es?'proyecto de piedra':'stone project');
+ const material=Object.hasOwn(materials,materialKey)?materials[materialKey]:null;
+ const parts=[project+(material?' ('+(es?materialEs[material]:material)+')':'')];
+ if(facts.projectSqFt!==undefined)parts.push(es?'área indicada por el cliente: '+facts.projectSqFt+' pies cuadrados':'caller-reported area: '+facts.projectSqFt+' sq ft');
+ if(facts.areaZip)parts.push((es?'zona ZIP ':'area ZIP ')+facts.areaZip);
+ for(const type of facts.requests){
+  if(type==='sample_delivery'){
+   let phrase=(es?'solicita entrega de muestras':'requests sample delivery');
+   if(facts.sampleCount)phrase+=' ('+facts.sampleCount+' '+(es?'muestras':'samples')+')';
+   phrase+='; '+(es?'el equipo debe confirmar elegibilidad, disponibilidad y condiciones':'team to confirm eligibility, availability and arrangements');
+   parts.push(phrase);
+  }else parts.push((es?'solicita ':'requests ')+requests[type][i]);
+ }
+ return parts.join('; ');
+}
+export function groupSummaryVersion(secret,id,config,lead,facts,language){
+ return createHmac('sha256',secret).update(JSON.stringify([id,config.rosterVersion,lead.phone,groupName(lead),summarizeGroupFacts(lead,facts,language),facts,language])).digest('hex');
+}
+export function buildIntroduction(lead,config,language,facts={requests:[]}) {
+ const name=groupName(lead)||(language==='es'?'cliente':'customer');
+ const summary=summarizeGroupFacts(lead,facts,language);
  const staff=new Intl.ListFormat(language==='es'?'es':'en',{style:'long',type:'conjunction'}).format(config.team.map(p=>cleanFact(p.name,60)));
  // No freeform caller transcript, private notes, email or address in group.
- return language==='es'?`Hola, soy Bella, asistente de IA de Stone Bellisimo. ${name}, te presento a ${staff} del equipo para tu consulta sobre ${project}${material?' ('+material+')':''}. Pueden coordinar los detalles aquí o en la tienda. STOP para mensajes de Bella; HELP para ayuda. La frecuencia varía según la consulta; pueden aplicar tarifas.`:
- `Hi, Bella here, Stone Bellisimo's AI assistant. ${name}, meet ${staff} from our team for your ${project}${material?' ('+material+')':''} inquiry. You can coordinate details here or in our showroom. Reply STOP to stop Bella's messages or HELP for help. Frequency varies by inquiry; message/data rates may apply.`;
+ return language==='es'?`Hola, soy Bella, asistente de IA de Stone Bellisimo. ${name}, te presento a ${staff} del equipo para tu consulta: ${summary}. Pueden coordinar los detalles aquí o en la tienda. STOP para mensajes de Bella; HELP para ayuda. La frecuencia varía según la consulta; pueden aplicar tarifas.`:
+ `Hi, Bella here, Stone Bellisimo's AI assistant. ${name}, meet ${staff} from our team for your inquiry: ${summary}. You can coordinate details here or in our showroom. Reply STOP to stop Bella's messages or HELP for help. Frequency varies by inquiry; message/data rates may apply.`;
 }
 // Provider operations are dependency-injected; this module has no live callers.
 export async function createGroupHandoff(input, {env,leadStore,ledger,provider,now=()=>new Date()}){
  const config=groupConfig(env,now());
  if(!config)return fail('disabled');
- if(!input||Object.keys(input).some(k=>!['agentId','conversationId','consent','consentVersion','rosterVersion','language','phoneConfirmed','shareProjectAndNumber'].includes(k))||
+ if(!input||Object.keys(input).some(k=>!['agentId','conversationId','consent','consentVersion','rosterVersion','language','phoneConfirmed','shareProjectAndNumber','detailsConfirmed','facts','summaryVersion'].includes(k))||
     input.agentId!==BELLA_PHONE_AGENT_ID || !/^conv_[A-Za-z0-9_-]{8,120}$/.test(input.conversationId||'')||
-    input.consent!==true || input.phoneConfirmed!==true||input.shareProjectAndNumber!==true ||
+    input.consent!==true || input.phoneConfirmed!==true||input.shareProjectAndNumber!==true || input.detailsConfirmed!==true ||
     input.consentVersion!==CONSENT_VERSION||input.rosterVersion!==config.rosterVersion||!['en','es'].includes(input.language))return fail('invalid_consent');
  const id=groupLeadId(input.conversationId);
  const lead=await leadStore.getLeadById(id);
  if(!lead||lead.source!==VOICE_SOURCE||lead.voiceCallbackConsent!==true||!plusOne(lead.phone)||lead.phone===BELLA_MMS_SENDER||config.team.some(p=>p.phone===lead.phone))return fail('invalid_lead');
+ const facts=normalizeGroupFacts(input.facts);
+ const secret=env.BELLA_VOICE_WEBHOOK_SECRET;
+ if(!facts||typeof secret!=='string'||secret.length<32||typeof input.summaryVersion!=='string'||!fixedEqual(input.summaryVersion,groupSummaryVersion(secret,id,config,lead,facts,input.language)))return fail('invalid_summary_consent');
  const parties=[lead.phone,...config.team.map(p=>p.phone)];
- const key=digest(id+'|'+config.rosterVersion);
+ const key=digest(id+'|'+config.rosterVersion+'|'+input.summaryVersion);
  // Separate customer and staff numbers' suppression checked globally, not just on this conversation.
  if(await ledger.isSuppressed(parties))return fail('opted_out');
  const existing=await ledger.get(id);
@@ -72,7 +109,7 @@ export async function createGroupHandoff(input, {env,leadStore,ledger,provider,n
  if(await provider.preflight(config)!==true)return fail('registration_or_mms_unverified');
  const consent={version:CONSENT_VERSION,rosterVersion:config.rosterVersion,teamNames:config.team.map(p=>p.name.trim()),customerPhoneHash:ledger.addressKey(lead.phone),
   partiesHash:parties.map(n=>ledger.addressKey(n)),serverRecordedAt:now().toISOString(),language:input.language,scope:'one_group_intro_project_callback_only',
-  phoneConfirmed:true,shareProjectAndNumber:true};
+  phoneConfirmed:true,shareProjectAndNumber:true,detailsConfirmed:true,summaryVersion:input.summaryVersion,confirmedFacts:facts,sharedSummary:summarizeGroupFacts(lead,facts,input.language)};
  if(!await ledger.claim(id,{key,consent,status:'creating',sender:BELLA_MMS_SENDER,createdAt:now().toISOString()},parties))return fail('already_attempted_or_suppressed');
  try{
   const group=await provider.create(config,{uniqueName:'bella-'+digest(id),customer:lead.phone,team:config.team.map(p=>p.phone)});
@@ -84,7 +121,7 @@ export async function createGroupHandoff(input, {env,leadStore,ledger,provider,n
   if(await provider.verifyParticipants(config,group.sid,lead.phone,config.team.map(p=>p.phone))!==true){await ledger.patch(id,{status:'needs_review'});return fail('participants_unverified');}
   // Claim the sole outbound message transactionally; even timeout/crash leaves it unrepeatable.
   if(!await ledger.claimIntroduction(id,parties))return fail('opted_out_or_review');
-  const sent=await provider.sendIntroduction(config,group.sid,buildIntroduction(lead,config,input.language));
+  const sent=await provider.sendIntroduction(config,group.sid,buildIntroduction(lead,config,input.language,facts));
   if(!sid(sent.sid,'IM'))throw Error('unknown message');
   await ledger.patch(id,{messageSid:sent.sid,status:'intro_accepted',acceptedAt:now().toISOString()});
   const latest=await ledger.get(id);
@@ -226,10 +263,14 @@ export async function handleBellaGroupTool(request,deps){
  const path=new URL(request.url).pathname;
  try{
   if(path.endsWith('/offer')){
-   if(Object.keys(body).some(k=>!['agentId','language'].includes(k))||!['en','es'].includes(body.language))return reply(fail('invalid_request'),400);
+   if(Object.keys(body).some(k=>!['agentId','language','conversationId','facts'].includes(k))||!['en','es'].includes(body.language))return reply(fail('invalid_request'),400);
    const config=groupConfig(deps.env,deps.now?.()||new Date());
    if(!config||await deps.provider.preflight(config)!==true)return reply({available:false});
-   return reply(consentOffer(config,body.language));
+   if(!/^conv_[A-Za-z0-9_-]{8,120}$/.test(body.conversationId||''))return reply(fail('invalid_request'),400);
+   const id=groupLeadId(body.conversationId),lead=await deps.leadStore.getLeadById(id),facts=normalizeGroupFacts(body.facts);
+   if(!lead||lead.source!==VOICE_SOURCE||lead.voiceCallbackConsent!==true||!plusOne(lead.phone)||!facts)return reply(fail('invalid_lead_or_details'),409);
+   const summary=summarizeGroupFacts(lead,facts,body.language);
+   return reply({...consentOffer(config,body.language,summary),summary,summaryVersion:groupSummaryVersion(secret,id,config,lead,facts,body.language)});
   }
   if(path.endsWith('/handoff')){const result=await createGroupHandoff(body,deps);return reply(result,result.success?200:409);}
   return reply(fail('not_found'),404);
