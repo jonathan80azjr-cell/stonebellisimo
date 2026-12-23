@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseWacliEnvelope,parseIdentity,parseGroupInfo,parseSend,createDisabledByDefaultWacliAdapter} from '../src/bella-wacli-adapter.mjs';
+const group='12345@g.us',num='12025550101@s.whatsapp.net';
+const info={JID:group,Suspended:false,IsParent:false,LinkedParentJID:'',Participants:[{JID:'123@lid',PhoneNumber:num,LID:'123@lid',Error:0,AddRequest:null}]};
+test('source envelope and explicit LID phone mapping',()=>{assert.deepEqual(parseGroupInfo(parseWacliEnvelope(JSON.stringify({success:true,data:info,error:null}))),{jid:group,members:[num]});assert.deepEqual(parseIdentity({authenticated:true,linked_jid:'12025550101:4@s.whatsapp.net'}),{jid:num});assert.deepEqual(parseSend({sent:true,to:group,id:'fixture'},group),{sent:true,messageId:'fixture'});});
+test('unresolved LID and privacy refusal fail closed',()=>{for(const p of [{JID:'123@lid',PhoneNumber:'',Error:0,AddRequest:null},{...info.Participants[0],Error:403},{...info.Participants[0],AddRequest:{Code:'fixture'}},{...info.Participants[0],JID:'12025550102@s.whatsapp.net'}])assert.throws(()=>parseGroupInfo({...info,Participants:[p]}));assert.throws(()=>parseSend({sent:true,to:'12346@g.us',id:'fixture'},group));assert.throws(()=>parseWacliEnvelope('{"success":false,"data":null,"error":"fixture"}'));});
+test('real executable adapter disabled without explicit config',async()=>assert.equal(await createDisabledByDefaultWacliAdapter({}),null));
+
