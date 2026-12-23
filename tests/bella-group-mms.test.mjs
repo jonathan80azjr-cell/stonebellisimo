@@ -57,7 +57,7 @@ test('provider fixture verifies exact registration and group participant payload
   else if(url.includes('/Compliance/'))body={account_sid:c.accountSid,messaging_service_sid:c.messagingServiceSid,campaign_status:'VERIFIED'};
   else body={sid:sid('CH')};return new Response(JSON.stringify(body),{status:200});}});
  assert.equal(await api.preflight(c),true);
- await api.create(c,{uniqueName:'test',customer:'+12015550100',team:'+12015550101'});
+ await api.create(c,{uniqueName:'test',customer:'+12015550100',team:['+12015550101']});
  const params=requests[2].init.body;
  assert.equal(params.get('MessagingServiceSid'),c.messagingServiceSid);
  assert.deepEqual(params.getAll('Participant').map(JSON.parse),[{messaging_binding:{address:'+12015550100'}},{messaging_binding:{address:'+12015550101'}},{identity:'stone-bella',messaging_binding:{projected_address:BELLA_MMS_SENDER}}]);
@@ -66,4 +66,23 @@ test('staged tool refuses wrong secret and disabled config with no provider writ
  const f=fixture(),req=key=>new Request('https://example.test/offer',{method:'POST',headers:{'content-type':'application/json','x-bella-voice-key':key},body:JSON.stringify({agentId:BELLA_PHONE_AGENT_ID,language:'en'})});
  assert.equal((await handleBellaGroupTool(req('wrong'),f)).status,401);f.env={...env,BELLA_GROUP_MMS_ENABLED:'false'};
  assert.deepEqual(await (await handleBellaGroupTool(req(env.BELLA_VOICE_WEBHOOK_SECRET),f)).json(),{available:false});assert.equal(f.calls.length,0);
+});
+
+test('multiple approved recipients: exact roster and consent names, no duplicate/extra participants',async()=>{
+ const roster=[{name:'Fixture A',phone:'+12015550101',approved:true},{name:'Fixture B',phone:'+12015550102',approved:true}];
+ const extra={...env,BELLA_GROUP_MMS_TEAM_JSON:JSON.stringify(roster)};
+ const cfg=groupConfig(extra,now());assert.ok(cfg);
+ assert.notEqual(cfg.rosterVersion,input.rosterVersion);
+ const offer=consentOffer(cfg);assert.match(offer.script,/Fixture A and Fixture B/);
+ assert.match(offer.script,/all team members/);
+ for(const invalid of [[...roster,{...roster[1],name:'Fixture C'}],[...roster,{name:'Fixture A',phone:'+12015550103',approved:true}],[...roster,{name:'Bella',phone:BELLA_MMS_SENDER,approved:true}],[...roster,{name:'C',phone:'+12015550103',approved:true},{name:'D',phone:'+12015550104',approved:true}]])
+  assert.equal(groupConfig({...extra,BELLA_GROUP_MMS_TEAM_JSON:JSON.stringify(invalid)},now()),null);
+ const f=fixture();f.env=extra;
+ assert.equal((await createGroupHandoff(input,f)).reason,'invalid_consent');
+ assert.equal((await createGroupHandoff({...input,rosterVersion:cfg.rosterVersion},f)).success,true);
+ assert.deepEqual(f.calls[0][1].team,roster.map(p=>p.phone));assert.match(f.calls[1][1],/Fixture A and Fixture B/);
+ let participants=[{messaging_binding:{address:'+12015550100'}},...roster.map(p=>({messaging_binding:{address:p.phone}})),{identity:'stone-bella',messaging_binding:{projected_address:BELLA_MMS_SENDER}}];
+ const provider=createTwilioGroupProvider({apiKey:sid('SK'),apiSecret:'x'.repeat(32),fetchImpl:async()=>new Response(JSON.stringify({participants}),{status:200})});
+ assert.equal(await provider.verifyParticipants(cfg,sid('CH'),'+12015550100',roster.map(p=>p.phone)),true);
+ participants.push({messaging_binding:{address:'+12015550103'}});assert.equal(await provider.verifyParticipants(cfg,sid('CH'),'+12015550100',roster.map(p=>p.phone)),false);
 });

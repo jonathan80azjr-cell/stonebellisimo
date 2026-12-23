@@ -24,20 +24,21 @@ export function groupConfig(env,now=new Date()) {
      !sid(env.BELLA_GROUP_MMS_MESSAGING_SERVICE_SID,'MG') || !sid(env.BELLA_GROUP_MMS_PHONE_SID,'PN') ||
      env.BELLA_GROUP_MMS_CAMPAIGN_SID!=='QE2c6890da8086d771620e9b13fadeba0b' || env.BELLA_GROUP_MMS_OPTOUT_WEBHOOK_VERIFIED!=='true') return null;
  let team;try{team=JSON.parse(env.BELLA_GROUP_MMS_TEAM_JSON || '[]');}catch{return null;}
- // MVP is exactly three people: caller, named Stone staff recipient, Bella.
- if(!Array.isArray(team)||team.length!==1) return null;
+ // Keep groups intentionally small: caller, Bella, and one to three named staff.
+ if(!Array.isArray(team)||team.length<1||team.length>3) return null;
  if(team.some(p=>!p||Object.keys(p).some(k=>!['name','phone','approved'].includes(k))||p.approved!==true||
    typeof p.name!=='string'||!p.name.trim()||p.name.length>60||/[\r\n\x00-\x1f]/.test(p.name)||!plusOne(p.phone)||p.phone===BELLA_MMS_SENDER))return null;
+ if(new Set(team.map(p=>p.phone)).size!==team.length || new Set(team.map(p=>p.name.trim().toLowerCase())).size!==team.length)return null;
  const rosterVersion=digest(JSON.stringify(team.map(({name,phone})=>({name,phone}))));
  return {accountSid:env.BELLA_GROUP_MMS_ACCOUNT_SID,serviceSid:env.BELLA_GROUP_MMS_SERVICE_SID,messagingServiceSid:env.BELLA_GROUP_MMS_MESSAGING_SERVICE_SID,
    phoneSid:env.BELLA_GROUP_MMS_PHONE_SID,campaignSid:env.BELLA_GROUP_MMS_CAMPAIGN_SID,team,rosterVersion,termsUrl:policyUrls[0],privacyUrl:policyUrls[1]};
 }
 export function consentOffer(config,language='en'){
  if(!config)return {available:false};
- const name=config.team[0].name;
- return {available:true,rosterVersion:config.rosterVersion,consentVersion:CONSENT_VERSION,teamName:name,
-  script:language==='es'?`¿Aceptas que Bella cree un chat de texto grupal MMS con ${name} de Stone Bellisimo? Tu número y el del equipo serán visibles, compartiré tu nombre y un resumen del proyecto. Solo será para tu solicitud; la frecuencia varía según el proyecto y pueden aplicar tarifas de mensajes y datos. Los términos y privacidad están en ${config.termsUrl} y ${config.privacyUrl}. Es opcional; STOP para dejar mensajes de Bella y HELP para ayuda. ¿Te parece bien?`:
-  `May Bella start a group MMS text with ${name} from Stone Bellisimo? Your phone number and the team member's number will be visible; I'll share your name and project summary. This is only for your request; message frequency varies by inquiry and message and data rates may apply. Terms and privacy: ${config.termsUrl} and ${config.privacyUrl}. It's optional; reply STOP to stop Bella's messages or HELP for help. Is that okay?`};
+ const name=new Intl.ListFormat(language==='es'?'es':'en',{style:'long',type:'conjunction'}).format(config.team.map(p=>p.name.trim()));
+ return {available:true,rosterVersion:config.rosterVersion,consentVersion:CONSENT_VERSION,teamName:name,teamNames:config.team.map(p=>p.name.trim()),
+  script:language==='es'?`¿Aceptas que Bella cree un chat de texto grupal MMS con ${name} de Stone Bellisimo? Tu número y los de todos los miembros del equipo serán visibles, compartiré tu nombre y un resumen del proyecto. Solo será para tu solicitud; la frecuencia varía según el proyecto y pueden aplicar tarifas de mensajes y datos. Los términos y privacidad están en ${config.termsUrl} y ${config.privacyUrl}. Es opcional; STOP para dejar mensajes de Bella y HELP para ayuda. ¿Te parece bien?`:
+  `May Bella start a group MMS text with ${name} from Stone Bellisimo? Your phone number and all team members’ phone numbers will be visible; I'll share your name and project summary. This is only for your request; message frequency varies by inquiry and message and data rates may apply. Terms and privacy: ${config.termsUrl} and ${config.privacyUrl}. It's optional; reply STOP to stop Bella's messages or HELP for help. Is that okay?`};
 }
 const groupLeadId = c => 'lead_bella_'+digest(c);
 function cleanFact(s,n){return typeof s==='string'?s.replace(/[\r\n\x00-\x1f]/g,' ').trim().slice(0,n):'';}
@@ -45,7 +46,7 @@ export function buildIntroduction(lead,config,language) {
  const name=cleanFact(lead.customerName||lead.firstName,80)||'customer';
  const project=cleanFact(lead.projectType,100)||'your stone project';
  const material=cleanFact(lead.material,60)||'';
- const staff=cleanFact(config.team[0].name,60);
+ const staff=new Intl.ListFormat(language==='es'?'es':'en',{style:'long',type:'conjunction'}).format(config.team.map(p=>cleanFact(p.name,60)));
  // No freeform caller transcript, private notes, email or address in group.
  return language==='es'?`Hola, soy Bella, asistente de IA de Stone Bellisimo. ${name}, te presento a ${staff} del equipo para tu consulta sobre ${project}${material?' ('+material+')':''}. Pueden coordinar los detalles aquí o en la tienda. STOP para mensajes de Bella; HELP para ayuda. La frecuencia varía según la consulta; pueden aplicar tarifas.`:
  `Hi, Bella here, Stone Bellisimo's AI assistant. ${name}, meet ${staff} from our team for your ${project}${material?' ('+material+')':''} inquiry. You can coordinate details here or in our showroom. Reply STOP to stop Bella's messages or HELP for help. Frequency varies by inquiry; message/data rates may apply.`;
@@ -69,18 +70,18 @@ export async function createGroupHandoff(input, {env,leadStore,ledger,provider,n
  if(existing)return existing.status==='intro_accepted' && existing.key===key?{success:true,status:existing.status}:fail('already_attempted_review');
  // Current provider service/campaign/capability verification, plus inspected 24h number-registration report config.
  if(await provider.preflight(config)!==true)return fail('registration_or_mms_unverified');
- const consent={version:CONSENT_VERSION,rosterVersion:config.rosterVersion,teamName:config.team[0].name,customerPhoneHash:ledger.addressKey(lead.phone),
+ const consent={version:CONSENT_VERSION,rosterVersion:config.rosterVersion,teamNames:config.team.map(p=>p.name.trim()),customerPhoneHash:ledger.addressKey(lead.phone),
   partiesHash:parties.map(n=>ledger.addressKey(n)),serverRecordedAt:now().toISOString(),language:input.language,scope:'one_group_intro_project_callback_only',
   phoneConfirmed:true,shareProjectAndNumber:true};
  if(!await ledger.claim(id,{key,consent,status:'creating',sender:BELLA_MMS_SENDER,createdAt:now().toISOString()},parties))return fail('already_attempted_or_suppressed');
  try{
-  const group=await provider.create(config,{uniqueName:'bella-'+digest(id),customer:lead.phone,team:config.team[0].phone});
+  const group=await provider.create(config,{uniqueName:'bella-'+digest(id),customer:lead.phone,team:config.team.map(p=>p.phone)});
   if(!sid(group.sid,'CH'))throw Error('unknown conversation');
   await ledger.patch(id,{conversationSid:group.sid,status:'initializing'});
   const active=await provider.waitUntilActive(config,group.sid);
   if(active!==true){await ledger.patch(id,{status:'needs_review'});return fail('group_not_ready_review');}
   // Verify exact participants and projected sender, not merely conversation status.
-  if(await provider.verifyParticipants(config,group.sid,lead.phone,config.team[0].phone)!==true){await ledger.patch(id,{status:'needs_review'});return fail('participants_unverified');}
+  if(await provider.verifyParticipants(config,group.sid,lead.phone,config.team.map(p=>p.phone))!==true){await ledger.patch(id,{status:'needs_review'});return fail('participants_unverified');}
   // Claim the sole outbound message transactionally; even timeout/crash leaves it unrepeatable.
   if(!await ledger.claimIntroduction(id,parties))return fail('opted_out_or_review');
   const sent=await provider.sendIntroduction(config,group.sid,buildIntroduction(lead,config,input.language));
@@ -115,14 +116,14 @@ export function createTwilioGroupProvider({apiKey,apiSecret,fetchImpl=fetch,slee
   },
   create(c,{uniqueName,customer,team}){
    const body=new URLSearchParams({UniqueName:uniqueName,MessagingServiceSid:c.messagingServiceSid});
-   for(const item of [{messaging_binding:{address:customer}},{messaging_binding:{address:team}},{identity,messaging_binding:{projected_address:BELLA_MMS_SENDER}}])body.append('Participant',JSON.stringify(item));
+   for(const item of [{messaging_binding:{address:customer}},...team.map(address=>({messaging_binding:{address}})),{identity,messaging_binding:{projected_address:BELLA_MMS_SENDER}}])body.append('Participant',JSON.stringify(item));
    return request(conv+c.serviceSid+'/ConversationWithParticipants',body);
   },
   async waitUntilActive(c,g){for(let i=0;i<3;i++){const r=await request(base(c,g));if(r.account_sid!==c.accountSid||r.messaging_service_sid!==c.messagingServiceSid||r.chat_service_sid!==c.serviceSid)return false;if(r.state==='active')return true;if(r.state!=='initializing')return false;await sleep(500);}return false;},
   async verifyParticipants(c,g,customer,team){
    const r=await request(base(c,g)+'/Participants');const p=r.participants;
-   return Array.isArray(p)&&p.length===3&&!r.meta?.next_page_url&&
-    [customer,team].every(n=>p.some(x=>x.messaging_binding?.address===n&&!x.messaging_binding?.proxy_address&&!x.identity))&&
+   return Array.isArray(p)&&p.length===2+team.length&&!r.meta?.next_page_url&&
+    [customer,...team].every(n=>p.some(x=>x.messaging_binding?.address===n&&!x.messaging_binding?.proxy_address&&!x.identity))&&
     p.some(x=>x.identity===identity&&x.messaging_binding?.projected_address===BELLA_MMS_SENDER);
   },
   sendIntroduction(c,g,body){return request(base(c,g)+'/Messages',new URLSearchParams({Author:identity,Body:body}));},
