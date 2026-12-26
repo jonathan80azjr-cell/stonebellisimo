@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stone Bellisimo | Custom stone countertops in Union City, NJ</title>
+<meta name="description" content="Family-owned countertop shop in Union City, New Jersey. Granite, quartz, marble and quartzite, measured at your home for free, cut in our own shop and installed by our own crew.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Stone Bellisimo | Custom stone countertops">
+<meta property="og:description" content="Stone, cut to fit your kitchen. A family shop in Union City, New Jersey.">
+<meta property="og:image" content="assets/kitchen-oak.webp">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/hero.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/ysabeau.woff2" crossorigin>
+<style>
+@font-face{font-family:'Hanken Grotesk';font-weight:400;font-display:swap;src:url(assets/fonts/hanken-grotesk.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-weight:500;font-display:swap;src:url(assets/fonts/hanken-grotesk.woff2) format('woff2')}
+@font-face{font-family:'Ysabeau';font-weight:300;font-display:swap;src:url(assets/fonts/ysabeau.woff2) format('woff2')}
+@font-face{font-family:'Ysabeau';font-weight:400;font-display:swap;src:url(assets/fonts/ysabeau.woff2) format('woff2')}
+:root{--ink:#1e1f1d;--mute:#62655f;--line:#dcddd9;--pale:#f4f5f3;--act:#6d5232;--act2:#543f26;
+--d:"Ysabeau","Gill Sans",sans-serif;--b:"Hanken Grotesk",system-ui,sans-serif;
+--pad:clamp(20px,4.4vw,72px);--gap:clamp(96px,13vw,200px);--ease:cubic-bezier(.22,.7,.2,1);
+--fh:100vh;--fw:calc(var(--fh)*.5625)}
+@supports(height:100svh){:root{--fh:100svh}}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+body{font:400 18px/1.6 var(--b);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,canvas{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--act);outline-offset:4px}
+h1,h2,h3,.say{font-family:var(--d);font-weight:300;letter-spacing:-.022em;line-height:1.02;text-wrap:balance;font-feature-settings:"lnum"}
+h2{font-size:clamp(44px,6.2vw,104px)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:99;background:#fff;padding:12px}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;background:var(--act);color:#fff;font-weight:500;font-size:17px;transition:background .3s}
+.btn:hover{background:var(--act2)}
+.tl{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:3px;transition:background-size .45s var(--ease)}
+.tl:hover{background-size:0 1px;background-position:100% 100%}
+
+.nav{position:fixed;z-index:20;left:0;top:0;right:0;height:84px;padding:0 var(--pad);display:flex;align-items:center;gap:34px;background:#fff;transition:transform .5s var(--ease)}
+.nav .logo{margin-right:auto}.nav .logo img{width:150px}
+.nav a.k{font-size:16px}.nav .btn{min-height:46px;padding:0 22px;font-size:16px}
+
+/* one frame: the home video, then the walk */
+.stage{position:relative;height:520vh}
+.pin{position:sticky;top:0;height:var(--fh);overflow:hidden}
+.frame{position:absolute;right:0;top:0;width:var(--fw);height:var(--fh);background:#d5d8da}
+.frame>*{position:absolute;inset:0;width:100%;height:100%}
+.frame canvas{opacity:0}
+.words{position:absolute;left:var(--pad);right:calc(var(--fw) + var(--pad));top:84px;bottom:0}
+.words>div{position:absolute;left:0;right:0;bottom:clamp(40px,8vh,92px)}
+h1{font-size:clamp(56px,min(8.4vw,15.5vh),158px);line-height:.94;letter-spacing:-.034em}
+.words p{color:var(--mute);max-width:33em;margin:clamp(30px,5vh,52px) 0 clamp(26px,3.8vh,40px)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:18px 30px}
+.say{font-size:clamp(44px,min(6.4vw,12vh),116px)}
+.js .words .step{visibility:hidden;opacity:0}
+.pp{position:absolute!important;inset:auto 0 0 auto!important;width:auto!important;height:44px!important;padding:0 16px;background:#fff;font-size:14px}
+.pp[hidden]{display:none}
+
+section{padding:var(--gap) var(--pad) 0}
+.lead{color:var(--mute);max-width:30em;font-size:19px}
+
+/* finished work: every photo whole */
+.wh{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px 60px;margin-bottom:clamp(48px,6vw,96px)}
+.work{display:grid;grid-template-columns:repeat(12,1fr);column-gap:clamp(20px,3vw,48px);row-gap:clamp(56px,8vw,128px);align-items:end}
+.work figcaption{margin-top:16px;color:var(--mute);font-size:16px}
+.work img{width:100%}
+.work figure:nth-child(1){grid-column:1/8}
+.work figure:nth-child(2){grid-column:9/13}
+.work figure:nth-child(3){grid-column:1/5}
+.work figure:nth-child(4){grid-column:6/13}
+.work figure:nth-child(5){grid-column:1/8}
+.work figure:nth-child(6){grid-column:9/13}
+
+/* stone */
+.stone{background:var(--pale);margin-top:var(--gap);padding-bottom:var(--gap)}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,620px);gap:clamp(40px,7vw,120px);align-items:center}
+.tabs{margin-top:clamp(30px,4vw,56px)}
+.tab{display:block;width:100%;text-align:left;padding:22px 0;border-top:1px solid var(--line)}
+.tab:last-child{border-bottom:1px solid var(--line)}
+.tab b{display:block;font:300 clamp(36px,4vw,60px)/1.05 var(--d);letter-spacing:-.02em;color:#7b7f78;transition:color .3s,transform .5s var(--ease)}
+.tab[aria-selected=true] b,.tab:hover b{color:var(--ink)}
+.tab[aria-selected=true] b{transform:translateX(18px)}
+.tab span{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease);color:var(--mute)}
+.tab span i{overflow:hidden;font-style:normal;padding-left:18px}.tab span i::before{content:"";display:block;height:10px}
+.tab[aria-selected=true] span,html:not(.js) .tab span{grid-template-rows:1fr}
+.pics{display:grid}.pics figure{grid-area:1/1;transition:opacity .5s}.pics img{width:100%;aspect-ratio:1;object-fit:contain}
+.js .pics figure:not(.on){opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.pics figcaption{margin-top:14px;font-size:16px;color:var(--mute)}
+.por{margin-top:34px;color:var(--mute);max-width:34em;font-size:17px}.por a{color:var(--ink)}
+
+/* shop */
+.shop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.shop h2{font-size:clamp(44px,5vw,84px);margin-bottom:28px}
+.shop video{width:100%;aspect-ratio:9/16;background:#d5d8da}
+.shop figcaption{margin-top:14px;font-size:16px;color:var(--mute)}
+.shop .txt{align-self:start}
+.fam{margin-top:clamp(36px,5vw,72px);width:100%;max-width:400px}
+
+/* estimate */
+.est{padding-bottom:clamp(72px,9vw,140px)}
+.eg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(48px,8vw,140px);border-top:1px solid var(--line);padding-top:clamp(56px,7vw,110px)}
+.est h2{font-size:clamp(56px,8.4vw,150px);line-height:.94;letter-spacing:-.034em}
+.est .lead{margin:32px 0 36px}
+dl div{padding:22px 0;border-bottom:1px solid var(--line)}dl div:first-child{padding-top:0}
+dt{color:var(--mute);font-size:16px}dd{margin:2px 0 0}
+dd a{font:400 clamp(30px,2.7vw,42px)/1.2 var(--d);font-feature-settings:"lnum","tnum";letter-spacing:-.01em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px}form[hidden]{display:none}form .w{grid-column:1/-1}
+.f label{display:block;font-size:16px;color:var(--mute);margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;min-height:52px;padding:10px 0;font:400 18px/1.5 var(--b);color:var(--ink);background:#fff;border:0;border-bottom:1px solid #8b8f88;border-radius:0;outline-offset:3px;appearance:none;resize:vertical}
+.f select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231e1f1d' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 4px center;padding-right:28px}
+.f [aria-invalid=true]{border-bottom:2px solid #a3261f}.er{color:#a3261f;font-size:15px;margin-top:8px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:6px}.sub p{color:var(--mute);font-size:16px;flex:1 1 220px}
+.btn[disabled]{opacity:.65;cursor:default}.fdone{outline:0}.fdone h3,dialog h3{font-size:clamp(34px,3.4vw,50px);margin-bottom:16px}.fdone p{max-width:32em;color:var(--mute)}.fdone p a{color:var(--ink)}
+dialog{border:0;padding:clamp(28px,4vw,52px);width:min(620px,calc(100vw - 32px));margin:auto;color:var(--ink);background:#fff}dialog::backdrop{background:rgba(30,31,29,.55)}dialog p{color:var(--mute);margin-bottom:14px}dialog .acts{margin-top:28px}
+.inc{list-style:none;padding:0;margin-top:44px;color:var(--mute);max-width:32em}.inc li+li{margin-top:8px}.inc strong{color:var(--ink);font-weight:500}
+footer{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center;padding:30px var(--pad) 44px;border-top:1px solid var(--line);font-size:16px;color:var(--mute)}
+footer .r{margin-left:auto}
+.bar{display:none}
+
+.js .rv{clip-path:inset(100% 0 0 0)}.js .rv.in{clip-path:inset(0);transition:clip-path 1.15s var(--ease)}
+
+@media(min-width:901px){.js .nav.st{right:var(--fw)}}
+@media(min-width:901px) and (max-width:1379px){.nav.st .k{display:none}}
+@media(min-width:901px) and (max-aspect-ratio:13/10){:root{--fh:min(100vh,78vw)}.pin{height:100vh}.frame{top:auto;bottom:0}}
+@media(max-width:900px){
+ :root{--pad:20px;--gap:104px}
+ body{font-size:17px;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .nav{height:64px}.nav .k,.nav .btn{display:none}.nav .tel{display:block!important;margin-left:auto}.nav .logo img{width:120px}
+ .stage{height:460vh}
+ .pin{height:100vh;height:100svh;--ch:calc(100svh - 64px - 68px)}
+ .words{left:var(--pad);right:var(--pad);top:64px;bottom:auto;height:128px}
+ .words>div{bottom:auto;top:10px}
+ h1{font-size:clamp(44px,13.4vw,58px)}.say{font-size:clamp(38px,11vw,50px)}
+ .words p,.words .acts{display:none}
+ .frame{top:auto;bottom:68px;right:50%;transform:translateX(50%);height:calc(var(--ch) - 128px);width:calc((var(--ch) - 128px)*.5625);max-width:100%}
+ .frame{background:none}
+ .wh,.sg,.shop,.eg{grid-template-columns:minmax(0,1fr)}
+ .work{display:block}.work figure+figure{margin-top:52px}.work figure:nth-child(even){width:78%;margin-left:auto}
+ .sg{gap:0}.sg>div:first-child{display:contents}.sg h2{order:1}.sg .pics{order:2;margin-top:36px}.sg .tabs{order:3}.sg .por{order:4}.shop figure{width:84%}.shop figure:last-child{margin-left:auto}
+ .fam{max-width:none}form{grid-template-columns:1fr;gap:22px}
+ .bar{display:grid;grid-template-columns:auto 1fr;position:fixed;z-index:30;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .bar a{height:68px;display:flex;align-items:center;justify-content:center;font-weight:500;padding:0 26px}.bar a:last-child{background:var(--act);color:#fff}
+ footer .r{margin-left:0}
+}
+.nav .tel{display:none}
+.still .nav{position:absolute}.still .stage{height:auto}.still .pin{position:relative}.still .steps-copy{display:block}
+.steps-copy{display:none;padding:56px var(--pad) 0;color:var(--mute);max-width:44em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.js .rv{clip-path:none}}
+</style>
+<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion:reduce)').matches?' still':'')</script>
+<noscript><style>.stage{height:auto}.words .step{display:none}.steps-copy{display:block}.pp{display:none}.pics{grid-template-columns:1fr 1fr;gap:20px}.pics figure{grid-area:auto}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Stone Bellisimo LLC","telephone":"+1-201-553-1919","url":"https://stonebellisimollc.com","address":{"@type":"PostalAddress","streetAddress":"618 23rd Street","addressLocality":"Union City","addressRegion":"NJ","postalCode":"07087","addressCountry":"US"},"openingHours":"Mo-Fr 08:00-17:00","founder":{"@type":"Person","name":"Cesar Yunda"},"makesOffer":["Granite countertops","Quartz countertops","Marble countertops","Quartzite countertops","Porcelain by consultation"]}</script>
+<noscript><style>#ef{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#work">Skip to our work</a>
+<header class="nav st" id="nav">
+  <a class="logo" href="#top" aria-label="Stone Bellisimo, back to top"><img src="assets/logo-ink.png" width="280" height="108" alt="Stone Bellisimo LLC"></a>
+  <a class="k tl" href="#work">Finished work</a><a class="k tl" href="#stone">Stone</a><a class="k tl" href="#shop">The shop</a>
+  <a class="btn" href="#estimate">Get my free estimate</a>
+  <a class="tel tl" href="tel:+12015531919">201.553.1919</a>
+</header>
+
+<main id="top">
+<div class="stage" id="stage">
+  <div class="pin">
+    <div class="words">
+      <div class="open">
+        <h1>Stone, cut to fit your kitchen.</h1>
+        <p>We’re a family shop in Union City, New Jersey. We measure at your home for free, cut every piece here, and install it ourselves.</p>
+        <div class="acts"><a class="btn" href="#estimate">Get my free estimate</a><a class="tl" href="tel:+12015531919">Call 201.553.1919</a></div>
+      </div>
+      <div class="step"><div class="say">Come in. We’re at 618 23rd Street.</div></div>
+      <div class="step"><div class="say">Full slabs come in through the front.</div></div>
+      <div class="step"><div class="say">Your countertop is cut right here.</div></div>
+    </div>
+    <div class="frame">
+      <video id="hv" autoplay muted loop playsinline preload="auto" poster="assets/hero.webp" aria-label="The Stone Bellisimo shop front on 23rd Street"><source src="assets/hero.mp4" type="video/mp4"></video>
+      <canvas id="cv" width="720" height="1280" aria-hidden="true"></canvas>
+      <button class="pp" id="pp" type="button">Pause video</button>
+    </div>
+  </div>
+</div>
+<p class="steps-copy">Our shop is at 618 23rd Street in Union City. Full slabs come in through the front, and your countertop is cut right here.</p>
+
+<section id="work">
+  <div class="wh"><h2>Finished work</h2><p class="lead">Kitchens, bathrooms, fireplaces and front desks we’ve cut and installed.</p></div>
+  <div class="work">
+    <figure><img class="rv" src="assets/kitchen-oak.webp" width="1081" height="1080" alt="Oak kitchen with a white quartz island and full-height quartz backsplash"><figcaption>White quartz island and full-height backsplash, oak kitchen</figcaption></figure>
+    <figure><img class="rv" loading="lazy" src="assets/vanity-waterfall.webp" width="1081" height="1080" alt="Waterfall-edge vanity with grey veining, an undermount sink and a brass faucet"><figcaption>Waterfall vanity, undermount sink</figcaption></figure>
+    <figure><img class="rv" loading="lazy" src="assets/fireplace-chandelier.webp" width="1081" height="1080" alt="Marble fireplace surround on a white built-in wall under a round chandelier"><figcaption>Marble fireplace surround</figcaption></figure>
+    <figure><img class="rv" loading="lazy" src="assets/kitchen-calacatta.webp" width="1200" height="1198" alt="Kitchen island with gold and grey calacatta-style veining and an undermount sink"><figcaption>Calacatta-veined island</figcaption></figure>
+    <figure><img class="rv" loading="lazy" src="assets/kitchen-brick.webp" width="1081" height="1080" alt="Marble counters and island in a kitchen with an exposed brick wall"><figcaption>Marble counters and island, brick kitchen</figcaption></figure>
+    <figure><img class="rv" loading="lazy" src="assets/reception-waterfall.webp" width="1081" height="1080" alt="Waterfall quartz reception desk in a commercial lobby"><figcaption>Waterfall quartz reception desk</figcaption></figure>
+  </div>
+</section>
+
+<section class="stone" id="stone">
+  <div class="sg">
+    <div>
+      <h2>Choose your stone</h2>
+      <div class="tabs" role="tablist" aria-label="Types of stone" aria-orientation="vertical">
+        <button class="tab" role="tab" id="t0" aria-controls="p0" aria-selected="true"><b>Quartz</b><span><i>Made from stone and resin, so the color stays even. It never needs sealing.</i></span></button>
+        <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><b>Quartzite</b><span><i>Natural stone with movement like marble, and harder than marble.</i></span></button>
+        <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>Marble</b><span><i>The classic. It’s softer, so it will show some wear in a busy kitchen.</i></span></button>
+        <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><b>Granite</b><span><i>Natural stone that handles heat and daily use. No two slabs match.</i></span></button>
+      </div>
+      <p class="por">Thinking about porcelain? We do it by consultation only. <a class="tl" href="tel:+12015531919">Call us</a> and we’ll talk through your project and the stones that give you a similar look.</p>
+    </div>
+    <div class="pics">
+      <figure class="on" id="p0" role="tabpanel" aria-labelledby="t0"><img loading="lazy" src="assets/island-white.webp" width="1081" height="1080" alt="Large white quartz island with flowing grey veining"><figcaption>White quartz island we installed</figcaption></figure>
+      <figure id="p1" role="tabpanel" aria-labelledby="t1"><img loading="lazy" src="assets/island-quartzite.webp" width="1081" height="1080" alt="Green quartzite waterfall island with a gas cooktop"><figcaption>Green quartzite waterfall island we installed</figcaption></figure>
+      <figure id="p2" role="tabpanel" aria-labelledby="t2"><img loading="lazy" src="assets/fireplace-marble.webp" width="1081" height="1080" alt="Stepped marble surround on a linear fireplace"><figcaption>Stepped marble surround we installed</figcaption></figure>
+      <figure id="p3" role="tabpanel" aria-labelledby="t3"><img loading="lazy" src="assets/island-exotic.webp" width="656" height="655" alt="Black and cream granite waterfall island"><figcaption>Granite waterfall island we installed</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="shop">
+  <div class="shop">
+    <div class="txt"><h2>One family, one shop</h2>
+      <p class="lead">Cesar Yunda has worked in stone since the mid-’90s. He opened this shop in 2013 and works here with his son Cristian.</p>
+      <img class="fam rv" loading="lazy" src="assets/story1.webp" width="1200" height="900" alt="Cesar Yunda, founder of Stone Bellisimo"></div>
+    <figure><video class="lz" muted loop playsinline preload="none" poster="assets/lift.webp" data-src="assets/lift.mp4" aria-label="The crew guiding a full slab on the hoist"></video><figcaption>The crew guides a full slab on the hoist</figcaption></figure>
+    <figure><video class="lz" muted loop playsinline preload="none" poster="assets/cut.webp" data-src="assets/cut.mp4" aria-label="The crew working at the cutting tables"></video><figcaption>Working the pieces at the tables</figcaption></figure>
+  </div>
+</section>
+
+<section class="est" id="estimate">
+  <div class="eg">
+    <div><h2>Your free estimate</h2>
+      <p class="lead">Tell us about the room. We’ll come measure it and give you the price in writing.</p>
+      <form id="ef" method="post" action="/api/contact" novalidate>
+        <div class="f"><label for="fn">Name</label><input id="fn" name="fullName" autocomplete="name" required aria-describedby="fn-e"><p class="er" id="fn-e" hidden>Add your name so we know who to ask for.</p></div>
+        <div class="f"><label for="fp">Phone</label><input id="fp" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="fp-e"><p class="er" id="fp-e" hidden>Add a phone number with area code.</p></div>
+        <div class="f"><label for="fe">Email (optional)</label><input id="fe" name="email" type="email" autocomplete="email" aria-describedby="fe-e"><p class="er" id="fe-e" hidden>That email looks incomplete. Fix it or leave it blank.</p></div>
+        <div class="f"><label for="fa">City or address (optional)</label><input id="fa" name="address" autocomplete="street-address"></div>
+        <div class="f"><label for="ft">Project</label><select id="ft"><option>Kitchen Countertops</option><option>Bathroom Vanity</option><option>Fireplace Surround</option><option>Multiple Areas</option><option>Commercial</option><option>Other</option></select></div>
+        <div class="f"><label for="fm">Stone</label><select id="fm"><option>Help me choose</option><option>Quartz</option><option>Quartzite</option><option>Marble</option><option>Granite</option><option>Porcelain</option></select></div>
+        <div class="f w"><label for="fo">About the project (optional)</label><textarea id="fo" rows="3"></textarea></div>
+        <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="w sub"><button class="btn" id="fs">Get my free estimate</button><p>Cesar or Cristian will call or text you to set up the visit.</p></div>
+      </form>
+      <div class="fdone" id="fd" role="status" tabindex="-1" hidden></div>
+    </div>
+    <div><dl>
+      <div><dt>Office, Monday to Friday, 8 to 5. Saturday by appointment.</dt><dd><a href="tel:+12015531919">201.553.1919</a></dd></div>
+      <div><dt>Cesar, owner</dt><dd><a href="tel:+12012816423">201.281.6423</a></dd></div>
+      <div><dt>Bella, our AI phone assistant, any hour</dt><dd><a href="tel:+15512928353">551.292.8353</a></dd></div>
+      <div><dt>Visit the shop</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=618+23rd+Street+Union+City+NJ+07087" target="_blank" rel="noopener">618 23rd Street, Union City</a></dd></div>
+    </dl>
+      <ul class="inc"><li><strong>20% off</strong> selected quartz colors</li><li><strong>Free stainless steel sink</strong> with kitchens of 40 sq ft or more</li><li><strong>Straight, round or bevel edge</strong> at no extra charge</li></ul>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="pn" aria-labelledby="pnt"><h3 id="pnt">A quick note on porcelain</h3>
+  <p>We take porcelain by consultation only. Large panels can crack in transport, cutting and installation, and they need special blades and very careful edge work.</p>
+  <p>Quartzite, marble, granite or quartz can often give you a very similar look. Either way, we’ll give you our honest opinion on your project.</p>
+  <div class="acts"><button class="btn" id="pns" type="button">Choose a different stone</button><button class="tl" id="pnk" type="button">Continue with porcelain</button></div></dialog>
+<footer><span>Stone Bellisimo LLC, Union City, New Jersey 07087</span><a class="tl" href="https://www.instagram.com/stonebellisimollc/" target="_blank" rel="noopener">Instagram</a><a class="tl" href="https://www.facebook.com/StoneBellisimoLLC" target="_blank" rel="noopener">Facebook</a><span class="r">Preview by Archive Studios</span></footer>
+<div class="bar"><a href="tel:+12015531919">Call</a><a href="#estimate">Get my free estimate</a></div>
+
+<script>if(/(^|\.)stonebellisimollc\.com$|^stone-bellisimo-dashboard\.web\.app$/.test(location.hostname))["/assets/js/analytics.js","/performance.js?v=5"].forEach(function(u){var x=document.createElement("script");x.src=u;document.head.appendChild(x)})</script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script>
+(function(){
+function init(){
+  var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+  var root=document.documentElement,still=root.classList.contains('still'),phone=matchMedia('(max-width:900px)').matches,ok=window.gsap&&window.ScrollTrigger;
+  if(!ok)root.classList.add('still');
+  /* photos uncover once */
+  if('IntersectionObserver'in window&&!still){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target._r.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});
+    $$('.rv').forEach(function(i){var p=i.parentNode;if(p._r){return i.classList.add('in')}p._r=i;io.observe(p)});
+  }else $$('.rv').forEach(function(i){i.classList.add('in')});
+  /* clips play only while on screen */
+  var paused=still,hv=$('#hv'),pp=$('#pp'),clips=$$('.lz');
+  function play(v){if(!v.src&&v.dataset.src)v.src=v.dataset.src;var p=v.play();if(p)p.catch(function(){})}
+  if(still){hv.removeAttribute('autoplay');hv.pause();pp.hidden=true;clips.forEach(function(v){v.controls=true;v.src=v.dataset.src})}
+  else{var vo=new IntersectionObserver(function(es){es.forEach(function(e){e.target._on=e.isIntersecting;e.isIntersecting&&!paused?play(e.target):e.target.pause()})},{threshold:.15});clips.concat(hv).forEach(function(v){vo.observe(v)})}
+  pp.onclick=function(){paused=!paused;pp.textContent=paused?'Play video':'Pause video';clips.concat(hv).forEach(function(v){paused?v.pause():v._on&&play(v)})};
+  /* stone picker */
+  var tabs=$$('.tab'),pics=$$('.pics figure');
+  function pick(i,f){tabs.forEach(function(t,k){var s=k===i;t.setAttribute('aria-selected',s);t.tabIndex=s?0:-1;pics[k].classList.toggle('on',s)});if(f)tabs[i].focus()}
+  tabs.forEach(function(t,i){t.onclick=function(){pick(i)};t.onkeydown=function(e){var d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();pick((i+d+4)%4,1)}}});
+  /* estimate form: same endpoint and fields as the live site */
+  var ef=$('#ef'),fd=$('#fd'),pn=$('#pn'),fm=$('#fm');
+  fm.onchange=function(){if(fm.value==='Porcelain'&&pn.showModal)pn.showModal()};
+  $('#pnk').onclick=function(){pn.close()};$('#pns').onclick=function(){fm.value='Help me choose';pn.close();fm.focus()};
+  function bad(id,b){var e=$('#'+id);e.setAttribute('aria-invalid',b);$('#'+id+'-e').hidden=!b;return b?e:null}
+  function test(id){var v=$('#'+id).value.trim();return id==='fn'?!v:id==='fp'?v.replace(/\D/g,'').length<10:!!v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+  ['fn','fp','fe'].forEach(function(id){$('#'+id).addEventListener('input',function(){if(this.getAttribute('aria-invalid')==='true'&&!test(id))bad(id,false)})});
+  ef.onsubmit=function(ev){ev.preventDefault();
+    var first=['fn','fp','fe'].map(function(id){return bad(id,test(id))}).filter(Boolean)[0];if(first)return first.focus();
+    var b=$('#fs'),v=function(i){return $('#'+i).value.trim()},A=window.StoneBellisimoAnalytics;if(b.disabled)return;b.disabled=true;b.textContent='Sending your request';
+    var msg='Project: '+v('ft')+'\nMaterial: '+fm.value+'\nAddress: '+(v('fa')||'Not provided')+'\nNotes: '+(v('fo')||'None');
+    Promise.resolve(A&&A.appCheckHeader?A.appCheckHeader():{}).catch(function(){return{}}).then(function(h){h=h||{};h['Content-Type']='application/json';
+      return fetch('/api/contact',{method:'POST',headers:h,body:JSON.stringify({fullName:v('fn'),phone:v('fp'),email:v('fe'),projectType:v('ft'),material:fm.value,message:msg,company:ef.company.value,source:'Website Estimate Form - Homepage',dateCreated:new Date().toISOString().split('T')[0],attribution:A&&A.attribution?A.attribution():undefined})})
+    }).then(function(r){if(!r.ok)throw 0;ef.hidden=true;fd.innerHTML='<h3>We have your request</h3><p>Cesar or Cristian will call or text you to set up the visit. Need us sooner? Call <a class="tl" href="tel:+12015531919">201.553.1919</a>.</p>';fd.hidden=false;fd.focus()
+    }).catch(function(){fd.innerHTML='<p style="margin-top:28px">Your request didn’t go through, and nothing you typed was lost. Try again, or call <a class="tl" href="tel:+12015531919">201.553.1919</a>.</p>';fd.hidden=false;fd.focus()
+    }).then(function(){b.disabled=false;b.textContent='Get my free estimate'})};
+  if(!ok||still)return
+
+  gsap.registerPlugin(ScrollTrigger);
+  var lenis;if(!phone&&window.Lenis){lenis=new Lenis({lerp:.09,anchors:{offset:70}});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(function(t){lenis.raf(t*1000)});gsap.ticker.lagSmoothing(0)}
+  /* the walk: numbered frames, decoded only near the camera */
+  var N=phone?132:264,dir='assets/walk/'+(phone?'m/':'d/'),cv=$('#cv'),cx=cv.getContext('2d',{alpha:false}),blob=[],bmp={},busy={},cur=-1,want=0,R=phone?10:20;
+  if(phone){cv.width=576;cv.height=1024}
+  function get(i,n){return fetch(dir+('00'+i).slice(-3)+'.webp').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){blob[i]=b;if(Math.abs(i-want)<=R)near()}).catch(function(){if(n<3)return new Promise(function(s){setTimeout(s,400*(n+1))}).then(function(){return get(i,n+1)})})}
+  var q=[],st;for(st=8;st>=1;st/=2)for(var i=0;i<N;i+=st)if(q.indexOf(i)<0)q.push(i);
+  function pump(){var i=q.shift();if(i!=null)get(i,0).then(pump)}
+  function start(){for(var k=0;k<8;k++)pump()}
+  if(document.readyState==='complete')setTimeout(start,200);else addEventListener('load',function(){setTimeout(start,200)});
+  function near(){for(var k in bmp)if(Math.abs(k-want)>R+6){bmp[k].close();delete bmp[k]}
+    for(var d=0;d<=R;d++)[want+d,want-d].forEach(function(i){if(i<0||i>=N||bmp[i]||busy[i]||!blob[i])return;busy[i]=1;createImageBitmap(blob[i]).then(function(b){busy[i]=0;if(Math.abs(i-want)>R+6)return b.close();bmp[i]=b;draw()},function(){busy[i]=0})})}
+  function draw(){for(var d=0;d<=R;d++){var i=bmp[want-d]?want-d:bmp[want+d]?want+d:-1;if(i>=0){if(i!==cur){cx.drawImage(bmp[i],0,0,cv.width,cv.height);cur=i}return}}}
+  var s={p:0},open=$('.open'),steps=$$('.step'),at=[[.13,.4],[.44,.68],[.72,1.1]],shown=-2,nav=$('#nav');
+  function frame(){
+    var p=s.p,k=Math.min(1,Math.max(0,(p-.015)/.9));want=Math.round(k*(N-1));near();draw();
+    cv.style.opacity=cur<0?0:Math.min(1,p/.03);
+    var n=p<.1?-1:-3;at.forEach(function(a,i){if(p>=a[0]&&p<a[1])n=i});
+    if(n!==shown){shown=n;[open].concat(steps).forEach(function(e,i){var on=i-1===n;gsap.to(e,{autoAlpha:on?1:0,y:on?0:-14,duration:on?.7:.3,delay:on?.12:0,ease:'power2.out',overwrite:true,startAt:on&&i?{y:18}:undefined})})}
+  }
+  gsap.to(s,{p:1,ease:'none',onUpdate:frame,scrollTrigger:{trigger:'#stage',start:'top top',end:'bottom bottom',scrub:.5}});
+  ScrollTrigger.create({trigger:'#stage',start:'top top',end:'bottom 84px',onToggle:function(t){nav.classList.toggle('st',t.isActive)}});
+  frame();
+  /* opening: the frame uncovers, then the words settle */
+  if(scrollY<10){gsap.from('.frame',{clipPath:'inset(0 0 100% 0)',duration:1.3,ease:'power3.inOut',clearProps:'clipPath'});gsap.from('.open>*',{y:26,opacity:0,duration:.9,stagger:.09,delay:.45,ease:'power2.out',clearProps:'transform,opacity'})}
+  document.fonts&&document.fonts.ready.then(function(){ScrollTrigger.refresh()});
+}
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+})();
+</script>
+</body>
+</html>
