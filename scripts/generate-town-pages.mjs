@@ -4,6 +4,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { heroStyle, heroPreload } from './hero-image.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NJ = join(ROOT, 'public', 'areas-we-serve', 'new-jersey');
@@ -249,6 +250,7 @@ function schema(t) {
 function head(t) {
   const url = `${SITE}/areas-we-serve/new-jersey/${t.slug}/`;
   return `<title>${esc(t.title)}</title>
+${heroPreload(`${R}assets/img/${t.hero}`)}
 <meta name="description" content="${esc(t.description)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
@@ -327,7 +329,7 @@ function main(t) {
         </details>`).join('\n');
   return `<main>
   <header class="area-hero detail-hero">
-    <div class="area-hero-bg" style="background-image:url('${R}assets/img/${t.hero}')"></div>
+    <div class="area-hero-bg" style="${heroStyle(`${R}assets/img/${t.hero}`)}"></div>
     <div class="area-hero-w">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${R}">Home</a><a href="${R}areas-we-serve.html">Areas We Serve</a><a href="../">New Jersey</a><span>${t.name}</span></nav>
       <div class="hero-pill"><span class="pill-dot"></span>${t.pill}</div>

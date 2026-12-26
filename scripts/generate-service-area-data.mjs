@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { heroStyle, heroPreload } from './hero-image.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = join(ROOT, 'public', 'data', 'service-areas');
@@ -271,7 +272,7 @@ function sharedHead({ title, description, canonical, image = 'https://stonebelli
 <link rel="alternate icon" href="${cssPrefix}/assets/img/stone-bellisimo-favicon.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="${cssPrefix}/assets/css/service-areas.css?v=2">`;
+<link rel="stylesheet" href="${cssPrefix}/assets/css/service-areas.css?v=3">`;
 }
 
 function schemaForPage(page, url, crumbs, areas = []) {
@@ -352,7 +353,7 @@ ${schemaForPage({ title }, canonical, [
 ${nav('.')}
 <main>
   <header class="area-hero main-hero">
-    <div class="area-hero-bg" style="background-image:url('./assets/img/gallery-1600.jpg')"></div>
+    <div class="area-hero-bg" style="${heroStyle('./assets/img/gallery-1600.jpg')}"></div>
     <div class="area-hero-w">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a><span>Areas We Serve</span></nav>
       <div class="hero-pill"><span class="pill-dot"></span>Northeast Stone Fabrication</div>
@@ -442,7 +443,7 @@ ${schemaForPage(page, canonical, [
 ${nav(prefix)}
 <main>
   <header class="area-hero detail-hero">
-    <div class="area-hero-bg" style="background-image:url('${page.img}')"></div>
+    <div class="area-hero-bg" style="${heroStyle(page.img)}"></div>
     <div class="area-hero-w">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${prefix}/">Home</a><a href="${prefix}/areas-we-serve.html">Areas We Serve</a><span>${state.name}</span></nav>
       <div class="hero-pill"><span class="pill-dot"></span>${page.kicker}</div>

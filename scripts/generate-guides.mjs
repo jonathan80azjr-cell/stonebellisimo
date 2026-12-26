@@ -5,6 +5,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { heroStyle, heroPreload } from './hero-image.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'guides');
@@ -291,7 +292,7 @@ const crumbs = list => ({ '@type': 'BreadcrumbList', itemListElement: list.map((
 
 const hero = (img, crumbHtml, pill, h1, sub) => `<main>
   <header class="area-hero detail-hero">
-    <div class="area-hero-bg" style="background-image:url('/assets/img/${img}')"></div>
+    <div class="area-hero-bg" style="${heroStyle(`/assets/img/${img}`)}"></div>
     <div class="area-hero-w">
       <nav class="breadcrumbs" aria-label="Breadcrumb">${crumbHtml}</nav>
       <div class="hero-pill"><span class="pill-dot"></span>${pill}</div>
@@ -334,7 +335,7 @@ function guidePage(g) {
     ]
   };
   const faqHtml = g.faqs.map(([q, ans], i) => `        <details${i === 0 ? ' open' : ''}>\n          <summary>${q}</summary>\n          <p>${ans}</p>\n        </details>`).join('\n');
-  return headTop + meta(g.title, g.description, url, image) + headAssets + CSS + '\n' + ldjson(schema) + bodyTop
+  return headTop + meta(g.title, g.description, url, image) + heroPreload(`/assets/img/${g.hero}`) + '\n' + headAssets + CSS + '\n' + ldjson(schema) + bodyTop
     + hero(g.hero, `<a href="/">Home</a><a href="/guides/">Guides</a><span>${plain(g.h1)}</span>`, 'Countertop Buyer Guide · Stone Bellisimo', g.h1, g.sub)
     + `
   <section class="s">
@@ -374,7 +375,7 @@ function hubPage() {
     ]
   };
   const cards = GUIDES.map(g => `        <article class="guide-card"><h2>${plain(g.headline).replace(/^./, c => c.toUpperCase())}</h2><p>${g.description}</p><a href="/guides/${g.slug}/">Read the guide →</a></article>`).join('\n');
-  return headTop + meta(title, description, url, `${SITE}/assets/img/logo-280.png`) + headAssets + CSS + '\n' + ldjson(schema) + bodyTop
+  return headTop + meta(title, description, url, `${SITE}/assets/img/logo-280.png`) + heroPreload('/assets/img/gallery-1600.jpg') + '\n' + headAssets + CSS + '\n' + ldjson(schema) + bodyTop
     + hero('gallery-1600.jpg', '<a href="/">Home</a><span>Guides</span>', 'Countertop Buyer Guides', 'Countertop buyer guides <em>from our Union City shop.</em>', 'Straight answers on price, materials, installation and care, written by the family that cuts and installs the stone.')
     + `
   <section class="s">

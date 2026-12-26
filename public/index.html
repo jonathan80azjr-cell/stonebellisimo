@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" href="./assets/img/stone-bellisimo-favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="./assets/img/stone-bellisimo-favicon.png" type="image/png">
-<link rel="preload" as="image" type="image/avif" imagesrcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero/home-1600.avif 1600w, ./assets/img/hero/home-1920.avif 1920w" imagesizes="100vw" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="./components/google-maps-iframe.css" media="print" onload="this.media='all'">
@@ -69,7 +69,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 
 /* HERO */
 .hero{position:relative;height:100vh;min-height:680px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
-.hero-bg{position:absolute;inset:0;overflow:hidden;background:#2b2924}
+.hero-bg{position:absolute;inset:0;overflow:hidden;background:#2b2924 url('data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAACwBACdASoYABEAPt1mrFCopSQiqAgBEBuJZwAALbo1R/naPwWPI+Y10ebhnQ7gAP7hjY/09+NLSo5/O6QfmgTMxqGj0T4O5PkX/cE1M6wvOWYto70XqkLV7XlbB19tph1e5MM91ZBn7DCb/fIMbi3noBXZlcRaUAXZXT5sFRMk6ETM9mEEmIB0k9h6ZG+j+jAnFt7LTz2UdKfAAAA=') center/cover no-repeat}
 .hero-bg picture,.hero-bg img{display:block;width:100%;height:100%}
 .hero-bg img{object-fit:cover;object-position:center}
 .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,7,5,.46) 0%,rgba(8,7,5,.32) 42%,rgba(8,7,5,.62) 100%)}
@@ -263,7 +263,7 @@ body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);ove
 
 /* CTA BAND */
 .cta-full{position:relative;padding:130px 28px;text-align:center;overflow:hidden}
-.cta-bg{position:absolute;inset:0;background:url('./assets/img/gallery-1600.jpg') center/cover no-repeat}
+.cta-bg{position:absolute;inset:0;background:#171614 center/cover no-repeat}.near .cta-bg{background-image:url('./assets/img/gallery-1600.jpg');background-image:image-set(url('./assets/img/hero/gallery-1600.avif') type('image/avif'),url('./assets/img/gallery-1600.jpg') type('image/jpeg'))}
 .cta-bg::after{content:'';position:absolute;inset:0;background:rgba(8,7,5,.75)}
 .cta-content{position:relative;z-index:2}
 .cta-content h2{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,6.5vw,76px);font-weight:300;color:#fff;letter-spacing:-.025em;line-height:1.05;margin-bottom:18px}
@@ -459,7 +459,8 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
 .btn-ink{background:var(--ink);color:#fff;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:500;padding:15px 30px;border-radius:100px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .15s;border:0;cursor:pointer}
 .btn-ink:hover{background:#2a241b;transform:translateY(-2px)}
 .radius-card{position:relative;min-height:480px;border-radius:24px;overflow:hidden;background:#161410;box-shadow:var(--shadow-intense);padding:28px;border:1px solid rgba(209,182,142,.2)}
-.radius-card::before{content:'';position:absolute;inset:0;background:url('./assets/img/portfolio_island_view-800.jpg') center/cover no-repeat;opacity:.23;filter:saturate(.8)}
+.radius-card::before{content:'';position:absolute;inset:0;background:center/cover no-repeat;opacity:.23;filter:saturate(.8)}
+.radius-card.near::before{background-image:url('./assets/img/portfolio_island_view-800.avif')}
 .radius-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 56% 45%,rgba(209,182,142,.32),transparent 32%),linear-gradient(145deg,rgba(8,7,5,.25),rgba(8,7,5,.9))}
 .radius-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:28px;color:#fff}
 .radius-kicker{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-lt)}
@@ -854,7 +855,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
 <section class="hero" id="home">
   <div class="hero-bg" aria-hidden="true">
     <picture>
-      <source type="image/avif" srcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero-1600.avif 1600w, ./assets/img/hero-1920.avif 1920w" sizes="100vw">
+      <source type="image/avif" srcset="./assets/img/hero-828.avif 828w, ./assets/img/hero-1200.avif 1200w, ./assets/img/hero/home-1600.avif 1600w, ./assets/img/hero/home-1920.avif 1920w" sizes="100vw">
       <img src="./assets/img/hero-1920.jpg" srcset="./assets/img/hero-828.jpg 828w, ./assets/img/hero-1200.jpg 1200w, ./assets/img/hero-1920.jpg 1920w" sizes="100vw" alt="Luxury quartz kitchen countertop fabrication and installation by Stone Bellisimo LLC" width="1920" height="1353" fetchpriority="high" decoding="async">
     </picture>
   </div>
@@ -1167,7 +1168,7 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:
     <div class="g-img" tabindex="0" role="button" aria-label="View large bathroom vanity countertop installation" onclick="openGalleryModal(this.querySelector('img').src)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openGalleryModal(this.querySelector('img').src)}"><img src="./assets/img/portfolio_vanity2-768.jpg" alt="Bathroom vanity countertop installation with polished stone" width="768" height="768" loading="lazy" decoding="async"></div>
     <div class="g-img" tabindex="0" role="button" aria-label="View large custom vanity stone countertop" onclick="openGalleryModal(this.querySelector('img').src)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openGalleryModal(this.querySelector('img').src)}"><img src="./assets/img/portfolio_vanity-2-1440.jpg" alt="Custom bathroom vanity stone countertop fabricated by Stone Bellisimo" width="1440" height="1440" loading="lazy" decoding="async"></div>
     <div class="g-img" tabindex="0" role="button" aria-label="View large custom stone saddles and thresholds" onclick="openGalleryModal(this.querySelector('img').src)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();openGalleryModal(this.querySelector('img').src)}"><img src="./assets/img/portfolio_saddles-1049.jpg" alt="Custom stone saddles and thresholds prepared for installation" width="1049" height="1049" loading="lazy" decoding="async"></div>
-    <div class="g-img g-video" role="group" aria-label="Watch kitchen countertop project video"><video src="./assets/video/kitchen.mp4" controls muted playsinline preload="metadata"></video></div>
+    <div class="g-img g-video" role="group" aria-label="Watch kitchen countertop project video"><video src="./assets/video/kitchen.mp4" poster="./assets/img/video-kitchen-poster.jpg" controls muted playsinline preload="none"></video></div>
   </div>
 </section>
 
@@ -1866,6 +1867,7 @@ document.querySelectorAll('.faq-trigger').forEach(trigger => {
 });
 
 </script>
+<script>(()=>{const els=[document.querySelector('.cta-bg')?.parentElement,document.querySelector('.radius-card')].filter(Boolean);if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('near'));return}const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('near');io.unobserve(e.target)}}),{rootMargin:'800px'});els.forEach(e=>io.observe(e))})();</script>
 <script src="./components/google-map.js?v=3" defer></script>
 <script src="./assets/js/chat-widget.js?v=2" defer></script>
 <script src="./performance.js?v=5" defer></script>

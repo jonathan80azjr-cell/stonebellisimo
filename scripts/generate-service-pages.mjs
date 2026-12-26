@@ -5,6 +5,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { heroStyle, heroPreload } from './hero-image.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://stonebellisimollc.com';
@@ -370,8 +371,8 @@ function renderTop(p) {
 <link rel="alternate icon" href="../assets/img/stone-bellisimo-favicon.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../assets/css/service-areas.css?v=2">
-<link rel="preload" as="image" href="../assets/img/${p.hero}">
+<link rel="stylesheet" href="../assets/css/service-areas.css?v=3">
+${heroPreload(`../assets/img/${p.hero}`)}
 <style>
 ${PAGE_CSS}
 </style>
@@ -403,7 +404,7 @@ ${schema(p)}
 </nav>
 <main>
   <header class="area-hero detail-hero">
-    <div class="area-hero-bg" style="background-image:url('../assets/img/${p.hero}')"></div>
+    <div class="area-hero-bg" style="${heroStyle(`../assets/img/${p.hero}`)}"></div>
     <div class="area-hero-w">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>${esc(p.name)}</span></nav>
       <div class="hero-pill"><span class="pill-dot"></span>${esc(p.pill)}</div>
