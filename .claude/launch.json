@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "website-redesign",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dev/serve.mjs", "8802"],
+      "port": 8802
+    }
+  ]
+}

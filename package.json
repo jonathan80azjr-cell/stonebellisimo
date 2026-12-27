@@ -1,0 +1,10 @@
+{
+  "name": "stonebellisimo-website-redesign",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node dev/serve.mjs 8802",
+    "portfolio": "node dev/pages.mjs"
+  }
+}
