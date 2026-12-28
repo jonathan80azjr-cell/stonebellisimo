@@ -4,7 +4,7 @@ This folder is only the redesign, on the branch `website-redesign`. The live sit
 
 ## Rules
 
-- Work only on `website-redesign`. Pull before starting. Never merge it into `main` or any other branch, never merge another branch into it, and never force-push.
+- Work only on `website-redesign`. (`website-redesign-with-shop` is a saved copy of the 3D tour with the workshop and the street. Leave it as it is.) Pull before starting. Never merge it into `main` or any other branch, never merge another branch into it, and never force-push.
 - Do not deploy or publish. No Firebase, hosting or DNS commands. Going live is a separate step that the owner approves after the design is signed off.
 - Never send test requests to the live site's `/api/contact` or `/api/chat`: the form alerts the shop. The preview server already fakes both.
 - This GitHub repo is public. Never commit passwords, keys, customer details or private notes.

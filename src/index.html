@@ -9,8 +9,14 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="walkthrough/3d/poster.webp" media="(min-width:700px)">
-<link rel="preload" as="image" href="walkthrough/3d/poster-m.webp" media="(max-width:699px)">
+<link rel="preload" as="image" href="walkthrough/3d/view/d-s.webp" imagesrcset="walkthrough/3d/view/d-s.webp 1408w,walkthrough/3d/view/d.webp 2464w" imagesizes="max(100vw,220vh)" media="(orientation:landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="walkthrough/3d/view/p.webp" media="(orientation:portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="walkthrough/3d/view/d-stones.webp" media="(orientation:landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="walkthrough/3d/view/p-stones.webp" media="(orientation:portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="walkthrough/3d/view/swatches.webp">
+<link rel="preload" as="fetch" href="walkthrough/3d/stone/stones.json" crossorigin>
+<link rel="modulepreload" href="walkthrough/tour.js">
+<link rel="modulepreload" href="walkthrough/plan.js">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="walkthrough/tour.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Stone Bellisimo LLC","url":"https://stonebellisimollc.com/","telephone":"+1-201-553-1919","foundingDate":"2013","address":{"@type":"PostalAddress","streetAddress":"618 23rd Street","addressLocality":"Union City","addressRegion":"NJ","postalCode":"07087","addressCountry":"US"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00"},"sameAs":["https://www.instagram.com/stonebellisimollc/","https://www.facebook.com/StoneBellisimoLLC","https://x.com/Stonebellisimo","https://www.pinterest.com/stonebellisimollc/","https://www.houzz.com/pro/webuser-799389841/stone-bellisimo-llc"]}</script>
@@ -29,19 +35,20 @@
 <main>
 <section class="hero door" aria-label="Our showroom on 23rd Street">
  <div class="roll" tabindex="-1" data-lenis-prevent><div class="len"><div class="stage">
-  <picture><source media="(max-width:699px)" srcset="walkthrough/3d/poster-m.webp"><img class="poster" src="walkthrough/3d/poster.webp" alt="Our showroom on 23rd Street: a stone island on red, white and navy cabinets, sample racks and a long desk behind it" fetchpriority="high"></picture>
+  <div class="still"><picture><source media="(orientation:portrait)" srcset="walkthrough/3d/view/p.webp"><img class="poster" src="walkthrough/3d/view/d.webp" srcset="walkthrough/3d/view/d-s.webp 1408w,walkthrough/3d/view/d.webp 2464w" sizes="max(100vw,220vh)" alt="Our showroom on 23rd Street: a stone island on red, white and navy cabinets, sample racks and a long desk behind it" fetchpriority="high"></picture><i class="flip"></i><i class="full"></i></div>
   <canvas aria-hidden="true"></canvas>
   <div class="pins" role="group" aria-label="Places you can go"></div>
   <p class="tag3d" aria-hidden="true"></p>
-  <div class="tour" role="region" aria-label="Walk through the shop and showroom">
+  <div class="tour" role="region" aria-label="Walk through the showroom">
    <button class="leave" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Leave the tour</button>
-   <p class="hint"><span class="keys"><b>Scroll</b> to walk through. Click a marker to go there, or a sample to try it on the counters. Drag to look around, W A S D to step closer.</span><span class="touch">Swipe up or down to walk through. Tap a marker to go there, or a sample to try it on the counters. Swipe sideways to look.</span></p>
+   <p class="hint"><span class="keys"><b>Scroll</b> to walk through, and on past the end to leave. Click a marker to go there, or a sample to try it on the counters. Drag to look around, W A S D to step closer.</span><span class="touch">Swipe up or down to walk through. Tap a marker to go there, or a sample to try it on the counters. Swipe sideways to look.</span></p>
    <p class="note3d" role="status"></p>
-   <div class="load" role="status"><span>Opening the shop</span><i></i></div>
+   <div class="load" role="status"><span>Opening the showroom</span><i></i></div>
+   <p class="onward" aria-hidden="true"><span>Keep scrolling for the rest of the page</span><i></i></p>
    <ol class="says">
-    <li><h2>The shop</h2><p>Every piece is cut and edge-finished right here.</p></li>
-    <li><h2>On the hoist</h2><p>This is a real slab, filmed in our shop.</p></li>
-    <li><h2>The showroom</h2><p>Pick any sample off the racks and the counters change to match. We’re open Monday to Friday, 8 to 5, and Saturday by appointment.</p></li>
+    <li><h2>Come see it in person</h2><p>618 23rd Street, Union City. We’re open Monday to Friday, 8 to 5, and Saturday by appointment.</p></li>
+    <li><h2>The desk</h2><p>Sit down with us, go over your sizes, and pick your own slab in the workshop next door.</p></li>
+    <li><h2>The samples</h2><p>Pick any sample off the racks and the counters change to match.</p></li>
     <li class="choose is"><h1>Stone, cut in Union City</h1><h2>Try a stone on the counters</h2><p class="now" aria-live="polite"></p><div class="swatches" role="group" aria-label="Stones"></div><div class="two"><button class="frame guide" type="button">Take the guided tour</button><button class="frame walk" type="button">Look around</button><button class="frame use" type="button">Use this stone in my estimate</button><button class="frame racks" type="button">More samples</button><a class="frame work" href="#portfolio">See our work</a></div></li>
    </ol>
    <nav class="stops" aria-label="Places in the tour"></nav>
@@ -87,7 +94,7 @@
  <div class="foot"><button class="hold" type="button"><svg class="pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2.6v10H2zM7.4 1H10v10H7.4z"/></svg><svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1l8 5-8 5z"/></svg><b style="font-weight:400">Pause</b></button><a class="frame" href="portfolio/">See the full portfolio</a></div><!--/reel-->
 </section>
 <section class="shop" id="shop"><div class="in">
- <figure class="ph big in-view"><img src="assets/reception-waterfall.webp" alt="Stone reception desk with a waterfall edge and flowers" width="1093" height="1092"></figure>
+ <figure class="ph big in-view"><img src="assets/reception-waterfall.webp" loading="lazy" alt="Stone reception desk with a waterfall edge and flowers" width="1093" height="1092"></figure>
  <div class="side"><figure class="ph in-view"><img src="assets/backlit-wall.webp" alt="Backlit stone wall behind a cooktop in a grey kitchen" loading="lazy" width="1200" height="1051"></figure>
  <div class="text"><h2>One family, one shop</h2><p>Cesar Yunda has worked in stone since the mid-’90s and opened this shop in 2013. He runs it with his son Cristian and a small family team. They cut every piece on 23rd Street.</p><a class="frame" href="#estimate">Get a free estimate</a></div></div>
 </div></section>
@@ -223,7 +230,7 @@ Highly recommend this business.</p><button class="rv-more" type="button">Read mo
   <div><h3>More rooms</h3><a href="bathroom-vanity-tops/">Bathroom vanities</a><a href="fireplace-surrounds/">Fireplaces</a><a href="portfolio/">Portfolio</a><a href="guides/">Buyer guides</a></div>
   <div><h3>Company</h3><a href="about/">About us</a><a href="areas-we-serve/">Areas we serve</a><a href="#offers">Offers</a><a href="#reviews">Reviews</a><a href="https://search.google.com/local/writereview?placeid=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener">Write a review</a><a href="https://www.google.com/preferences/source?q=stonebellisimollc.com" target="_blank" rel="noopener">Follow us on Google Search</a><a href="contact-us/">Contact</a></div>
  </div>
- <div class="end"><span>© 2026 Stone Bellisimo LLC</span><span>Preview by Archive Studios</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Street outlines © OpenStreetMap contributors</a><a href="https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f" target="_blank" rel="noopener">3D truck by Daniel Zhabotinsky, CC BY</a><a href="#top">Back to top</a></div>
+ <div class="end"><span>© 2026 Stone Bellisimo LLC</span><span>Preview by Archive Studios</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Street outlines © OpenStreetMap contributors</a><a href="#top">Back to top</a></div>
 </footer>
 <div class="dock"><a class="call" href="tel:+12015531919">Call</a><a class="go" href="#estimate">Free estimate</a><button class="talk" type="button" aria-expanded="false" aria-controls="bella" aria-label="Ask Bella: talk or chat"><i class="wave" data-wave></i><span><em>Ask </em>Bella</span></button></div>
 <div class="chat" id="bella" role="dialog" aria-label="Chat with Bella" data-lenis-prevent><button class="wave" type="button" data-wave aria-label="Interrupt Bella"></button><div class="hd"><div class="who"><b>Bella</b><small class="how" role="status">AI assistant</small></div><div class="oncall"><button class="lang" type="button">Español</button><button class="mute" type="button" aria-pressed="false">Mute</button><button class="hang" type="button">End call</button></div><button class="x" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>

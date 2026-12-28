@@ -12,7 +12,10 @@ h2{font-size:clamp(20px,1.7vw,27px)}
 
 /* header */
 header{position:fixed;inset:var(--bar) 0 auto;z-index:10;color:var(--ink);display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"tel logo est" "nav nav nav";align-items:center;padding:16px var(--pad) 4px;transition:padding .6s var(--slow)}
-header::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border-top:6px solid #23262d;border-bottom:6px solid #23262d;box-shadow:0 12px 30px rgba(0,0,0,.22);transition:border-width .6s var(--slow),box-shadow .6s}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.95);border-bottom:1px solid rgba(28,28,28,.14);transition:background .6s var(--slow)}
+/* clear glass: the picture shows through, softly blurred. It sits on ::before, because a blur on the header itself would trap the phone menu inside it. */
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header::before{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}header.on::before{background:rgba(255,255,255,.72)}header.open::before{background:#fff}}
+@media(prefers-reduced-transparency:reduce){header::before,header.on::before{background:#fff}}
 header .logo{grid-area:logo;width:clamp(300px,29vw,430px);aspect-ratio:1213/216;transition:width .6s var(--slow)}
 header .logo img{object-fit:contain}
 header nav{grid-area:nav;display:flex;justify-content:center;gap:clamp(22px,2.6vw,42px)}
@@ -20,7 +23,7 @@ header a:not(.logo){font-size:12px;font-weight:400;letter-spacing:.18em;text-tra
 .line{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/0 1px no-repeat;transition:background-size .6s var(--slow)}
 .line:hover{background-size:calc(100% - .18em) 1px}
 header .tel{grid-area:tel;justify-self:start}header .est-link{grid-area:est;justify-self:end}
-header.on{padding-top:11px;padding-bottom:2px}header.on::before{border-width:3px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+header.on{padding-top:11px;padding-bottom:2px}
 header.on .logo{width:236px}
 
 /* the logo's open-corner frame, reused as the button */

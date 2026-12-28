@@ -3,11 +3,10 @@ const X=-12,Y=-12.1,S=.1,W=280,H=272,R=2;
 export class Plan{
  ready=false;
  async load(url){const im=await createImageBitmap(await(await fetch(url)).blob()),c=new OffscreenCanvas(W,H),g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data,wall=new Uint8Array(W*H);
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=X+(i+.5)*S,y=Y+(j+.5)*S,out=y<.3?(x<-7||x>15||y<-11.5||y>-.15&&!(x>-4.2&&x<-2.9)):x<-7.3||x>6.4||x>.2&&y>9.6;wall[j*W+i]=d[((H-1-j)*W+i)*4]>127||out?1:0}
-  // (the back of the workshop is left out: there is nothing to see there)
-  // keep a body's width from everything, then keep only floor you can reach from the street
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=X+(i+.5)*S,y=Y+(j+.5)*S,out=x<-7.2||x>0||y<.3||y>7.6;wall[j*W+i]=d[((H-1-j)*W+i)*4]>127||out?1:0}
+  // keep a body's width from everything, then keep only floor you can reach from the front of the showroom
   const f=new Uint8Array(W*H).fill(1);for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(wall[j*W+i])for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)if(a*a+b*b<=R*R+1&&i+a>=0&&i+a<W&&j+b>=0&&j+b<H)f[(j+b)*W+i+a]=0;
-  const ok=new Uint8Array(W*H),q=[this.cell(0,-8)];ok[q[0]]=1;while(q.length){const c=q.pop();for(const n of[c-1,c+1,c-W,c+W])if(n>=0&&n<W*H&&f[n]&&!ok[n]){ok[n]=1;q.push(n)}}
+  const ok=new Uint8Array(W*H),q=[this.cell(-3.4,1.6)];ok[q[0]]=1;while(q.length){const c=q.pop();for(const n of[c-1,c+1,c-W,c+W])if(n>=0&&n<W*H&&f[n]&&!ok[n]){ok[n]=1;q.push(n)}}
   this.ok=ok;this.room=new Uint8Array(W*H);for(let j=3;j<H-3;j++)for(let i=3;i<W-3;i++){const c=j*W+i;if(ok[c])this.room[c]=ok[c-3]+ok[c+3]+ok[c-3*W]+ok[c+3*W]===4?2:1}this.ready=true}
  cell(x,y){return Math.floor((y-Y)/S)*W+Math.floor((x-X)/S)}
  at(c){return{x:X+(c%W+.5)*S,y:Y+(Math.floor(c/W)+.5)*S}}

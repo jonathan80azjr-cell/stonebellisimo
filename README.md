@@ -55,20 +55,30 @@ Every page except the homepage is generated, and so are the homepage's carousel 
 
 ## The 3D walkthrough
 
-The shop and showroom are modeled in Blender from the shop's own video and photos. The street outside is modeled too: building outlines come from OpenStreetMap (keep its credit in the footer), brick, sky and other scans are CC0 from Poly Haven, and Street View was only looked at, never copied. `scene.glb` is the shop, `street.glb` is the block and loads after it. `src/walkthrough/3d/` holds the exported model, the baked light and the stone textures. The Blender file and scripts are on the Angel drive, in `20-clients/stone-bellisimo/40-3d-walkthrough/blender/`:
+The showroom is modeled in Blender from the shop's own video and photos. This branch has the showroom only. **The full version, with the workshop and the street you can walk around, is kept on the branch `website-redesign-with-shop`.**
 
-1. `zsh full.sh` rebuilds everything: the scene (`build2.py`), the baked light (`bake2.py`), the denoise (`dn.py`) and the web files (`pack2.py`). `prep.py` makes the material pictures.
-2. `stones2.py` makes the stones (`3d/stone/`): the counter textures, the small pictures, and the sheet of samples on the racks. Each sample knows its stone, so clicking it changes the counters.
-3. The path (`PATH`), the stops and the places people can click (`SPOTS`) are at the top of `src/walkthrough/tour.js`, and the look is in `render.js` (see below). `plan.js` keeps people from walking through walls, using `3d/walk.png`, a floor plan that `build2.py` draws.
-4. The homepage opens inside the showroom, facing the counter, where the stone shuffles through a few choices and settles on one. The row of stones works right there; "Look around", a click or drag on the picture, or W A S D opens the full-screen tour. `SPIN` and `LAND` at the top of `tour.js` say which. Keep the quick part to light stones only, so it never flashes. It is skipped for visitors who ask for less motion.
-5. The garage door is shut. The shop is entered through the door in the showroom.
-6. To freeze a view, add `?t=0.7` to the homepage address (0 to 1 along the route), or `?t=0&at=-3.4,1.4,0,-0.4` to stand anywhere (x, y, turn, tilt). `&s=4` picks a stone.
+**The homepage is pictures, not 3D.** `3d/view/` holds the opening view and a small strip with the counter in all 17 stones, so the shuffle starts as soon as the page does and every stone can be tried on any device. The 3D (about 4 MB) comes in behind it on a good connection, or when someone presses Look around, and the picture stays up until it is ready. Phones, slow connections and slow processors don't load it until it is asked for. A device with no 3D at all keeps the pictures.
+
+**Three grades of drawing.** Before the room is shown, `tour.js` times a few frames and picks one (`GRADE`): full, lighter, or plain. It steps down again if the walk ever gets choppy. While someone stands still, only the dust is redrawn.
+
+**Out of the windows** is one wide picture of the block (`3d/outside.webp`), drawn from the full street model, so the street itself never loads. In that model, building outlines come from OpenStreetMap (keep its credit in the footer), brick, sky and other scans are CC0 from Poly Haven, and Street View was only looked at, never copied.
+
+`src/walkthrough/3d/` holds the exported room, the baked light, the pictures and the stone textures. The Blender files and scripts are on the Angel drive, in `20-clients/stone-bellisimo/40-3d-walkthrough/blender/`:
+
+1. `zsh room.sh` rebuilds the room and bakes its light (about 15 minutes), then `python3 pack_room.py <repo>/src/walkthrough/3d` makes the web files. `room.py` writes its scripts from the full version's (`build2.py`, `bake2.py`, `dn.py`): the doorway to the shop is walled up, the front door is shut, and only what can be seen from inside is kept.
+2. `node pano.mjs ../renders/web/snap` draws the view out of the windows from the full version (check that branch out in `../full-site` and serve it on 8810), before `pack_room.py`.
+3. `node snap.mjs ../renders/web/snap`, then `python3 views.py ../renders/web/snap <repo>`, redraw the homepage pictures. **Run these after any change to how the opening view looks**, or the picture and the 3D won't match.
+4. `stones2.py` makes the stones (`3d/stone/`): the counter textures, the small pictures, and the sheet of samples on the racks. Each sample knows its stone, so clicking it changes the counters.
+5. The path (`PATH`), the stops and the places people can click (`SPOTS`) are at the top of `src/walkthrough/tour.js`, and the look is in `render.js` (see below). `plan.js` keeps people from walking through walls, using `3d/walk.png`.
+6. `SPIN` and `LAND` at the top of `tour.js` say which stones the shuffle runs through. Keep the quick part to light stones only, so it never flashes. It is skipped for visitors who ask for less motion.
+7. Scrolling past the last stop carries on down the page, and scrolling up past the counter goes back to the top of it (`tug` in `tour.js`).
+8. To freeze a view, add `?t=0.7` to the homepage address (0 to 1 along the route), or `?t=0&at=-3.4,1.4,0,-0.4` to stand anywhere (x, y, turn, tilt). `&s=4` picks a stone and `&q=2` the plainest grade. `perf.mjs` measures downloads, freezes and graphics time, and can pretend to be a slow connection or processor.
 
 **The showroom floor** was measured from the shop's photos: 12 by 24 inch pink marble in a diagonal herringbone, an inlaid border along the walls, and a round green and black medallion. Only the front of the medallion shows (the island stands on the rest), so its star is completed by symmetry. `floor.py` makes the three pictures (`3d/floor.webp`, `medallion.webp`, `border.webp`), and `render.js` lays them.
 
-**What `render.js` works out live:** procedural noise, fine relief, roughness and light passing through each material (`FX` near the top), soft sun shadows (`SUN`, `sunShadow`), contact shading, mirror reflections, standing water and the light it throws on the walls (`POOL`), dusty air with light shafts, floating dust, and one tone curve for every room. The bounced light is baked. The sun's direction and strength are in both `render.js` (`SUN`) and `build2.py` (`sunIn`): change them together and bake again. Phones get lighter versions of the same effects, and nothing drifts for visitors who ask for less motion.
+**What `render.js` works out live:** procedural noise, fine relief, roughness and light passing through each material (`FX` near the top), soft sun shadows (`SUN`, `sunShadow`), contact shading, mirror reflections, light shafts and floating dust, and one tone curve. The bounced light is baked. The sun's direction and strength are in both `render.js` (`SUN`) and `build2.py` (`sunIn`): change them together and bake again. Nothing drifts for visitors who ask for less motion.
 
-Bricks, concrete, wood, tools and small props are scans from Poly Haven (CC0, free to use). The view through the showroom windows is from our own footage.
+Wood, props and other small things are scans from Poly Haven (CC0, free to use).
 
 ## Bella's guide
 
@@ -91,7 +101,11 @@ There are two ways to call her, and both are in the chat panel and the footer:
 
 Browsers without speech recognition, such as Firefox, use the paid line for the whole conversation.
 
-**The guided tour** (`src/assets/bella/tour.json`, written by `lines.py` on the Angel drive). She introduces herself once: if she has already said hello, the tour opens with "Sure, come with me" instead. At the counter the stone shuffles while she talks, then she invites the visitor to pick one. Picking a stone during the tour, on the counter, off the racks or by asking for it, doesn't stop her: she finishes the word, says one thing about that stone, and carries on. Anyone who picks a stone is asked at the end whether to put it in their estimate. Walking off with W A S D pauses her; "keep going" brings her back.
+**The guided tour** (`src/assets/bella/tour.json`, written by `lines.py` on the Angel drive). She introduces herself once: if she has already said hello, the tour opens with "Sure, come with me" instead. At the counter the stone shuffles while she talks, then she invites the visitor to pick one. Picking a stone during the tour, on the counter, off the racks or by asking for it, doesn't stop her: she finishes the word, says one thing about that stone, and carries on. Anyone who picks a stone is asked at the end whether to put it in their estimate. Walking off with W A S D pauses her; "keep going" brings her back. The tour stops at the counter, the sample racks, the desk and the full view from the back.
+
+**Interrupting her.** On a computer she keeps listening while she talks. Her own voice is taken out of the microphone and her own words are ignored, so she stops when a visitor says something, answers it, and goes back to the tour by herself after about eight quiet seconds. Phones can't play and listen at once: there, tap her or "Ask a question".
+
+**How she talks.** Like a person: contractions, no lists, one clear pick when asked what she recommends, then a question about the room (`RECO` and `PAIR` in `guide.js`).
 
 **If you change her words** in `guide.js`, record them again with `record.py` (on the Angel drive, see below). It only pays for lines that changed. A line with no recording shows in the chat but stays silent.
 
@@ -107,4 +121,3 @@ No stone company's photos are used.
 
 - Our island's stone and the green slab on the hoist: our own photos and footage.
 - The other stones: [ambientCG](https://ambientcg.com) (CC0) and [ShareTextures](https://www.sharetextures.com) (free for commercial use; don't pass the files on as a texture collection). They are similar to what's on our racks, not photos of those products. The names we suggest asking for were read off our own rack labels.
-- Pickup truck: model by [Daniel Zhabotinsky](https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f), CC BY 4.0, changed by us. Keep the credit in the footer.
