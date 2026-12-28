@@ -1,0 +1,366 @@
+[
+{
+"f": "kitchen-brick",
+"k": "k",
+"c": "Kitchen with a brick wall",
+"a": "Stone island and counters in a kitchen with dark cabinets and a brick wall",
+"see": "A light grey-and-white island and matching counters in a kitchen with near-black cabinets and an exposed brick wall. The edge is thin and straight, and a black gas cooktop sits flush in the counter.",
+"tip": "Useful if you have dark cabinets or old brick and wonder whether a light stone will feel too plain. The soft veining keeps it calm.",
+"facts": [
+"Straight edge",
+"Cooktop cut-out",
+"Island and perimeter match"
+],
+"tags": "kitchen island white grey light veined marble-look dark black navy cabinets brick straight thin edge cooktop gas perimeter modern loft",
+"stone": "white grey light",
+"p": "Kitchen Countertops",
+"es": [
+"Cocina con pared de ladrillo",
+"Isla y encimeras claras, blanco con gris, con gabinetes casi negros y ladrillo a la vista. Borde recto y fino."
+]
+},
+{
+"f": "bar",
+"k": "c",
+"c": "Restaurant bar",
+"a": "Long veined stone bar with a thick mitered edge and blue stools",
+"see": "A long L-shaped bar in white stone with gold and grey veins. The top is built up to look thick with a mitered edge, and the front panels are the same stone.",
+"tip": "Shows how a thick edge is made: two pieces meet at 45 degrees so the veins fold over the corner. Good reference for restaurants, salons and home bars.",
+"facts": [
+"Thick mitered edge",
+"L-shaped",
+"Stone front panels"
+],
+"tags": "bar restaurant commercial counter long l-shape corner white gold grey veined bold miter mitered thick edge front panel seam stools hospitality home",
+"stone": "white gold grey",
+"p": "Commercial",
+"es": [
+"Barra de restaurante",
+"Barra larga en L, piedra blanca con vetas doradas y grises. Borde grueso en inglete y frente de la misma piedra."
+]
+},
+{
+"f": "vanity-waterfall",
+"k": "b",
+"c": "Waterfall-edge vanity",
+"a": "Waterfall-edge vanity with grey veining and a brass faucet",
+"see": "White stone with blue-grey veins, folded over a deep front so the vanity reads as one block. Undermount sink, brass faucet, short backsplash, navy wall.",
+"tip": "A small vanity is a good place for a bold edge, because it takes little stone.",
+"facts": [
+"Deep front apron",
+"Undermount sink",
+"Short backsplash"
+],
+"tags": "bathroom vanity small white grey blue veined waterfall apron thick edge miter undermount sink brass gold faucet backsplash navy powder room",
+"stone": "white grey blue",
+"p": "Bathroom Vanity",
+"es": [
+"Tocador con frente en cascada",
+"Piedra blanca con vetas gris azulado que baja por el frente. Lavabo bajo encimera y grifo de latón."
+]
+},
+{
+"f": "fireplace-chandelier",
+"k": "f",
+"c": "Fireplace surround",
+"a": "Veined marble fireplace surround under a round chandelier",
+"see": "Grey-and-white marble framing a long, low linear fireplace, with white built-ins on both sides and a round glass chandelier above.",
+"tip": "Shows how much of a living room wall the stone fills. There is a close-up of the same job in the gallery.",
+"facts": [
+"Marble",
+"Linear fireplace",
+"Stepped frame"
+],
+"tags": "fireplace surround marble grey white veined linear long modern stepped frame living room built-in chandelier wall",
+"stone": "grey white",
+"p": "Fireplace Surround",
+"m": "Marble",
+"es": [
+"Marco de chimenea",
+"Mármol gris y blanco alrededor de una chimenea lineal, con muebles blancos a los lados."
+]
+},
+{
+"f": "kitchen-calacatta",
+"k": "k",
+"c": "Island with gold and grey veining",
+"a": "Kitchen island with gold and grey veining and an undermount sink",
+"see": "A white island with bold gold and grey veins and an undermount prep sink. The counters along the wall are dark, so the island is the one that stands out. Cream cabinets.",
+"tip": "Good example of two stones in one kitchen: a dramatic one on the island, a quiet one on the perimeter.",
+"facts": [
+"Two stones, one kitchen",
+"Undermount prep sink",
+"Bold veins"
+],
+"tags": "kitchen island white gold grey veined bold calacatta-look two-tone contrast dark perimeter prep undermount sink cream cabinets traditional",
+"stone": "white gold grey",
+"p": "Kitchen Countertops",
+"es": [
+"Isla con vetas doradas y grises",
+"Isla blanca con vetas marcadas y fregadero auxiliar. Las encimeras de la pared son oscuras: dos piedras en una cocina."
+]
+},
+{
+"f": "outdoor-kitchen",
+"k": "c",
+"c": "Outdoor kitchen",
+"a": "Black stone outdoor kitchen with two grills beside a bridge",
+"see": "Polished black stone around two built-in grills, with a waterfall end, on a deck by the river.",
+"tip": "Outdoors, the choice of stone matters more than indoors. Tell us how much sun and weather it will get before you pick.",
+"facts": [
+"Two grill cut-outs",
+"Waterfall end",
+"Polished black"
+],
+"tags": "outdoor outside kitchen grill bbq barbecue patio deck black dark polished waterfall end cut-out",
+"stone": "black dark",
+"p": "Other",
+"es": [
+"Cocina exterior",
+"Piedra negra pulida alrededor de dos parrillas, con un lado en cascada, junto al río."
+]
+},
+{
+"f": "island-quartzite",
+"k": "k",
+"c": "Green waterfall island",
+"a": "Green quartzite waterfall island with a gas cooktop",
+"see": "Green and cream quartzite with rust-brown veins, falling to the floor at both ends. A gas cooktop is cut into the top, with a short matching backsplash. Honey-colored cabinets.",
+"tip": "If you want color, start here. In quartzite no two slabs are the same, so come see the actual slab before we cut.",
+"facts": [
+"Quartzite",
+"Waterfall both ends",
+"Cooktop cut-out"
+],
+"tags": "kitchen island green cream rust brown colorful color natural unique quartzite waterfall both ends cooktop gas cut-out backsplash oak honey wood cabinets exotic",
+"stone": "green cream rust brown colorful",
+"p": "Kitchen Countertops",
+"m": "Quartzite",
+"es": [
+"Isla verde en cascada",
+"Cuarcita verde y crema con vetas óxido que baja hasta el piso por los dos lados, con estufa de gas."
+]
+},
+{
+"f": "vanity-vessel",
+"k": "b",
+"c": "Vanity with stone vessel sinks",
+"a": "Brown patterned stone vanity with round stone vessel sinks",
+"see": "A top in swirling brown, grey and cream, with two round white-veined stone bowls sitting on it and bronze faucets coming out of the wall.",
+"tip": "Vessel sinks sit on the counter, so the cut-out is small and more of the stone shows. They also raise the rim, so plan the cabinet height around them.",
+"facts": [
+"Two vessel sinks",
+"Wall-mounted faucets",
+"Warm brown"
+],
+"tags": "bathroom vanity double two sinks vessel bowl round brown grey cream swirl warm wall-mounted bronze faucet exotic pattern",
+"stone": "brown grey cream",
+"p": "Bathroom Vanity",
+"es": [
+"Tocador con lavabos de piedra",
+"Encimera café, gris y crema con dos lavabos redondos de piedra apoyados encima y grifos en la pared."
+]
+},
+{
+"f": "reception-waterfall",
+"k": "c",
+"c": "Reception desk",
+"a": "Stone reception desk with a waterfall edge and flowers",
+"see": "A two-height desk in white stone crossed by one dark charcoal-and-gold band, with a thick mitered edge and a waterfall end against a dark slatted wall.",
+"tip": "The lower section is for someone seated, which many offices need. The dark band runs across the front, where visitors see it first.",
+"facts": [
+"Two heights",
+"Thick mitered edge",
+"Waterfall end"
+],
+"tags": "reception desk office commercial lobby salon front counter white charcoal black gold bold band veined miter mitered thick edge waterfall end two-height",
+"stone": "white charcoal black gold",
+"p": "Commercial",
+"es": [
+"Mostrador de recepción",
+"Mostrador de dos alturas en piedra blanca con una franja oscura y dorada, borde grueso y lado en cascada."
+]
+},
+{
+"f": "kitchen-oak",
+"k": "k",
+"c": "White island, oak cabinets",
+"a": "White stone island in an oak kitchen",
+"see": "A large white island with fine grey and tan lines, a farmhouse sink, and the same stone running up the wall as a full-height backsplash. Brown oak cabinets and a pro range.",
+"tip": "The answer to “will white stone work with wood cabinets?” The tan in the veins picks up the oak.",
+"facts": [
+"Full-height backsplash",
+"Farmhouse sink",
+"Large island"
+],
+"tags": "kitchen island large white grey tan fine veined oak brown wood cabinets full-height backsplash farmhouse apron sink range warm traditional",
+"stone": "white grey tan",
+"p": "Kitchen Countertops",
+"es": [
+"Isla blanca, gabinetes de roble",
+"Isla grande blanca con vetas finas, fregadero tipo granja y la misma piedra subiendo por la pared."
+]
+},
+{
+"f": "fireplace-marble",
+"k": "f",
+"c": "Stepped fireplace surround",
+"a": "Stepped marble surround on a linear fireplace",
+"see": "A close look at grey-and-white marble cut in steps around a linear fireplace, like a picture frame.",
+"tip": "Look at the corners, where the veins of one piece meet the next.",
+"facts": [
+"Marble",
+"Stepped frame",
+"Linear fireplace"
+],
+"tags": "fireplace surround marble grey white veined stepped frame corner seam linear modern close detail edge",
+"stone": "grey white",
+"p": "Fireplace Surround",
+"m": "Marble",
+"es": [
+"Marco de chimenea escalonado",
+"Mármol gris y blanco cortado en escalones alrededor de una chimenea lineal."
+]
+},
+{
+"f": "island-white",
+"k": "k",
+"c": "Island with grey veining",
+"a": "Large white quartz island with flowing grey veining",
+"see": "A large white quartz island with long, flowing grey veins, a straight edge and an outlet set in the end panel. White cabinets and a pro range.",
+"tip": "A marble look without sealing. If the island has an end panel, tell us where you want outlets before we cut.",
+"facts": [
+"Quartz",
+"Straight edge",
+"Outlet in end panel"
+],
+"tags": "kitchen island large big white grey veined flowing marble-look quartz straight edge outlet end panel white cabinets range seating low-maintenance",
+"stone": "white grey",
+"p": "Kitchen Countertops",
+"m": "Quartz",
+"es": [
+"Isla con vetas grises",
+"Isla grande de cuarzo blanco con vetas grises largas, borde recto y enchufe en el panel lateral."
+]
+},
+{
+"f": "vanity-double",
+"k": "b",
+"c": "Double vanity",
+"a": "White stone double vanity with black faucets",
+"see": "White stone with faint grey-gold veins and a thick mitered edge over a brown wood vanity. Two rectangular undermount sinks, black faucets and a low backsplash.",
+"tip": "Undermount sinks leave no rim, so you wipe straight into the bowl.",
+"facts": [
+"Two undermount sinks",
+"Thick mitered edge",
+"Low backsplash"
+],
+"tags": "bathroom vanity double two sinks undermount rectangular white grey gold faint subtle veined miter mitered thick edge black faucet backsplash brown wood",
+"stone": "white grey gold",
+"p": "Bathroom Vanity",
+"es": [
+"Tocador doble",
+"Piedra blanca con vetas suaves, borde grueso, dos lavabos bajo encimera y grifos negros."
+]
+},
+{
+"f": "backlit-wall",
+"k": "k",
+"c": "Backlit stone wall",
+"a": "Backlit stone wall behind a cooktop in a grey kitchen",
+"see": "A full-height wall of white crystal-like stone, lit from behind so it glows, over an induction cooktop. Glossy grey cabinets without handles and white counters.",
+"tip": "Only stone that lets light through can do this. The lights have to be planned with your electrician before the stone goes up.",
+"facts": [
+"Lit from behind",
+"Full-height wall",
+"Induction cooktop"
+],
+"tags": "kitchen wall backlit lit light glow glowing translucent crystal white full-height backsplash slab cooktop induction grey gloss modern feature statement luxury",
+"stone": "white",
+"p": "Kitchen Countertops",
+"es": [
+"Pared de piedra iluminada",
+"Pared completa de piedra blanca translúcida con luz por detrás, sobre una estufa de inducción."
+]
+},
+{
+"f": "steps",
+"k": "c",
+"c": "Stone steps",
+"a": "Three dark speckled stone steps outdoors",
+"see": "Three outdoor steps in dark speckled stone with a polished finish.",
+"tip": "We cut more than counters. For steps, ask us about finish and grip along with color.",
+"facts": [
+"Outdoor steps",
+"Dark, speckled"
+],
+"tags": "steps stairs stoop entrance outdoor outside dark black grey speckled polished treads custom landing sill",
+"stone": "dark grey black",
+"p": "Other",
+"es": [
+"Escalones de piedra",
+"Tres escalones exteriores en piedra oscura moteada y pulida."
+]
+},
+{
+"f": "island-exotic",
+"k": "k",
+"c": "Black and gold waterfall island",
+"a": "Black and gold granite waterfall island",
+"see": "Black, cream and gold granite in big swirls, with the pattern running over the edge and down the side. A wood tabletop joins one end.",
+"tip": "This is what people mean by vein matching: follow the pattern from the top, around the corner and down the side.",
+"facts": [
+"Granite",
+"Waterfall end",
+"Vein-matched corner"
+],
+"tags": "kitchen island bar black gold cream dark dramatic bold exotic swirl granite waterfall vein-match matched bookmatch polished wood table seating unique natural statement",
+"stone": "black gold cream dark",
+"p": "Kitchen Countertops",
+"m": "Granite",
+"es": [
+"Isla negra y dorada en cascada",
+"Granito negro, crema y dorado; el dibujo pasa por el borde y sigue por el lado."
+]
+},
+{
+"f": "fireplace-white",
+"k": "f",
+"c": "White fireplace and hearth",
+"a": "White veined stone fireplace wall and hearth with a lit fire",
+"see": "White stone with thin green-grey veins covering the whole wall above the fire, the mantel shelf, the sides and the hearth. Black glass-door fireplace, lit.",
+"tip": "Shows every part we can make in one stone: wall, mantel, legs and hearth.",
+"facts": [
+"Full wall",
+"Mantel and hearth",
+"Lit fireplace"
+],
+"tags": "fireplace surround wall mantel hearth white green grey veined thin full-height traditional living room complete",
+"stone": "white green grey",
+"p": "Fireplace Surround",
+"es": [
+"Chimenea blanca con hogar",
+"Piedra blanca con vetas finas en toda la pared, la repisa, los lados y la base."
+]
+},
+{
+"f": "kitchen-veined",
+"k": "k",
+"c": "Counters with matching backsplash",
+"a": "White veined counters with a matching full-height backsplash",
+"see": "White counters with bold gold-beige veins and the same slab running up the wall as the backsplash, with outlets cut in. The peninsula has rounded corners. Brass farmhouse sink and pulls, and a cutting board from the same stone.",
+"tip": "A slab backsplash has no grout lines to scrub. Rounded corners help where people walk past or kids play.",
+"facts": [
+"Slab backsplash",
+"Rounded corners",
+"Brass sink"
+],
+"tags": "kitchen counters peninsula white gold beige veined bold full-height slab backsplash matching outlet cut-out rounded corner radius brass farmhouse sink pulls cutting board grout kids safe",
+"stone": "white gold beige",
+"p": "Kitchen Countertops",
+"es": [
+"Encimeras con salpicadero a juego",
+"Piedra blanca con vetas doradas que sube por la pared como salpicadero, con esquinas redondeadas y fregadero de latón."
+]
+}
+]

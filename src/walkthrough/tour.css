@@ -1,0 +1,69 @@
+/* the showroom on the homepage, and the walk behind it */
+.door .roll{position:absolute;inset:0;overflow:hidden;outline:none}
+.door .len{height:100%}.door .stage{position:relative;height:100%;overflow:hidden;color:#fff}
+.door canvas,.door .poster{position:absolute;inset:0;width:100%;height:100%;display:block}
+.door .poster{object-fit:cover;object-position:50% 100%}
+.door canvas{opacity:0;transition:opacity 1.2s var(--slow)}.door.ready canvas{opacity:1}
+.door .stage::after{content:"";position:absolute;inset:auto 0 0;height:68%;background:radial-gradient(76% 112% at 0 100%,rgba(12,12,12,.84),rgba(12,12,12,.58) 46%,rgba(12,12,12,.18) 70%,transparent 88%);pointer-events:none;transition:opacity .35s}
+.door button.frame{appearance:none;background:none;border:0;color:inherit;font-family:inherit;cursor:pointer}
+.door .guide{background:#fff!important;color:var(--ink)!important}
+/* on the homepage: the headline, the stones and the ways in. Inside: the tour's own words and buttons. */
+.door .work,.door:not(.in) :is(.leave,.hint,.note3d,.stops,.load,.choose h2,.racks),.in .choose :is(h1,.guide,.walk){display:none}
+html:not(.js) .door .choose :is(.guide,.walk,.use,.swatches,.now),.flat .choose :is(.guide,.walk,.use,.swatches,.now){display:none}html:not(.js) .door .work,.flat .choose .work{display:inline-flex}
+.door:not(.in) .stage{cursor:pointer}.door:not(.in) .says{bottom:clamp(34px,5vh,52px)}
+.tag3d{position:absolute;z-index:5;left:0;top:0;background:#fff;color:var(--ink);padding:6px 12px;font-size:15px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .15s;max-width:240px}.tag3d.is{opacity:1}.stage.pick{cursor:pointer!important}
+.hint,.note3d{position:absolute;top:calc(var(--bar) + var(--sign-on) + 14px);left:var(--pad);max-width:min(560px,calc(100% - 2*var(--pad) - 210px));min-height:44px;padding:10px 16px;background:rgba(22,22,22,.82);font-size:15px;line-height:1.5;opacity:0;transition:opacity .5s;pointer-events:none}.hint.is,.note3d.is{opacity:1}.hint b{font-weight:500;letter-spacing:.08em}.note3d{background:#fff;color:var(--ink)}.note3d.is~.hint,.hint:has(~.note3d.is){opacity:0}
+.hint .touch{display:none}@media(hover:none){.hint .keys{display:none}.hint .touch{display:inline}}
+.tour{position:absolute;inset:0;z-index:4;pointer-events:none}.tour button,.tour a{pointer-events:auto}
+
+/* inside, only the words sit on shade, and it lifts while you look around */
+.in .stage.drag::after{opacity:.45}.in.free .stage::after,.in.led .stage::after{opacity:0}.in.free:has(.choose.is) .stage::after,.in.led:has(.choose.is) .stage::after{opacity:1}
+@media(max-width:860px){.door .stage::after{height:62%;background:linear-gradient(transparent,rgba(12,12,12,.52) 34%,rgba(12,12,12,.8))}.door:not(.in) .choose .use{display:none}.door:not(.in) .choose .two{flex-wrap:nowrap}.door:not(.in) .choose .frame{padding-inline:16px;white-space:nowrap}}
+
+/* inside: the same picture, full screen, under the sign and above the page */
+.touring{overflow:hidden}.door.in{z-index:9}
+.in .roll{position:fixed;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}.in .roll::-webkit-scrollbar{display:none}
+.in .len{height:1050vh}.in .stage{position:sticky;top:0;height:100vh;height:100dvh;cursor:grab}.in .stage.drag{cursor:grabbing}
+.tour .leave{position:absolute;top:calc(var(--bar) + var(--sign-on) + 14px);right:var(--pad);display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:0;background:rgba(22,22,22,.82);color:#fff;font:400 15px/1 Jost,sans-serif;cursor:pointer}.leave svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none}
+.load{position:absolute;left:var(--pad);bottom:190px;width:min(260px,60vw);font-size:16px;display:none}.loading .load{display:block}.load i{display:block;height:2px;margin-top:8px;background:linear-gradient(#fff,#fff) 0/calc(var(--p,0)*100%) 100% no-repeat rgba(255,255,255,.28)}
+.in.loading .says{visibility:hidden}
+.says{list-style:none;padding:0;margin:0;position:absolute;left:var(--pad);right:var(--pad);bottom:104px}
+.says li{position:absolute;left:0;bottom:0;width:min(620px,100%);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .35s,transform 0s .35s,visibility 0s .35s}
+.says li.is{opacity:1;visibility:inherit;transform:none;transition:opacity .7s .15s,transform .9s .15s var(--ease),visibility 0s}
+.says h1,.says h2,.says p{text-shadow:0 0 14px rgba(12,12,12,.5)}
+.says h1,.says h2{font-size:clamp(28px,3.2vw,46px);line-height:1.12;letter-spacing:.02em;text-transform:none;margin:0}
+.says p{font-size:18px;line-height:1.45;margin-top:8px;max-width:34em}
+.says .choose{width:min(860px,100%)}.says .now b{font-weight:500}.says .two{display:flex;gap:12px;flex-wrap:wrap}.led .stops,.led .hint{display:none}.free .stops{padding:0 14px;margin-left:-14px;background:rgba(22,22,22,.62)}.swatches{display:flex;gap:8px;min-height:62px;margin:14px 0 18px;overflow-x:auto;padding:4px;scrollbar-width:none;pointer-events:auto}
+.swatches button{flex:0 0 74px;height:54px;border:0;padding:0;background:#444 center/cover;cursor:pointer;outline:1px solid rgba(255,255,255,.35)}.swatches button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}.swatches button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.stops{position:absolute;left:var(--pad);bottom:34px;display:flex;gap:4px}
+.stops button{font:inherit;text-shadow:0 0 8px rgba(12,12,12,.75);font-size:15px;color:#d6d3ce;background:none;border:0;border-top:2px solid rgba(255,255,255,.3);padding:9px 16px 9px 0;min-height:44px;min-width:92px;text-align:left;cursor:pointer}.stops button[aria-current=true]{color:#fff;border-color:#fff}
+@media(max-width:860px){
+ .tour .leave{top:calc(var(--bar) + 78px)}.hint,.note3d{top:calc(var(--bar) + 130px);max-width:calc(100% - 2*var(--pad))}
+ .says{bottom:150px}.says p{font-size:16px}.stops{bottom:70px;right:var(--pad)}.stops button{flex:1;min-width:0;padding-right:4px;font-size:14px}.load{bottom:170px}
+ .swatches{margin-right:calc(var(--pad)*-1);min-height:54px}.swatches button{flex-basis:62px;height:46px}.tour .leave{padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){.says li,.says li.is,.door canvas{transition:none}}
+/* while Bella leads on a phone, the picture takes the part of the screen above her */
+@media(max-width:699px){.guiding .door.in .stage{height:56dvh}.on-call.guiding .door.in .stage{height:52dvh}.guiding .door.in{background:var(--night)}.guiding .door.in :is(.stops,.hint),.guiding .door.in .says li:not(.choose),.guiding .door.in .choose>:not(.swatches),.guiding .door.in .stage::after{display:none}}
+/* the places you can go */
+.pins{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.spot{position:absolute;left:0;top:0;appearance:none;border:0;background:none;padding:0;width:0;height:0;color:#fff;font:500 14px/1 Jost,sans-serif;letter-spacing:.04em;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}.spot.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s}
+.spot i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;display:grid;place-items:center}.spot i::before{content:"";width:15px;height:15px;background:#fff;transform:rotate(45deg);box-shadow:0 0 0 1px rgba(22,22,22,.35),0 3px 12px rgba(0,0,0,.35);transition:transform .3s}
+.spot span{position:absolute;left:18px;top:-17px;height:34px;padding:0 13px;display:flex;align-items:center;white-space:nowrap;background:#fff;color:var(--ink);box-shadow:0 3px 14px rgba(0,0,0,.22);transition:background .25s,color .25s}
+.spot:hover span,.spot:focus-visible span{background:var(--ink);color:#fff}.spot:hover i::before{transform:rotate(45deg) scale(1.2)}.spot:focus-visible{outline:0}
+.nudge .spot.on i::before{animation:nudge .6s var(--ease)}@keyframes nudge{40%{transform:rotate(45deg) scale(1.55)}}@media(prefers-reduced-motion:reduce){.nudge .spot.on i::before{animation:none}}
+/* the shuffle on the counter: the frame hops along the row, then the row gives a small wave to say these can be tapped */
+.spinning .swatches button{pointer-events:auto}.landed .swatches button{animation:hop .5s var(--ease) both}.landed .swatches button:nth-child(2n){animation-delay:.07s}.landed .swatches button:nth-child(3n){animation-delay:.14s}.landed .swatches button[aria-pressed=true]{animation:none}@keyframes hop{40%{transform:translateY(-6px)}}
+.choose .now{min-height:2.9em}.in:has(.spinning) .hint{opacity:0}
+@media(max-width:860px){.in:has(.choose.is) .hint{opacity:0}}
+/* while Bella leads, the picker stays clear of her panel */
+@media(min-width:700px){.led .choose.is{width:min(860px,calc(100% - 440px))}.led .says{bottom:44px}}
+@media(max-width:699px){.guiding .led .says{bottom:8px}.guiding .led .swatches{margin-block:0}}
+/* phones with the browser's bars showing: one row of buttons, so the words stay off the door and off the counter */
+@media(max-width:699px) and (max-height:760px){.choose .frame{font-size:12px;letter-spacing:.05em;padding-inline:13px;white-space:nowrap}.says .choose .two{gap:8px;flex-wrap:nowrap}.says{bottom:128px}.says h1,.says h2{font-size:24px}.swatches{margin:8px 0 12px}}
+@media(max-width:350px){.door:not(.in) .choose .frame{padding-inline:11px;letter-spacing:.03em}.choose .racks{display:none}.stops button{font-size:12px}.says{bottom:122px}.says h1,.says h2{font-size:21px}.says p{font-size:15px}}
+/* a phone on its side: just the picture and the row of stones */
+@media(max-height:480px) and (orientation:landscape){.in .choose>:not(.swatches),.in .stops,.in .says li:not(.choose),.in .hint{display:none}.in .says,.led .says{bottom:20px}.in .choose.is{width:calc(100% - 330px)}.in .swatches{margin:0}.in .swatches button{flex-basis:56px;height:44px}.guiding .chat.side{width:320px;height:calc(100dvh - 104px);bottom:84px}.guiding .chat.side .wave{height:44px;padding-top:4px}.guiding .chat.side .reach{display:none}}
+/* the homepage picture on the smallest phones, and on a phone held sideways: every button stays clear of the bar and on the screen */
+@media(max-width:699px) and (max-height:620px){.door:not(.in) .says{bottom:calc(560px - 100svh + 78px)}.door:not(.in) .swatches{margin:4px 0 10px}}
+@media(max-height:480px) and (orientation:landscape){.hero.door{min-height:0;height:100svh}.door:not(.in) .says{bottom:18px}.door:not(.in) .choose{width:calc(100% - 350px)}.door:not(.in) .choose .now{display:none}.door:not(.in) .choose h1{font-size:22px}.door:not(.in) .swatches{margin:6px 0 10px;min-height:52px}.door:not(.in) .swatches button{flex-basis:56px;height:44px}.door:not(.in) .choose .use{display:none}.door:not(.in) .choose .two{flex-wrap:nowrap;gap:8px}.door:not(.in) .choose .frame{padding-inline:11px;letter-spacing:.05em}}
