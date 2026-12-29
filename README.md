@@ -105,6 +105,8 @@ Browsers without speech recognition, such as Firefox, use the paid line for the 
 
 **Interrupting her.** On a computer she keeps listening while she talks. Her own voice is taken out of the microphone and her own words are ignored, so she stops when a visitor says something, answers it, and goes back to the tour by herself after about eight quiet seconds. Phones can't play and listen at once: there, tap her or "Ask a question".
 
+**On a phone** she leads from a small bar at the bottom (`tuck` in `site.js`, `--tuck` in `site.css`), so the showroom has the screen. The arrow, or a tap on her words, opens the whole chat, and photos or a form open it by themselves. Swiping up or down while she leads pauses her and the walk is theirs, swiping sideways looks around while she talks, and closing her gives them the whole screen. The path is shorter on phones (`.in .len` in `tour.css`), and the first swipe moves.
+
 **How she talks.** Like a person: contractions, no lists, one clear pick when asked what she recommends, then a question about the room (`RECO` and `PAIR` in `guide.js`).
 
 **If you change her words** in `guide.js`, record them again with `record.py` (on the Angel drive, see below). It only pays for lines that changed. A line with no recording shows in the chat but stays silent.

@@ -331,3 +331,13 @@ footer .bella .wave{width:132px;height:132px;flex:none;margin:-8px 0}footer .bel
 @media(max-width:1100px){.dock button.talk{width:auto;padding:0 16px 0 12px}}
 @media(max-width:699px){.dock button.talk{padding:0 10px;gap:8px}.dock em{display:none}.dock .wave{width:36px;height:36px}footer .bella .wave{width:104px;height:104px}
  .chat .wave{height:100px}.chat.side .wave{height:66px;padding-top:4px}.chat.side .hd{min-height:46px;padding:0 4px 0 16px}.chat.side .reach{display:none}.chat.side.calling{height:48dvh}.chat.side.calling .wave{height:112px}.oncall button{padding:0 10px}}
+/* on a phone, while she shows people around, she is a small bar: her orb, what she is saying, and her buttons. The arrow, or a tap on her words, opens the whole chat. */
+:root{--tuck:130px}.chat .fold{display:none;appearance:none;background:none;border:0;color:inherit;width:44px;height:44px;place-items:center;cursor:pointer}.chat .fold svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4}.chat.tuck .fold svg{transform:rotate(180deg)}
+@media(max-width:699px){.chat.side .fold{display:grid}
+ .chat.side.tuck{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;grid-template-rows:66px 1fr;height:calc(var(--tuck) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#e9e6e0;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+ .chat.tuck .hd{display:contents}.chat.tuck :is(.who,.reach,.fine,.say,.lang){display:none}
+ .chat.side.tuck .wave{grid-area:1/1;width:54px;height:54px;margin:6px 0 0 8px;padding:0;align-self:start}
+ .chat.side.tuck .log{grid-area:1/2;display:block;height:60px;margin-top:6px;padding:0 4px;cursor:pointer}.chat.tuck .log>*{display:none!important}.chat.tuck .log>.msg:last-child{display:block!important;max-width:none;padding:0;background:none;color:var(--ink);font-size:15px;line-height:20px}
+ .chat.tuck :is(.fold,.x){align-self:center}.chat.tuck .fold{grid-area:1/3}.chat.tuck .x{grid-area:1/4}.chat.tuck.calling .fold{grid-area:1/3/auto/span 2}
+ .chat.side.tuck .chips{grid-area:2/1/auto/-1;padding:6px 14px 12px;align-items:center}.chat.tuck .chips>*{background:#fff;border-color:#cfccc5;min-height:44px}
+ .chat.tuck.calling .chips{grid-area:2/1/auto/span 2;padding-right:6px}.chat.tuck.calling .oncall{grid-area:2/3/auto/span 2;align-items:center;padding:6px 14px 12px 6px}.chat.tuck .oncall button{min-height:44px}}

@@ -8,7 +8,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=innerWidt
 // The one path, in Blender metres: [walk 0-1, camera xyz, look-at xyz]. It starts at the opening view and passes every place in SPOTS.
 const tall=upright(),TOP=tall?(innerHeight<760?-.12:.27):.72; // on a phone held upright, look further down so the counter sits above the words
 const START=[[-3.5,.4,1.64],[-3.47,3.4,tall?.12:.86]],COUNTER=[[-3.4,1.42,1.64],[-3.4,3.45,TOP]],RACKS=[[-3.15,2.15,1.64],[-1.5,.5,1.34]],DESK=[[-1.45,4.7,1.64],[-4.3,6.5,.98]],ROOM=[[-3.3,5.1,1.64],[-3.75,.3,1.36]];
-const PATH=[[0,...START],[.05,...START],[.15,...COUNTER],[.2,...COUNTER],[.34,...RACKS],[.4,...RACKS],[.54,[-1.4,2.35,1.64],[-2.7,6.6,1.15]],[.68,...DESK],[.74,...DESK],[.87,[-2.3,5.2,1.64],[-7.0,3.7,1.42]],[.97,...ROOM],[1,...ROOM]];
+const PATH=[[0,...START],...(small?[]:[[.05,...START]]),[.15,...COUNTER],[.2,...COUNTER],[.34,...RACKS],[.4,...RACKS],[.54,[-1.4,2.35,1.64],[-2.7,6.6,1.15]],[.68,...DESK],[.74,...DESK],[.87,[-2.3,5.2,1.64],[-7.0,3.7,1.42]],[.97,...ROOM],[1,...ROOM]];
 // Where a visitor can go, how far along the path it is, the words that show there, and where its marker floats
 const SPOTS={showroom:{t:0},island:{t:.17,name:'Try a stone',pin:[-3.4,3.4,1.12]},racks:{t:.37,name:'Samples',pin:[-1.62,.75,1.05]},desk:{t:.71,name:'The desk',pin:[-4.3,6.3,1.12],gap:2.6},view:{t:1}};
 // The stops under the picture: name, how far along the path, and which words show there
@@ -75,7 +75,7 @@ let parked=null;/* scrollTop is kept at the nearest point of the path while they
 function park(t){parked=Math.round(t*span());roll.scrollTop=parked}
 function onPath(){if(!free||led)return;const t=cl(roll.scrollTop/Math.max(1,span())),k=pose(t),far=Math.hypot(k.x-free.x,-k.z-free.y);if(far>1.6&&!calm){if(!go||go.back!==1){const n=nearest(free);travel({x:pose(n).x,y:-pose(n).z,yaw:pose(n).yaw,pitch:pose(n).pitch},()=>take(n));if(go)go.back=1}return}take(t)}
 function take(t){const f={...here};free=go=null;keys.clear();door.classList.remove('free');cur=t;roll.scrollTop=t*span();mix=calm?null:{from:f,t:performance.now(),ms:650}}
-let drag0=null;roll.addEventListener('wheel',e=>{if(free&&!led&&Math.abs(e.deltaY)>2)onPath()},{passive:true});roll.addEventListener('touchstart',e=>{drag0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});roll.addEventListener('touchmove',e=>{if(free&&!led&&drag0&&Math.abs(e.touches[0].clientY-drag0[1])>14&&Math.abs(e.touches[0].clientY-drag0[1])>1.4*Math.abs(e.touches[0].clientX-drag0[0]))onPath()},{passive:true});
+let drag0=null;roll.addEventListener('wheel',e=>{if(free&&!led&&Math.abs(e.deltaY)>2)onPath()},{passive:true});roll.addEventListener('touchstart',e=>{drag0=[e.touches[0].clientX,e.touches[0].clientY];/* so a swipe carries on from where Bella has them standing */if(led&&live)park(nearest(here))},{passive:true});roll.addEventListener('touchmove',e=>{if(!drag0||!live)return;const x=Math.abs(e.touches[0].clientX-drag0[0]),y=Math.abs(e.touches[0].clientY-drag0[1]);if(y<=14||y<=1.4*x)return;/* walking on by hand while she leads: she pauses, and the walk is theirs */if(led){SBTour.lead(false);halt();dispatchEvent(new CustomEvent('sb-self',{detail:'swipe'}))}if(free)onPath()},{passive:true});
 const tip=$('.hint');let tipT=0;function hint(){tip.classList.add('is');clearTimeout(tipT);tipT=setTimeout(quiet,14000)}function quiet(){clearTimeout(tipT);tipT=setTimeout(()=>tip.classList.remove('is'),2500)}
 const note=$('.note3d');let noteT=0;function tell(t){note.textContent=t;note.classList.add('is');clearTimeout(noteT);noteT=setTimeout(()=>note.classList.remove('is'),6500)}
 
@@ -249,7 +249,7 @@ async function start(){
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()}).observe(stage);
  live={tex:stoneTex,wear,warm,kick};
  if(test!==null){window.__sb={gl,scene,cam,lens,THREE,lm,floor,top,plan,grade,shot,place,get tier(){return tier},redraw(){dirty=true}};if(qs.get('at')){const a=qs.get('at').split(',').map(Number);free={x:a[0],y:a[1],h:1.64,yaw:a[2]||0,pitch:a[3]||0,vx:0,vy:0}}}
- kick();door.dataset.grade=tier;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));busy(false);door.classList.add('ready');arrive();if(inside&&led&&asked==='island')visit('island');
+ kick();door.dataset.grade=tier;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));busy(false);door.classList.add('ready');arrive();if(inside&&!led)hint();if(inside&&led&&asked==='island')visit('island');
  if(!slowNet())idle().then(warm)
 }
 
