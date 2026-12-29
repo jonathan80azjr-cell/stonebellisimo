@@ -15,7 +15,7 @@ const SPOTS={showroom:{t:0},island:{t:.17,name:'Try a stone',pin:[-3.4,3.4,1.12]
 const STOPS=[['Counter',0,3],['Samples',.37,2],['Desk',.71,1],['Full view',1,0]],CUTS=[.27,.56,.88];
 // What the counter shuffles through when someone first walks in. The quick part stays among light stones, so it never flashes; darker ones come once it has slowed down.
 const SPIN=[['soft-grey','taupe','gold','night','rust','statuario'],['silver','blackgold','shop-green']],LAND=['gold','midnight','statuario'];
-/* indoors the baked light is held down a little, so the sun from the door and windows stands out the way it does to a camera */const ROOMLIGHT=.36,EXPO=1.12,VIEWLIGHT=5,wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* indoors the baked light is held down a little, so the sun from the door and windows stands out the way it does to a camera */const ROOMLIGHT=.54,EXPO=.86,VIEWLIGHT=6.4,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const v=a=>({x:a[0],y:a[2],z:-a[1]}),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),PI=Math.PI,near=a=>a-2*PI*Math.round(a/2/PI);
 const aim=(p,l)=>{const a=v(p),b=v(l),d={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z};return{p:a,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))}};
 const track=PATH.map(([t,p,l])=>({t,...aim(p,l)}));for(let i=1;i<track.length;i++)track[i].yaw=track[i-1].yaw+near(track[i].yaw-track[i-1].yaw);
@@ -152,7 +152,7 @@ async function start(){
  const model=async b=>(await new GLTFLoader().setDRACOLoader(dr).parseAsync(await(await b).arrayBuffer(),'')).scene;
  const[glb,le,ls,sight,es,...floorPics]=files;await light('ext',le);await light('show',ls,es);const roomScene=await model(glb);await breathe();
  const aniso=Math.min(8,gl.capabilities.getMaxAnisotropy()),floor=small?null:new Mirror(0),lens=new Lens(gl,small),top=new Mirror(.92),island=[],lit=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
- const WEAR={brick:.34,block:.3,concrete:.3,tile:.2,paver:.3,asphalt:.3,road:.16,walk:.16,redbrick:.2,tanbrick:.2,brnbrick:.2,redbrick2:.15,crmbrick:.2,siding:.12,cream:.07,cherry:.16,slat:.3,timber:.3,ply:.2,orangeW:.26,forkcream:.3,darksteel:.3,black:.16,lpg:.3,steel:.2,greyA:.2,yellow:.3,lintel:.35,jamb:.35,roof:.3,paint2:.3,leather:.05,meter:.2};
+ const WEAR={brick:.34,block:.3,concrete:.3,tile:.2,paver:.3,asphalt:.3,road:.16,walk:.16,redbrick:.2,tanbrick:.2,brnbrick:.2,redbrick2:.15,crmbrick:.2,siding:.12,cream:.012,cherry:.05,cherryd:.05,espresso:.05,print:0,braidA:0,braidB:0,sconce:0,dry:.05,white:.012,trim:.012,navy:.02,greyB:.03,greyC:.03,taupe:.03,paper:.01,boxg:.03,bookA:.03,bookB:.03,slat:.3,timber:.3,ply:.2,orangeW:.26,forkcream:.3,darksteel:.3,black:.16,lpg:.3,steel:.2,greyA:.03,yellow:.3,lintel:.35,jamb:.35,roof:.3,paint2:.3,leather:0,meter:.2};
  const solid=[];function put(root){for(const g of[...root.children]){const z=g.name.replace(/^p/,''),vl=g.name[0]==='p',mats={};g.traverse(o=>{if(!o.isMesh)return;const n=o.material.name,top3=/^st_(island|counter|desk)$/.test(n);
    if(vl&&o.geometry.attributes.color){o.geometry.setAttribute('light',o.geometry.attributes.color);o.geometry.deleteAttribute('color');
     // the bake can't light the clock face under its glass
@@ -161,9 +161,9 @@ async function start(){
    if(!mats[n]){let m=o.material.clone();
     if(/^ph_.*glass/.test(n)){o.visible=false}
     if(n==='glass')m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.03,metalness:0,transparent:true,opacity:.1,envMap:env.show,envMapIntensity:1,depthWrite:false,side:THREE.DoubleSide});
-    else if(n==='lamp')m=lit(9,8.8,8.3);else if(n==='sconce')m=lit(5,3.1,1.5);else if(n==='exit')m=lit(2.4,.14,.08);else if(n==='amber')m=lit(2.2,1,.2);else if(n==='tail')m=lit(.9,.06,.04);
+    else if(n==='lamp')m=lit(9,8.8,8.3);else if(n==='sconce')m=lit(7.2,3.5,1.2);else if(n==='exit')m=lit(2.4,.14,.08);else if(n==='amber')m=lit(2.2,1,.2);else if(n==='tail')m=lit(.9,.06,.04);
     else{m.vertexColors=false;m.emissive?.set(0);m.envMap=env.show;m.envMapIntensity=1;if(!vl){m.lightMap=lm[z];m.lightMapIntensity=info[z]*Math.PI*(z==='show'?ROOMLIGHT:1)}
-     for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].anisotropy=aniso;if(/^lf|^leaf$/.test(n))m.side=THREE.DoubleSide;if(n==='winpane')m.roughness=.06;const st=n.startsWith('st_');if(st&&m.map&&n!=='st_samples'){m.map.wrapS=m.map.wrapT=THREE.MirroredRepeatWrapping;m.map.needsUpdate=true}if(st)m.roughness=n==='st_samples'?.2:.12;if(n==='leaf')m.side=THREE.DoubleSide;if(n==='brick')m.color.setRGB(.87,1.01,1.03);if(n==='cherry')m.color.setRGB(.36,.5,.5);if(n==='tile'){m.color.setRGB(1,1,1);m.map=m.normalMap=m.roughnessMap=null}
+     for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].anisotropy=aniso;if(/^lf|^leaf$/.test(n))m.side=THREE.DoubleSide;if(n==='winpane')m.roughness=.06;const st=n.startsWith('st_');if(st&&m.map&&n!=='st_samples'){m.map.wrapS=m.map.wrapT=THREE.MirroredRepeatWrapping;m.map.needsUpdate=true}if(st)m.roughness=n==='st_samples'?.2:.12;if(n==='leaf')m.side=THREE.DoubleSide;if(n==='brick')m.color.setRGB(.87,1.01,1.03);if(n==='leather')m.normalScale.setScalar(.35);if(n==='brass')m.color.setRGB(.42,.35,.24);if(/wicker/.test(n)){m.metalness=0;m.metalnessMap=null;m.roughnessMap=null;m.roughness=.95;m.normalScale.setScalar(.4)}if(n==='tile'){m.color.setRGB(1,1,1);m.map=m.normalMap=m.roughnessMap=null}
      const mir=top3?top:n==='tile'?floor:null;if(mir)mir.hide.push(o);/* a surface can't be drawn into its own reflection */
      dress(m,{name:n,zone:z,vlight:vl?info['p'+z]*Math.PI*(z==='show'?ROOMLIGHT:1):0,wear:st||n.startsWith('ph_')||/^(c[a-z]+|alloy|tyre|winpane|lf.*|rpaint|ypaint)$/.test(n)&&n!=='cream'&&n!=='concrete'&&n!=='cherry'&&n!=='ceil'&&n!=='curb'?0:WEAR[n]??.08,occ:z==='ext'?.5:1,mirror:mir,gloss:mir===top?'1.5':'1.15',metal:(m.metalness>.5&&!m.metalnessMap)||/^(cglass|wdark|winpane)$/.test(n),leaf:n==='leaf'})}
     m.name=n;mats[n]=m;if(top3)island.push(m)}else if(n==='tile')floor?.hide.push(o);else if(top3)top.hide.push(o);
@@ -222,7 +222,8 @@ async function start(){
    const e=Math.min(1,dt*8);f.vx+=(tx-f.vx)*e;f.vy+=(tyy-f.vy)*e;if(Math.abs(f.vx)+Math.abs(f.vy)>.004){const m=plan.slide(f,f.vx*dt,f.vy*dt);f.x=m.x;f.y=m.y;if(tx||tyy)forced=0}else f.vx=f.vy=0}
   f.h+=(1.64-f.h)*Math.min(1,dt*7)}
  let fast=false;for(const n of['keydown','keyup'])addEventListener(n,e=>fast=e.shiftKey);
- let clock=0,lastAir=0,air=false;
+ let clock=0,lastAir=0,air=false,settled=false;
+ /* pictures averaged while standing still: enough to clear every jagged edge and speckle, then it rests */const FINE=24;
  const paintAll=still=>{if(!still){const g=GRADE[tier];if(g.top)top.draw(gl,scene,cam);if(g.floor)floor?.draw(gl,scene,cam)}lens.draw(scene,cam,.055,1.6/EXPO,still)};
  const kick=()=>{if(running)return;running=true;clock=0;size();dirty=true;last={};requestAnimationFrame(frame)};
  function frame(T=0){if(!(inside||leaving||test!==null)||!seen){running=false;return}
@@ -239,12 +240,15 @@ async function start(){
   const moving=['x','y','h','yaw','pitch','fov'].some(n=>Math.abs(P[n]-(last[n]??9))>.00003);if(moving)last={...P};
   /* the dust keeps drifting while you stand still, about 24 times a second. Nothing else moves, so the room itself isn't drawn again. */
   air=!calm&&test===null&&!dirty&&!moving&&T-lastAir>40&&tier<2&&!document.hidden;if(!calm&&test===null)TIME.value=T/1000;
+  /* standing still: use the quiet moments to sharpen the picture, one frame at a time */
+  if(!dirty&&!moving&&settled&&lens.n<FINE&&!document.hidden){lens.refine(scene,cam);if(lens.n>1&&(lens.n<4||lens.n%4===0||lens.n===FINE)){lastAir=T;paintAll(true)}requestAnimationFrame(frame);return}
+  settled=!dirty&&!moving;
   if(dirty||moving||air){lastAir=T;cam.fov=P.fov;cam.updateProjectionMatrix();cam.position.set(P.x,P.h,-P.y);cam.rotation.set(P.pitch,P.yaw,0);cam.updateMatrixWorld();if(!air)mark();paintAll(air);dirty=false}
   requestAnimationFrame(frame)}
  /* the first view, drawn out of sight: it warms everything up, and shows how fast this device is */
  grade(test!==null?+(qs.get('q')||0):weak?1:0);await lens.warm();await breathe();await prime(roomScene);shade();wear(stone,await stoneTex(stone));
  const place=t=>{const k=pose(t);cam.fov=lensAt();cam.updateProjectionMatrix();cam.position.set(k.x,k.y,k.z);cam.rotation.set(k.pitch,k.yaw,0);cam.updateMatrixWorld()},c2=gl.getContext(),px1=new Uint8Array(4);
- const shot=()=>{const a=performance.now();paintAll();c2.readPixels(0,0,1,1,c2.RGBA,c2.UNSIGNED_BYTE,px1);return performance.now()-a};
+ const shot=(n=0)=>{const a=performance.now();paintAll();for(let i=0;i<n;i++)lens.refine(scene,cam);if(n)paintAll(true);c2.readPixels(0,0,1,1,c2.RGBA,c2.UNSIGNED_BYTE,px1);return performance.now()-a};
  place(0);shot();await breathe();if(test===null)for(;;){shot();await breathe();let b=1e9;for(let i=0;i<3;i++){b=Math.min(b,shot());await breathe()}if(b<[19,24,0][tier]||tier===2)break;grade(tier+1)}
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()}).observe(stage);
  live={tex:stoneTex,wear,warm,kick};

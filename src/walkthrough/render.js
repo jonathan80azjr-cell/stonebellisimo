@@ -9,6 +9,8 @@ export const ROOM={show:{min:v3(-7.2,0,-7.6),max:v3(0,3.35,-.28),at:v3(-3.4,1.55
 export const QUAL={value:2},FAST={value:0};
 /** One small block of random values, read instead of worked out: the same soft noise for a fraction of the effort. */
 export const GRAIN={value:null};
+/** Counts the pictures being averaged while you stand still, so each one takes different shadow samples. */
+export const SEED={value:0};
 export function grain(){const n=64,d=new Uint8Array(n*n*n);let x=20131;for(let i=0;i<d.length;i++){x^=x<<13;x^=x>>>17;x^=x<<5;d[i]=x>>>8&255}const t=new THREE.Data3DTexture(d,n,n,n);t.format=THREE.RedFormat;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;GRAIN.value=t;return t}
 /** Seconds, for water, dust and drifting haze. */
 export const TIME={value:0};
@@ -16,7 +18,7 @@ const FLAT=new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,poly
 /** An unseen twin of a solid shape, drawn before everything else, so the look of a point is only ever worked out for what is in front. Twins sit on layer 1, which reflections and clicks don't look at. */
 export function twin(o){const t=new THREE.Mesh(o.geometry,FLAT);t.renderOrder=-10;t.layers.set(1);t.matrixAutoUpdate=false;t.raycast=()=>{};o.add(t);return t}
 /** The low sun that comes in through the door and the arched windows. The same direction and strength as 'sunIn' in build2.py, which baked its bounce. */
-export const SUN={dir:{value:v3(-.22,.5,.84).normalize()},col:{value:new THREE.Color(9,8.01,6.66)},map:{value:null},mat:{value:new THREE.Matrix4()}};
+export const SUN={dir:{value:v3(-.22,.5,.84).normalize()},col:{value:new THREE.Color(5,4.7,4.25)},map:{value:null},mat:{value:new THREE.Matrix4()}};
 const SW=11,SD=22; // the shadow picture covers 11 m across and 22 m deep
 /** The floor's marble, medallion and border, from floor.py. */
 export const FLOOR={tile:{value:null},med:{value:null},bor:{value:null}};
@@ -47,19 +49,19 @@ vec3 marbleFloor(vec2 p){vec2 q=mat2(.70711,-.70711,.70711,.70711)*p/.305,ci=flo
  vec2 m=p-vec2(-3.4,2.98);if(dot(m,m)<.5776){c=textureGrad(tMed,vec2(.5+m.x/1.6,.5-m.y/1.6),dFdx(p)/1.6,dFdy(p)/1.6).rgb;fR=.1+.05*fb(vec3(p*5.,3.));s*=0.;}
  fN=vec3(s.x,0.,-s.y);return c;}`;
 // what each material is made of. bump: [fine grain per metre, its height, slow unevenness per metre, its height]. sss: how much light passes through, and its colour. smudge: how uneven the polish is.
-const PAINT=[110,.00009,3.1,.0005],FX={cream:{bump:[64,.0006,1.7,.0022]},ceil:{bump:[150,.0014,3,.0004]},trim:{bump:PAINT},white:{bump:PAINT},navy:{bump:PAINT,smudge:.5},greyA:{bump:PAINT,smudge:.4},greyB:{bump:PAINT,smudge:.4},greyC:{bump:PAINT,smudge:.4},black:{bump:PAINT,smudge:.6},espresso:{smudge:.5},cherry:{smudge:.5},basetile:{bump:[40,.0003,4,.0004],smudge:.4},
+const PAINT=[110,.00006,3.1,.0001],FX={cream:{bump:[210,.00008,1.6,.00015]},ceil:{bump:[150,.0014,3,.0004]},trim:{bump:PAINT},white:{bump:PAINT},navy:{bump:PAINT,smudge:.5},greyA:{bump:PAINT,smudge:.4},greyB:{bump:PAINT,smudge:.4},greyC:{bump:PAINT,smudge:.4},black:{bump:PAINT,smudge:.6},espresso:{smudge:.35},cherry:{smudge:.3},cherryd:{smudge:.3},braidA:{sss:[1,.8,.55,.1]},braidB:{sss:[1,.9,.7,.18]},dry:{sss:[1,.7,.35,.6]},print:{sss:[1,.98,.94,.12]},basetile:{bump:[40,.0003,4,.0004],smudge:.4},
  rollup:{bump:[90,.0001,2.2,.0012]},steel:{smudge:.7},chrome:{smudge:.6},alu:{smudge:.6},darksteel:{bump:[70,.0002,3,.0006],smudge:.5},paint2:{bump:PAINT},
  leaf:{sss:[.62,1,.22,.85]},ph_potted_plant_04:{sss:[.62,1,.25,.6]},bowl:{sss:[1,.86,.68,.4],bump:[38,.0003,6,.0005]},paper:{sss:[1,.96,.88,.35]},leather:{sss:[1,.8,.66,.14]},taupe:{sss:[1,.85,.7,.12]},rugp:{bump:[420,.0009,4,.0006]},weave:{sss:[1,.8,.5,.12]},weaved:{sss:[1,.7,.4,.1]}};
 const fx=n=>/^st_/.test(n)?{sss:n==='st_pepper'?[1,.95,.9,.12]:[1,.93,.84,.34],bump:[0,0,4.5,.00007],smudge:.9}:/^lf/.test(n)?{sss:[.9,.8,.35,.7]}:FX[n]||{};
 /** Dress a glTF material. o: zone, vlight (baked light kept in the corners of the shape), wear, mirror, leaf, name, taps (shadow quality) */
 export function dress(m,o){
  const R=ROOM[o.zone],F=fx(o.name||''),indoor=o.zone==='show',tile=o.name==='tile',none=[0,0,0,0];
- const U={uL:{value:R.light.clone().normalize()},uV:{value:o.vlight||0},uWear:{value:o.wear||0},uOcc:{value:o.occ||1},tN:GRAIN,uQ:QUAL,uF:FAST,uB:{value:new THREE.Vector4(...(F.bump||none))},uS:{value:new THREE.Vector4(...(F.sss||none))},uSm:{value:F.smudge||0}};
+ const U={uL:{value:R.light.clone().normalize()},uV:{value:o.vlight||0},uWear:{value:o.wear||0},uOcc:{value:o.occ||1},tN:GRAIN,uQ:QUAL,uF:FAST,uB:{value:new THREE.Vector4(...(F.bump||none))},uS:{value:new THREE.Vector4(...(F.sss||none))},uSm:{value:F.smudge||0},uSeed:SEED};
  if(indoor)Object.assign(U,{tSh:SUN.map,mSh:SUN.mat,uSd:SUN.dir,uSc:SUN.col});if(tile)Object.assign(U,{tTile:FLOOR.tile,tMed:FLOOR.med,tBor:FLOOR.bor});
  if(R.min)Object.assign(U,{uMin:{value:R.min},uMax:{value:R.max},uAt:{value:R.at}});if(o.mirror)Object.assign(U,{uMir:{value:o.mirror.tex},uRes:o.mirror.res,uMirY:o.mirror.yv,uMirOn:o.mirror.on});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec3 vW;${o.vlight?'attribute vec4 light;varying vec3 vL;':''}`).replace('#include <project_vertex>',`#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;${o.vlight?'vL=light.rgb;':''}`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vW;uniform vec3 uL;uniform float uV,uWear,uOcc,uQ,uF,uSm;uniform vec4 uB,uS;${R.min?'uniform vec3 uMin,uMax,uAt;':''}${o.vlight?'varying vec3 vL;':''}${o.mirror?'uniform sampler2D uMir;uniform vec2 uRes;uniform float uMirY,uMirOn;':''}\n${NOISE}\n${indoor?SHADOW('3.2'):''}\n${tile?TILES:''}
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vW;uniform vec3 uL;uniform float uV,uWear,uOcc,uQ,uF,uSm,uSeed;uniform vec4 uB,uS;${R.min?'uniform vec3 uMin,uMax,uAt;':''}${o.vlight?'varying vec3 vL;':''}${o.mirror?'uniform sampler2D uMir;uniform vec2 uRes;uniform float uMirY,uMirOn;':''}\n${NOISE}\n${indoor?SHADOW('3.2'):''}\n${tile?TILES:''}
 vec3 bumpN(vec3 p,vec3 n,float h){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1)*(gl_FrontFacing?1.:-1.);return normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2));}`)
   // surface colour: slow and fine procedural noise, so no wall or board is one flat colour
   .replace('#include <map_fragment>',`#include <map_fragment>\nfloat nA=fb(vW*.6),nB=fb(vW*3.4+11.);vec3 gN=normalize(cross(dFdx(vW),dFdy(vW)));
@@ -80,7 +82,7 @@ vec3 bumpN(vec3 p,vec3 n,float h){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=c
    irradiance*=clamp(1.+(dot(nW,uL)-dot(nF,uL))*1.9,.2,1.9);
    ${o.leaf?'irradiance*=vec3(1.25,1.3,.95);':''}
    irradiance*=1.+uS.rgb*uS.a*.8*pow(1.-nv,3.);/* light that has travelled through the edge */
-   ${indoor?`{float nl=dot(nW,uSd),fl=dot(nF,uSd);if((fl>0.&&nl>0.)||uS.a>0.){float sh=sun(vW+nF*(fl>0.?.014:-.03)+uSd*.004,ign(gl_FragCoord.xy));
+   ${indoor?`{float nl=dot(nW,uSd),fl=dot(nF,uSd);if((fl>0.&&nl>0.)||uS.a>0.){float sh=sun(vW+nF*(fl>0.?.014:-.03)+uSd*.004,fract(ign(gl_FragCoord.xy)+uSeed*.61803));
      if(nl>0.&&fl>0.){IncidentLight dl;dl.color=uSc*sh;dl.direction=(viewMatrix*vec4(uSd,0.)).xyz;dl.visible=true;RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
      if(uS.a>0.){/* light inside the stone, the leaf or the bowl: it wraps past the edge of the light and shows through from behind */float w=.45,wr=max(0.,(nl+w)/(1.+w))-max(0.,nl);reflectedLight.directDiffuse+=uSc*sh*BRDF_Lambert(material.diffuseColor)*uS.rgb*uS.a*(wr+max(0.,-nl)*.7);}}}`:''}
    {float oc=${o.metal?'1.':'clamp(dot(irradiance,vec3(.333))*uOcc,.12,1.)'};vec3 rf=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);
@@ -107,7 +109,7 @@ c*=.35+.65*k;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;float z
 /** Draws the scene into a high-range picture, adds contact shading, dusty air and glow, then brings it to the screen through one tone curve. */
 export class Lens{
  constructor(gl,small){this.gl=gl;this.small=small;const H=THREE.HalfFloatType,o={type:H,depthBuffer:false},rt=()=>new THREE.WebGLRenderTarget(4,4,o);this.main=new THREE.WebGLRenderTarget(4,4,{type:H,samples:small?2:4});this.air=new THREE.Scene;this.q={ao:1,fog:2,steps:18,glow:1,aa:small?2:4};this.main.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);this.dn=[];for(let i=0;i<5;i++)this.dn.push(rt());this.up=[0,1,2,3].map(rt);
-  this.ao=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{depthBuffer:false}));this.fog=[0,1].map(rt);this.comp=rt();
+  this.ao=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{depthBuffer:false}));this.fog=[0,1].map(rt);this.comp=rt();this.acc=[rt(),rt()];this.n=0;
   this.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.tri=new THREE.Mesh(g);this.tri.frustumCulled=false;this.sc=new THREE.Scene().add(this.tri);
   const V='varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',M=(u,f,x={})=>new THREE.ShaderMaterial({uniforms:u,vertexShader:V,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,...x});
   const D={d:{value:this.main.depthTexture},k:{value:new THREE.Vector4}},DZ=`uniform sampler2D d;uniform vec4 k;float vz(vec2 v){return k.x*k.y/((k.y-k.x)*textureLod(d,v,0.).x-k.y);}vec3 vp(vec2 v){float z=vz(v);return vec3((v*2.-1.)*k.zw*-z,z);}`;this.D=D;
@@ -123,26 +125,34 @@ export class Lens{
     vec2 t=bx(r,vec3(-7.2,0,-7.6),vec3(0,3.35,-.28));t.y=min(t.y,far);if(t.y>t.x){float dt=(t.y-t.x)/float(uN),s=0.;for(int i=0;i<20;i++){if(i>=uN)break;vec3 p=E+r*(t.x+(float(i)+j)*dt);s+=sh(p)*(.55+.9*vn(p*1.3+vec3(uTime*.05,0.,uTime*.03)));}S+=T*uSc*ph*s*dt*.0052;T*=exp(-(t.y-t.x)*.004);}
     gl_FragColor=vec4(S,T);}`);
   this.mC=M({a:{value:null},o:{value:null},f:{value:null},...D,q:{value:1}},`${DZ}uniform sampler2D a,o,f;uniform float q;void main(){vec3 c=texture2D(a,v).rgb;float k0=texture2D(o,v).r;k0=mix(k0,1.,smoothstep(1.2,4.,max(c.r,max(c.g,c.b))));vec4 g=texture2D(f,v);/* shade keeps a little of the surface's own warmth, as bounced light would */vec3 t=c/max(1e-3,max(c.r,max(c.g,c.b)));c*=mix(vec3(k0),vec3(1.),(1.-k0)*t*.12);gl_FragColor=vec4(c*g.a+g.rgb,1.);}`);
+  // one more picture into the average, with its contact shading worked in. Very bright dots are held back so they can't leave speckles
+  this.mV=M({a:{value:null},o:{value:null},b:{value:null},n:{value:1}},`uniform sampler2D a,o,b;uniform float n;void main(){vec3 c=min(texture2D(a,v).rgb,vec3(60.));float k0=texture2D(o,v).r;k0=mix(k0,1.,smoothstep(1.2,4.,max(c.r,max(c.g,c.b))));vec3 t=c/max(1e-3,max(c.r,max(c.g,c.b)));c*=mix(vec3(k0),vec3(1.),(1.-k0)*t*.12);gl_FragColor=vec4(n<1.5?c:mix(texture2D(b,v).rgb,c,1./n),1.);}`);
+  this.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);this.white.needsUpdate=true;
   this.mD=M({a:{value:null},p:{value:new THREE.Vector2},k:{value:0}},`uniform sampler2D a;uniform vec2 p;uniform float k;vec3 g(vec2 o){vec3 c=min(texture2D(a,v+o*p).rgb,vec3(24.));return k>0.?c*smoothstep(k,k*2.6,max(c.r,max(c.g,c.b))):c;}void main(){gl_FragColor=vec4(g(vec2(0))*.25+(g(vec2(1,1))+g(vec2(-1,1))+g(vec2(1,-1))+g(vec2(-1,-1)))*.1875,1.);}`);
   this.mU=M({a:{value:null},b:{value:null},p:{value:new THREE.Vector2}},`uniform sampler2D a,b;uniform vec2 p;void main(){vec3 c=texture2D(a,v).rgb*.25;c+=(texture2D(a,v+vec2(p.x,0)).rgb+texture2D(a,v-vec2(p.x,0)).rgb+texture2D(a,v+vec2(0,p.y)).rgb+texture2D(a,v-vec2(0,p.y)).rgb)*.125+(texture2D(a,v+p).rgb+texture2D(a,v-p).rgb+texture2D(a,v+vec2(p.x,-p.y)).rgb+texture2D(a,v+vec2(-p.x,p.y)).rgb)*.0625;gl_FragColor=vec4(texture2D(b,v).rgb*.75+c*1.05,1.);}`);
   // one tone curve for every room: bright things roll off softly instead of clipping, and shadows and highlights lean slightly cool and warm
-  this.mF=M({a:{value:null},b:{value:null},s:{value:.05},ar:{value:1}},`uniform sampler2D a,b;uniform float s,ar;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(a,v).rgb+texture2D(b,v).rgb*s;vec2 q=(v-.5)*vec2(min(ar,1.4),1.);c*=1.-.3*smoothstep(.35,1.05,length(q));gl_FragColor=vec4(c,1.);
+  this.mF=M({a:{value:null},b:{value:null},s:{value:.05},ar:{value:1}},`uniform sampler2D a,b;uniform float s,ar;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec3 c=texture2D(a,v).rgb+texture2D(b,v).rgb*s;vec2 q=(v-.5)*vec2(min(ar,1.4),1.);c*=1.-.3*smoothstep(.35,1.05,length(q));c*=vec3(.905,1.,1.19);/* white balance: daylight on white stone reads a touch cool, as it does to a camera */gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.72);c+=mix(vec3(-.005,0.,.009),vec3(.002,.001,.004),smoothstep(.15,.85,l))*(1.-abs(l*2.-1.)*.6);c+=(h(gl_FragCoord.xy)-.5)*.014;gl_FragColor.rgb=c;}`,{toneMapped:true})}
- size(w,h){this.main.setSize(w,h);this.comp.setSize(w,h);const f=Math.max(2,this.q.fog),W=x=>Math.max(2,Math.ceil(x/2)),F=x=>Math.max(2,Math.ceil(x/f));for(const t of this.ao)t.setSize(W(w),W(h));for(const t of this.fog)t.setSize(F(w),F(h));this.dn.forEach((t,i)=>t.setSize(Math.max(2,w>>i+1),Math.max(2,h>>i+1)));this.up.forEach((t,i)=>t.setSize(Math.max(2,w>>i+1),Math.max(2,h>>i+1)));this.mF.uniforms.ar.value=w/h;this.mG.uniforms.uN.value=this.q.steps||1;for(const o of this.air.children){o.material.uniforms.uH.value=h;o.material.uniforms.res.value.set(w,h);o.material.uniforms.d.value=this.main.depthTexture}}
+c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.26);c=mix(c,c*c*(3.-2.*c),.86);c+=mix(vec3(-.005,0.,.009),vec3(.002,.001,.004),smoothstep(.15,.85,l))*(1.-abs(l*2.-1.)*.6);c+=(h(gl_FragCoord.xy)-.5)*.014;gl_FragColor.rgb=c;}`,{toneMapped:true})}
+ size(w,h){this.main.setSize(w,h);this.comp.setSize(w,h);this.n=0;for(const t of this.acc)t.setSize(w,h);const f=Math.max(2,this.q.fog),W=x=>Math.max(2,Math.ceil(x/2)),F=x=>Math.max(2,Math.ceil(x/f));for(const t of this.ao)t.setSize(W(w),W(h));for(const t of this.fog)t.setSize(F(w),F(h));this.dn.forEach((t,i)=>t.setSize(Math.max(2,w>>i+1),Math.max(2,h>>i+1)));this.up.forEach((t,i)=>t.setSize(Math.max(2,w>>i+1),Math.max(2,h>>i+1)));this.mF.uniforms.ar.value=w/h;this.mG.uniforms.uN.value=this.q.steps||1;for(const o of this.air.children){o.material.uniforms.uH.value=h;o.material.uniforms.res.value.set(w,h);o.material.uniforms.d.value=this.main.depthTexture}}
  /** How much this device can take on. ao: contact shading. fog: haze is worked out at one part in this many. steps: how finely. glow: around bright things. */
  set(q){this.q=q;if(this.main.samples!==q.aa){this.main.dispose();this.main.samples=q.aa}}
  /** Get every step ready in the background, so the first picture doesn't hold up the page. */
- async warm(){const g=this.gl,S=new THREE.Scene,m=[this.mA,this.mB,this.mG,this.mC,this.mD,this.mU];for(const x of m){const t=new THREE.Mesh(this.tri.geometry,x);t.frustumCulled=false;S.add(t)}g.setRenderTarget(this.comp);const p=g.compileAsync(S,this.cam);g.setRenderTarget(null);this.tri.material=this.mF;await Promise.all([p,g.compileAsync(this.sc,this.cam)])}
+ async warm(){const g=this.gl,S=new THREE.Scene,m=[this.mA,this.mB,this.mV,this.mG,this.mC,this.mD,this.mU];for(const x of m){const t=new THREE.Mesh(this.tri.geometry,x);t.frustumCulled=false;S.add(t)}g.setRenderTarget(this.comp);const p=g.compileAsync(S,this.cam);g.setRenderTarget(null);this.tri.material=this.mF;await Promise.all([p,g.compileAsync(this.sc,this.cam)])}
  pass(m,to){this.tri.material=m;this.gl.setRenderTarget(to);this.gl.render(this.sc,this.cam)}
  blur(p,step){const u=this.mB.uniforms;for(const i of[0,1]){u.a.value=p[i].texture;u.p.value.set(i?0:step/p[0].width,i?step/p[0].height:0);this.pass(this.mB,p[1-i])}}
+ /** Standing still: draw the room again from a hair's breadth to the side and add it to the average. Edges and soft shadows come out clean after a few. */
+ refine(scene,cam){const g=this.gl,q=this.q,h=(i,b)=>{let f=1,r=0;while(i){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},w=this.main.width,H=this.main.height;
+  if(!this.n){this.n=0}const i=++this.n;SEED.value=i;cam.setViewOffset(w,H,h(i,2)-.5,h(i,3)-.5,w,H);g.setRenderTarget(this.main);g.render(scene,cam);cam.clearViewOffset();SEED.value=0;
+  if(q.ao){this.mA.uniforms.p.value.set(1/w,1/H);this.pass(this.mA,this.ao[0]);this.blur(this.ao,1)}
+  const u=this.mV.uniforms;u.a.value=this.main.texture;u.o.value=q.ao?this.ao[0].texture:this.white;u.b.value=this.acc[1].texture;u.n.value=i;this.pass(this.mV,this.acc[0]);this.acc.reverse()}
  /** still: nothing in the room has moved, so only the air is drawn again over the picture that is already there. */
- draw(scene,cam,glow,knee,still){const g=this.gl,q=this.q,ty=Math.tan(cam.fov*Math.PI/360);this.D.k.value.set(cam.near,cam.far,ty*cam.aspect,ty);
+ draw(scene,cam,glow,knee,still){if(!still)this.n=0;const g=this.gl,q=this.q,ty=Math.tan(cam.fov*Math.PI/360);this.D.k.value.set(cam.near,cam.far,ty*cam.aspect,ty);
   if(!still){g.setRenderTarget(this.main);g.render(scene,cam);
    if(q.ao){this.mA.uniforms.p.value.set(1/this.main.width,1/this.main.height);this.pass(this.mA,this.ao[0]);this.blur(this.ao,1)}}
   if(q.fog){const G=this.mG.uniforms;G.W.value.copy(cam.matrixWorld);G.E.value.copy(cam.position);this.pass(this.mG,this.fog[0]);this.blur(this.fog,1)}
-  let src=this.main;if(q.ao||q.fog){const c=this.mC.uniforms;c.a.value=this.main.texture;c.o.value=this.ao[0].texture;c.f.value=this.fog[0].texture;this.pass(this.mC,this.comp);if(q.fog){g.autoClear=false;g.setRenderTarget(this.comp);g.render(this.air,cam);g.autoClear=true}src=this.comp}const lit=src;
+  const avg=still&&this.n>1;let src=avg?this.acc[1]:this.main;if(q.ao||q.fog){const c=this.mC.uniforms;c.a.value=src.texture;c.o.value=avg?this.white:this.ao[0].texture;c.f.value=this.fog[0].texture;this.pass(this.mC,this.comp);if(q.fog){g.autoClear=false;g.setRenderTarget(this.comp);g.render(this.air,cam);g.autoClear=true}src=this.comp}const lit=src;
   if(q.glow){this.dn.forEach((t,i)=>{const u=this.mD.uniforms;u.a.value=src.texture;u.p.value.set(1/src.width,1/src.height);u.k.value=i?0:knee;this.pass(this.mD,t);src=t});
   for(let i=3;i>=0;i--){const u=this.mU.uniforms;u.a.value=src.texture;u.b.value=this.dn[i].texture;u.p.value.set(1/src.width,1/src.height);this.pass(this.mU,this.up[i]);src=this.up[i]}}else glow=0;
   const u=this.mF.uniforms;u.a.value=lit.texture;u.b.value=src.texture;u.s.value=glow;this.pass(this.mF,null)}
