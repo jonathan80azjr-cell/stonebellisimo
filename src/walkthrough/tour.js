@@ -2,17 +2,18 @@
 // The homepage itself is only pictures: one of the counter, and one small strip with every stone on it. The 3D model, and the code that draws it, come in later
 // (in the background on a good connection, otherwise when someone asks to look around), so nothing on the page ever waits for them.
 import {Plan} from './plan.js';
+import {sideSamples,onSide} from './side.js';
 const B=new URL('./',import.meta.url).href,root=document.documentElement,door=document.querySelector('.door'),$=s=>door.querySelector(s);
 const roll=$('.roll'),len=$('.len'),stage=$('.stage'),canvas=$('canvas'),head=document.querySelector('header'),qs=new URLSearchParams(location.search),test=qs.get('t');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=innerWidth<=860,upright=()=>innerWidth<=innerHeight;let THREE;/* arrives with the model */
 // The one path, in Blender metres: [walk 0-1, camera xyz, look-at xyz]. It starts at the opening view and passes every place in SPOTS.
 const tall=upright(),TOP=tall?(innerHeight<760?-.12:.27):.72; // on a phone held upright, look further down so the counter sits above the words
-const START=[[-3.5,.4,1.64],[-3.47,3.4,tall?.12:.86]],COUNTER=[[-3.4,1.42,1.64],[-3.4,3.45,TOP]],RACKS=[[-3.15,2.15,1.64],[-1.5,.5,1.34]],DESK=[[-1.45,4.7,1.64],[-4.3,6.5,.98]],ROOM=[[-3.3,5.1,1.64],[-3.75,.3,1.36]];
-const PATH=[[0,...START],...(small?[]:[[.05,...START]]),[.15,...COUNTER],[.2,...COUNTER],[.34,...RACKS],[.4,...RACKS],[.54,[-1.4,2.35,1.64],[-2.7,6.6,1.15]],[.68,...DESK],[.74,...DESK],[.87,[-2.3,5.2,1.64],[-7.0,3.7,1.42]],[.97,...ROOM],[1,...ROOM]];
+const START=[[-3.5,.4,1.64],[-3.47,3.4,tall?.12:.86]],COUNTER=[[-3.4,1.42,1.64],[-3.4,3.45,TOP]],RACKS=[[-3.15,2.15,1.64],[-1.5,.5,1.34]];
+const PATH=[[0,...START],...(small?[]:[[.1,...START]]),[.38,...COUNTER],[.5,...COUNTER],[.88,...RACKS],[1,...RACKS]];
 // Where a visitor can go, how far along the path it is, the words that show there, and where its marker floats
-const SPOTS={showroom:{t:0},island:{t:.17,name:'Try a stone',pin:[-3.4,3.4,1.12]},racks:{t:.37,name:'Samples',pin:[-1.62,.75,1.05]},desk:{t:.71,name:'The desk',pin:[-4.3,6.3,1.12],gap:2.6},view:{t:1}};
+const SPOTS={showroom:{t:0},island:{t:.44,name:'Try a stone',pin:[-3.4,3.4,1.12]},racks:{t:.94,name:'Samples',pin:[-1.62,.75,1.05]}};
 // The stops under the picture: name, how far along the path, and which words show there
-const STOPS=[['Counter',0,3],['Samples',.37,2],['Desk',.71,1],['Full view',1,0]],CUTS=[.27,.56,.88];
+const RACK=0,PICK=1,STOPS=[['Counter',0,PICK],['Samples',.94,RACK]],CUTS=[.69];
 // What the counter shuffles through when someone first walks in. The quick part stays among light stones, so it never flashes; darker ones come once it has slowed down.
 const SPIN=[['soft-grey','taupe','gold','night','rust','statuario'],['silver','blackgold','shop-green']],LAND=['gold','midnight','statuario'];
 /* indoors the baked light is held down a little, so the sun from the door and windows stands out the way it does to a camera */const ROOMLIGHT=.54,EXPO=.86,VIEWLIGHT=6.4,wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -29,11 +30,11 @@ let cur=0,inside=false,leaving=false,live=null,spun=false,spin=0,auto=0,stone=0,
 const want=()=>test!==null?+test:leaving?1:inside?cl(roll.scrollTop/Math.max(1,span())):0;
 let gliding=0;function glide(t,ms){cancelAnimationFrame(auto);gliding=performance.now()+(calm?0:ms||0)+250;const a=roll.scrollTop,b=t*span(),s=performance.now();if(calm||!ms){roll.scrollTop=b;return}(function f(n){const u=cl((n-s)/ms),e=u<.5?2*u*u:1-(2-2*u)**2/2;roll.scrollTop=a+(b-a)*e;if(u<1&&inside&&!free)auto=requestAnimationFrame(f)})(s)}
 for(const e of['wheel','touchstart','pointerdown'])roll.addEventListener(e,()=>cancelAnimationFrame(auto),{passive:true});
-stops.replaceChildren(...STOPS.map(([l,t,li])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.li=li;b.onclick=()=>{hush();free?rejoin(t):glide(t,900+3200*Math.abs(t-want()))};return b}));
+stops.replaceChildren(...STOPS.map(([l,t,li])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.li=li;b.onclick=()=>{hush();ty=tp=0;free?rejoin(t):glide(t,900+3200*Math.abs(t-want()))};return b}));
 let part=-1,hush=()=>{forced=0};
-function show(t){let n;if(led)n=near4?3:-1;else if(free)n=forced||near4?3:-1;else n=STOPS[CUTS.filter(c=>t>=c).length][2];
+function show(t){let n;if(led)n=near4?PICK:-1;else if(free)n=forced||near4?PICK:-1;else n=STOPS[CUTS.filter(c=>t>=c).length][2];
  const at=free?zone(free):n,key=n*10+at;if(key===part)return;part=key;says.forEach((l,i)=>{l.classList.toggle('is',i===n);l.inert=i!==n});for(const b of stops.children)b.setAttribute('aria-current',+b.dataset.li===at)}
-const zone=p=>near4?3:p.y>4.2?(Math.abs(near(p.yaw))>1.75?0:1):Math.hypot(p.x+1.6,p.y-.9)<2.3?2:3;
+const zone=p=>near4?PICK:p.y>4.2?-1:p.y<2.6&&Math.hypot(p.x+1.6,p.y-.9)<2.3?RACK:PICK;
 const rest=()=>[...document.querySelectorAll('main>*,footer')].filter(e=>e!==door);let back;
 function open(push=true){if(inside||door.classList.contains('flat'))return;settle();inside=true;pull1=0;back=document.activeElement;scrollTo(0,0);door.classList.add('in');root.classList.add('touring');head.classList.add('on');window.__lenis?.stop();rest().forEach(e=>e.inert=true);if(push)history.pushState({tour:1},'','#tour');roll.scrollTop=0;roll.focus({preventScroll:true});load();part=-1;show(0);hint();live?.kick();mark()}
 /** pop: the browser's Back button did it. down: they scrolled out of the far end, so carry on down the page. */
@@ -50,6 +51,8 @@ roll.addEventListener('touchmove',e=>{if(touchY===null)return;const y=e.touches[
 roll.addEventListener('keydown',e=>{if(e.target!==roll||e.metaKey||e.ctrlKey||e.altKey)return;const d=e.code==='PageDown'||e.code==='End'||e.code==='Space'&&!e.shiftKey?1:e.code==='PageUp'||e.code==='Home'||e.code==='Space'?-1:0;if(d&&tug(d*500,420))e.preventDefault()});
 /** The line at the bottom that says the page goes on. */
 function onward(t){const n=inside&&!led&&!free&&live?t>.975?1:0:0;if(out._n!==n){out._n=n;out.classList.toggle('is',!!n)}}
+/** Up to the counter by the wall, with the stones to pick from: it changes along with the others. */
+function toSide(){forced=1;/* the samples land beside the grid, or above it on a phone */travel(upright()?{x:-1.72,y:3.62,yaw:-1.55,pitch:-.7}:{x:-1.72,y:3.05,yaw:-1.02,pitch:-.4},()=>{forced=1})}
 $('.walk').onclick=()=>open();$('.leave').onclick=()=>close();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&inside&&!document.querySelector('.chat.open,dialog[open],header.open'))close()});
 addEventListener('popstate',()=>{if(location.hash==='#tour')open(false);else close(true)});
@@ -95,12 +98,12 @@ for(const b of[$('.walk'),$('.guide')])for(const e of['pointerenter','touchstart
 addEventListener('resize',()=>{if(!inside)mark()});
 
 /* the stones, on pictures. The strip holds the counter with each stone, small; the full picture of one comes in when it stays. */
-let STONES=[];const VIEW={d:[0.0, 35.7143, 76.6234, 64.2857],p:[11.4286, 25.0, 81.4286, 37.8571]},still=$('.still'),flip=$('.flip'),slab=$('.full'),box=$('.swatches'),now=$('.now'),byKey=k=>STONES.findIndex(s=>s.k===k),side=upright()?'p':'d';
+let STONES=[];const VIEW={d:[0.0, 32.1429, 100.0, 67.8571],p:[11.4286, 25.0, 88.5714, 37.8571]},still=$('.still'),flip=$('.flip'),slab=$('.full'),box=$('.swatches'),tiles=[],now=$('.now'),byKey=k=>STONES.findIndex(s=>s.k===k),side=upright()?'p':'d';
 for(const e of[flip,slab])['left','top','width','height'].forEach((k,i)=>e.style[k]=VIEW[side][i]+'%');
 function paint(i,quick){flip.style.backgroundPositionY=i/(STONES.length-1)*100+'%';slab.classList.remove('is');if(quick||!i)return;/* the first stone is the picture itself */const im=new Image;im.alt='';im.src=`${B}3d/view/${side}-${STONES[i].k}.webp`;im.decode().then(()=>{if(stone!==i)return;slab.replaceChildren(im);slab.classList.add('is')}).catch(()=>{})}
-function aimAt(i,smooth){[...box.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));const b=box.children[i];/* the row only: scrollIntoView would drag the page back up */box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.offsetWidth/2,behavior:smooth&&!calm?'smooth':'auto'})}
-async function pick(i,quietly,own){if(!own)spin++;if(!quietly)spun=true;stone=i;const s=STONES[i];if(quietly)[...box.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));else aimAt(i,true);
- now.replaceChildren(Object.assign(document.createElement('b'),{textContent:s.name+'.'}),` ${s.kind}. `+(s.own?s.like+'.':s.ask?`On our racks, ask for ${s.ask}.`:'Ask to see slabs like this one.')+' Every slab is a little different.');
+function aimAt(i,smooth){tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));const b=tiles[i];/* the row only: scrollIntoView would drag the page back up */box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.offsetWidth/2,behavior:smooth&&!calm?'smooth':'auto'})}
+async function pick(i,quietly,own){if(!own)spin++;if(!quietly)spun=true;stone=i;const s=STONES[i];if(quietly)tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));else aimAt(i,true);
+ now.replaceChildren(Object.assign(document.createElement('b'),{textContent:s.name+'.'}),` ${s.kind}. `+(s.own?s.like+'.':s.ask?`On our racks, ask for ${s.ask}.`:'Ask to see slabs like this one.')+' ',Object.assign(document.createElement('span'),{textContent:'Every slab is a little different.'}));
  paint(i);if(live){const t=await live.tex(i);if(stone!==i)return;live.wear(i,t)}if(!quietly)dispatchEvent(new CustomEvent('sb-stone',{detail:s}))}
 /* the shuffle: quick at first, then slower and slower until it settles, so it is plain that the stone can be changed. It plays once per visit, and any choice of their own ends it. */
 async function shuffle(land){const end=byKey(land||LAND[Math.floor(Math.random()*LAND.length)]);if(calm){spun=true;if(land)await pick(end,false,true);return true}spun=true;const me=++spin,[q,l]=SPIN.map(a=>a.map(byKey)),run=[...q,...q,...(land?q:[]),...l,end],Q=run.length-l.length-1,box4=$('.choose'),real=()=>live&&(inside||test!==null);now.setAttribute('aria-live','off');box4.classList.add('spinning');if(real())await Promise.race([live.warm(),wait(1200)]);
@@ -111,7 +114,8 @@ async function shuffle(land){const end=byKey(land||LAND[Math.floor(Math.random()
 const stones=(async()=>{const strip=new Image;strip.src=`${B}3d/view/${side}-stones.webp`;const list=await fetch(B+'3d/stone/stones.json').then(r=>r.json());
  // "ask" is the closest name on our own racks; the pictures are open-license photos of similar stone, except the two filmed in the shop
  STONES=list.map(s=>({...s,ask:/^(Photographed|The slab)/.test(s.like)?'':s.like,own:/^(Photographed|The slab)/.test(s.like)}));
- STONES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.style.backgroundImage=`url(${B}3d/view/swatches.webp)`;b.style.backgroundSize=STONES.length*100+'% 100%';b.style.backgroundPosition=i/(STONES.length-1)*100+'% 0';b.setAttribute('aria-label',s.name+', '+s.kind);b.title=s.name;b.onclick=()=>{pick(i);chose(i)};box.append(b)});
+ STONES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.style.backgroundImage=`url(${B}3d/view/swatches.webp)`;b.style.backgroundSize=STONES.length*100+'% 100%';b.style.backgroundPosition=i/(STONES.length-1)*100+'% 0';b.setAttribute('aria-label',s.name+', '+s.kind);b.title=s.name;b.onclick=()=>{pick(i);chose(i)};tiles.push(b);box.append(b)});
+ /* the last square of the grid walks over to the racks */const more=document.createElement('button');more.type='button';more.className='racks';more.textContent='More samples';more.onclick=()=>{if(led)return dispatchEvent(new Event('sb-more'));open();hush();visit('racks')};box.append(more);
  await Promise.all([strip.decode(),$('.poster').decode()].map(p=>p.catch(()=>{})));flip.style.backgroundImage=`url(${strip.src})`;flip.classList.add('is');await pick(+(qs.get('s')||0),true);door.classList.add('dressed')})();
 stones.catch(e=>console.error('stones',e));
 /* a small marker floats over each place you can go from here */
@@ -153,7 +157,7 @@ async function start(){
  const[glb,le,ls,sight,es,...floorPics]=files;await light('ext',le);await light('show',ls,es);const roomScene=await model(glb);await breathe();
  const aniso=Math.min(8,gl.capabilities.getMaxAnisotropy()),floor=small?null:new Mirror(0),lens=new Lens(gl,small),top=new Mirror(.92),island=[],lit=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
  const WEAR={brick:.34,block:.3,concrete:.3,tile:.2,paver:.3,asphalt:.3,road:.16,walk:.16,redbrick:.2,tanbrick:.2,brnbrick:.2,redbrick2:.15,crmbrick:.2,siding:.12,cream:.012,cherry:.05,cherryd:.05,espresso:.05,print:0,braidA:0,braidB:0,sconce:0,dry:.05,white:.012,trim:.012,navy:.02,greyB:.03,greyC:.03,taupe:.03,paper:.01,boxg:.03,bookA:.03,bookB:.03,slat:.3,timber:.3,ply:.2,orangeW:.26,forkcream:.3,darksteel:.3,black:.16,lpg:.3,steel:.2,greyA:.03,yellow:.3,lintel:.35,jamb:.35,roof:.3,paint2:.3,leather:0,meter:.2};
- const solid=[];function put(root){for(const g of[...root.children]){const z=g.name.replace(/^p/,''),vl=g.name[0]==='p',mats={};g.traverse(o=>{if(!o.isMesh)return;const n=o.material.name,top3=/^st_(island|counter|desk)$/.test(n);
+ const solid=[];function put(root){for(const g of[...root.children]){const z=g.name.replace(/^p/,''),vl=g.name[0]==='p',mats={};g.traverse(o=>{if(!o.isMesh)return;const n=o.material.name,top3=/^st_(island|counter|desk|coffee)$/.test(n);
    if(vl&&o.geometry.attributes.color){o.geometry.setAttribute('light',o.geometry.attributes.color);o.geometry.deleteAttribute('color');
     // the bake can't light the clock face under its glass
     const L=o.geometry.attributes.light,P=o.geometry.attributes.position,at=n.startsWith('ph_wall_clock')?()=>true:null;
@@ -195,9 +199,10 @@ async function start(){
  // which stone a rack sample shows: its place in the sample sheet says so
  const sampleAt=h=>{if(!h?.uv)return null;const x=cl(h.uv.x,0,.9999)*2048,y=cl(h.uv.y,0,.9999)*2048;return y<1536?cells.cells[(y/192|0)*16+(x/128|0)]:cells.big[((y-1536)/256|0)*4+(x/512|0)]};
  const over=()=>ray.intersectObjects(samples,false)[0];
- function press(e){beam(e);hov=null;tag.classList.remove('is');if(!samples.length)return;const s=over();if(s&&s.distance<8){const i=byKey(sampleAt(s));if(i>=0){forced=1;pick(i);loose();chose(i,true);const a=Math.atan2(3.4+here.x,3.45-here.y);/* the counters are behind you at the racks, so turn and walk over to see them */if(Math.abs(near(a-here.yaw))>.75&&!led)setTimeout(()=>inside&&visit('island'),350);return}}
+ function press(e){beam(e);hov=null;tag.classList.remove('is');if(!samples.length)return;const s=over();if(s&&s.distance<8){const i=byKey(sampleAt(s));if(i>=0){forced=1;pick(i);loose();chose(i,true);const a=Math.atan2(3.4+here.x,3.45-here.y);/* the counters are behind you at the racks, so turn and walk over to see them */if(Math.abs(near(a-here.yaw))>.75&&!led&&!onSide(s.point))setTimeout(()=>inside&&visit('island'),350);return}}
   const h=ray.intersectObjects(scene.children,true).find(h=>h.object.visible&&!/^(glass|outside)$/.test(h.object.material.name));if(!h)return;
-  if(/^st_(island|counter|desk)$/.test(h.object.material.name)){if(!led)visit('island');return}
+  if(h.object.material.name==='st_coffee'&&!led)return toSide();
+  if(/^st_(island|counter|desk|coffee)$/.test(h.object.material.name)){if(!led)visit('island');return}
   door.classList.remove('nudge');void door.offsetWidth;door.classList.add('nudge')}
  stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a')||e.button)return;down=true;px=sx=e.clientX;py=sy=e.clientY;st0=e.timeStamp;stage.classList.add('drag');if(inside&&e.pointerType==='mouse')stage.setPointerCapture(e.pointerId)});
  const hovers=matchMedia('(hover:hover)').matches;stage.addEventListener('pointermove',e=>{if(!inside)return;if(!down){if(hovers&&e.pointerType==='mouse')hov=e;return}
@@ -246,7 +251,7 @@ async function start(){
   if(dirty||moving||air){lastAir=T;cam.fov=P.fov;cam.updateProjectionMatrix();cam.position.set(P.x,P.h,-P.y);cam.rotation.set(P.pitch,P.yaw,0);cam.updateMatrixWorld();if(!air)mark();paintAll(air);dirty=false}
   requestAnimationFrame(frame)}
  /* the first view, drawn out of sight: it warms everything up, and shows how fast this device is */
- grade(test!==null?+(qs.get('q')||0):weak?1:0);await lens.warm();await breathe();await prime(roomScene);shade();wear(stone,await stoneTex(stone));
+ grade(test!==null?+(qs.get('q')||0):weak?1:0);await lens.warm();await breathe();sideSamples(THREE,roomScene,cells.cells,lm.show.image,info.show/info.pshow);await prime(roomScene);shade();wear(stone,await stoneTex(stone));
  const place=t=>{const k=pose(t);cam.fov=lensAt();cam.updateProjectionMatrix();cam.position.set(k.x,k.y,k.z);cam.rotation.set(k.pitch,k.yaw,0);cam.updateMatrixWorld()},c2=gl.getContext(),px1=new Uint8Array(4);
  const shot=(n=0)=>{const a=performance.now();paintAll();for(let i=0;i<n;i++)lens.refine(scene,cam);if(n)paintAll(true);c2.readPixels(0,0,1,1,c2.RGBA,c2.UNSIGNED_BYTE,px1);return performance.now()-a};
  place(0);shot();await breathe();if(test===null)for(;;){shot();await breathe();let b=1e9;for(let i=0;i<3;i++){b=Math.min(b,shot());await breathe()}if(b<[19,24,0][tier]||tier===2)break;grade(tier+1)}
@@ -259,7 +264,6 @@ async function start(){
 
 /* what the guide can ask the tour to do. Places are spots a person can stand in, and what they look at from there. */
 async function visit(n){const s=SPOTS[n];forced=0;if(!live){if(n==='showroom'||n==='island'||door.classList.contains('flat'))return;await ready;if(!live)return}let to;{const k=pose(s.t);to={x:k.x,y:-k.z,yaw:k.yaw,pitch:k.pitch}}/* keep the racks clear of Bella's panel */if(led&&n==='racks'&&innerWidth>860)to.yaw-=.2;if(led&&(n==='island'||n==='showroom')&&innerWidth<700)to.pitch=-.43;/* the picture is only the top half of the screen then */return new Promise(r=>{travel(to,()=>{if(!led)take(s.t);r()},r);setTimeout(r,15000)})}
-$('.racks').onclick=()=>led?dispatchEvent(new Event('sb-more')):visit('racks');
 /** Tell the guide which stone a visitor picked, and whether it was off the racks. */
 function chose(i,rack){dispatchEvent(new CustomEvent('sb-picked',{detail:{k:STONES[i].k,rack:!!rack}}))}
 window.SBTour={spots:Object.keys(SPOTS),get on(){return inside},get stones(){return STONES},get stone(){return STONES[stone]},ready,get live(){return!!live},here:()=>({...here}),close:()=>close(),
