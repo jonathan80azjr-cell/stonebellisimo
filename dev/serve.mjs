@@ -3,7 +3,7 @@ import http from 'http';import{readFileSync,existsSync,statSync}from'fs';import{
 const S=fileURLToPath(new URL('../src/',import.meta.url)),PORT=+(process.argv[2]||process.env.PORT||8802);
 // Calls from the page: put BELLA_PREVIEW_AGENT=agent_... in a file named .env (never committed) to reach her test voice agent. Without it the call button says to phone her.
 let VOICE='';try{VOICE=/^BELLA_PREVIEW_AGENT=(\S+)/m.exec(readFileSync(new URL('../.env',import.meta.url),'utf8'))?.[1]||''}catch{}
-const T={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp4:'video/mp4',woff2:'font/woff2',ics:'text/calendar',pdf:'application/pdf'};
+const T={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',webp:'image/webp',avif:'image/avif',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp4:'video/mp4',woff2:'font/woff2',ics:'text/calendar',pdf:'application/pdf'};
 // Preview only: reviews come from the live site's public feed; the form and the chat never leave this Mac.
 let rv,rt=0;const J=(r,c,o)=>{r.writeHead(c,{'content-type':'application/json'});r.end(typeof o==='string'?o:JSON.stringify(o))};
 async function api(q,r){const p=q.url.split('?')[0];

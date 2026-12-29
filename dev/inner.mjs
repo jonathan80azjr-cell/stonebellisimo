@@ -10,7 +10,7 @@ const WK={'kitchen-brick':'Kitchen with a brick wall','kitchen-calacatta':'Islan
 const GAL=Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../src/assets/gallery.json',import.meta.url),'utf8')).map(q=>[q.f,q.a]));Object.assign(GAL,{'waterfall-white':'White waterfall island with grey veining','doorway':'Black and white veined marble around a pair of doorways'});
 /* page: [opening photo, second photo, photo row] */
 const PIC={'about':['building','cesar','showroom-racks crew-slab crew-counter'],'contact-us':['showroom-wide'],
-'kitchen-countertops':['island-pendants',0,'kitchen-waterfall-dining kitchen-brick kitchen-calacatta kitchen-skyline'],'quartz-countertops':['island-white',0,'kitchen-veined waterfall-white showroom-stone'],'granite-countertops':['island-exotic',0,'steps outdoor-kitchen truck-slab'],'marble-quartzite-countertops':['island-quartzite',0,'fireplace-marble doorway fireplace-chandelier'],'soapstone-countertops':['crew-slab',0,'showroom-racks crew-install truck-slab'],'bathroom-vanity-tops':['vanity-waterfall',0,'vanity-wood vanity-double vanity-round vanity-vessel'],'fireplace-surrounds':['fireplace-white',0,'fireplace-dark fireplace-chandelier fireplace-white-new'],'countertop-repair':['crew-wipe',0,'crew-install crew-counter truck-slab'],
+'kitchen-countertops':['island-pendants',0,'kitchen-waterfall-dining kitchen-brick kitchen-calacatta kitchen-skyline'],'quartz-countertops':['island-white',0,'kitchen-veined waterfall-white showroom-stone'],'granite-countertops':['island-exotic',0,'steps outdoor-kitchen truck-slab'],'marble-quartzite-countertops':['island-quartzite',0,'fireplace-marble doorway fireplace-chandelier'],'soapstone-countertops':['crew-slab',0,'showroom-racks crew-install truck-slab'],'bathroom-vanity-tops':['vanity-waterfall',0,'vanity-wood vanity-double vanity-round vanity-vessel'],'fireplace-surrounds':['fireplace-white',0,'fireplace-dark fireplace-chandelier fireplace-white-new'],'countertop-repair':['crew-wipe',0,'crew-install crew-counter truck-slab'],'free-stone-samples':['samples',0,'island-long reception-waterfall outdoor-bridge kitchen-waterfall-dining'],
 'areas-we-serve':['truck-slab','bar'],'areas-we-serve/new-jersey':['crew-slab','kitchen-brick'],'areas-we-serve/new-york-city':['outdoor-bridge','reception-waterfall'],'areas-we-serve/new-york':['table-green','kitchen-oak'],'areas-we-serve/pennsylvania':['backsplash-brown','table-gold'],'areas-we-serve/connecticut':['island-quartzite','kitchen-grey-veins'],'areas-we-serve/massachusetts':['island-blue-grey','counter-windows'],
 'areas-we-serve/new-jersey/union-city':['building','showroom-racks'],'areas-we-serve/new-jersey/jersey-city':['kitchen-skyline','island-modern'],'areas-we-serve/new-jersey/hoboken':['kitchen-cooktop','sink-brass'],'areas-we-serve/new-jersey/bayonne':['waterfall-new','grill-counter'],'areas-we-serve/new-jersey/north-bergen':['island-navy','showroom-island'],'areas-we-serve/new-jersey/weehawken':['kitchen-calacatta','island-blue-grey'],'areas-we-serve/new-jersey/secaucus':['island-long','kitchen-veined'],'areas-we-serve/new-jersey/west-new-york':['kitchen-waterfall-dining','kitchen-veined-window'],'areas-we-serve/new-jersey/guttenberg':['counter-sink','kitchen-range'],'areas-we-serve/new-jersey/bergen-county':['kitchen-evening','fireplace-dark'],'areas-we-serve/new-jersey/edgewater':['kitchen-slate','kitchen-corner'],
 'guides':['showroom-samples'],'guides/countertop-cost-nj':['island-pendants','island-brass'],'guides/quartz-vs-quartzite':['island-quartzite','samples'],'guides/countertop-installation-process':['crew-slab','crew-install'],'guides/bathroom-vanity-top-sizes':['vanity-wood','vanity-double'],'guides/fireplace-surround-stone':['fireplace-white-new','fireplace-dark']};
@@ -26,6 +26,32 @@ ${R.map(r=>`<div class="rv-row"><div class="rv-belt"><ul class="rv-track">${r.ma
 </div>
 <div class="rv-foot"><a class="frame" href="${Mapp}" target="_blank" rel="noopener">Read all <span data-count>${RV.total}</span> on Google</a><a class="plain" href="https://search.google.com/local/writereview?placeid=ChIJVbaFyYZXwokRgfG3kFqd5MY" target="_blank" rel="noopener">Write a review</a><button class="rv-pause" type="button" aria-pressed="false">Pause reviews</button></div>
 <dialog class="rv-full" aria-label="Review" data-lenis-prevent><div class="rv-top">${stars('5 out of 5 stars')}<span class="rv-meta"></span></div><p class="rv-name"></p><p class="rv-text"></p><form method="dialog" style="display:block;margin-top:24px"><button class="frame">Close</button></form></dialog></section>`}
+/* ---- free samples by mail ---- */
+const STONES=JSON.parse(fs.readFileSync(new URL('../src/walkthrough/3d/stone/stones.json',import.meta.url),'utf8')).map(s=>({...s,ask:/^(Photographed|The slab)/.test(s.like)?'':s.like}));
+const chip=(s,rel,note,eager)=>`<label class="chip"><input type="checkbox" name="stone" value="${s.k}" data-name="${esc(s.name)}" data-ask="${esc(s.ask?s.name+' ('+s.ask+')':s.name)}" data-img="${rel}assets/stones/${s.k}.webp"><span class="pc"><img src="${rel}assets/stones/${s.k}.webp" width="640" height="480" alt="${esc(s.name)}, ${s.kind.toLowerCase()}"${eager?'':' loading="lazy"'} decoding="async"></span><b>${esc(s.name)}</b>${note?`<small>${s.kind}${s.ask?', like '+esc(s.ask):''}</small>`:''}</label>`;
+/** The feature on the homepage. */
+export const samplesBand=()=>{const pick=['gold','midnight','taupe','waves','statuario','blackgold','shop-green','soapstone'].map(k=>STONES.find(s=>s.k===k));return`<section class="smp" id="free-samples"><div class="in"><div><div class="words"><h2>We’ll mail you the stone, free</h2><p class="lead">Planning 100 square feet or more? Tap the stones you’re deciding between and we’ll send you samples to see in your own light, next to your own cabinets.</p></div><div class="acts2"><div class="go"><a class="solid" href="free-stone-samples/">Choose my free samples</a></div><p class="alt">Smaller project? We’ll bring samples to your <a href="#estimate">free estimate</a>.</p></div></div>
+<fieldset class="tray"><legend class="vh">Tap the stones you like</legend><div>${pick.map(s=>chip(s,'')).join('')}</div></fieldset></div></section>`};
+const samplesForm=(b,rel)=>{const f=(id,l,x,c='',e='')=>`<div class="f ${c}"><label for="${id}">${l}</label>${x}${e?`<p class="er" id="${id}-e" hidden>${e}</p>`:''}</div>`,i=(id,n,a,x='')=>`<input id="${id}" name="${n}" autocomplete="${a}" ${x} aria-describedby="${id}-e">`,o=l=>l.map(x=>`<option>${x}</option>`).join('');
+ return`<section class="sec" id="samples"><div class="pickform"><div><fieldset class="tray"><legend>${b.h}</legend><p>${b.p}</p><p class="er" id="sx-e" role="alert" hidden>Pick at least one stone first.</p><div class="rack">${STONES.map((s,n)=>chip(s,rel,1,n<3)).join('')}</div></fieldset><div class="tally" hidden><b></b><a href="#mail">Continue</a></div></div>
+<div class="card" id="mail"><div class="chosen"><h2>Where should we send them?</h2><p class="none">Your picks will show here.</p><ul class="mine" aria-label="Stones you picked"></ul></div>
+<form id="sf" method="post" action="/api/contact" novalidate>
+${f('sn','Name',i('sn','fullName','name','required'),'','Add your name so we know who it’s for.')}
+${f('sp','Phone',i('sp','phone','tel','type="tel" inputmode="tel" required'),'h','Add a phone number with area code.')}
+${f('se','Email (optional)',i('se','email','email','type="email"'),'h','That email looks incomplete.')}
+${f('sa','Mailing address',i('sa','address','street-address','required'),'','Add the street address.')}
+${f('sc','City',i('sc','city','address-level2','required'),'t','Add the city.')}
+${f('st','State',i('st','state','address-level1','required maxlength="20"'),'t','Add the state.')}
+${f('sz','ZIP code',i('sz','zip','postal-code','inputmode="numeric" required'),'t','Add a 5-digit ZIP.')}
+${f('ss','Project size',`<select id="ss" required aria-describedby="ss-e"><option value="">Choose one</option>${o(['100 to 200 sq ft','200 to 500 sq ft','500+ sq ft','Under 100 sq ft','Not sure yet'])}</select>`,'h','Choose the closest size.')}
+${f('sj','Project',`<select id="sj"><option value="Kitchen Countertops">Kitchen</option>${o(['Multiple Areas','Commercial','Bathroom Vanity','Fireplace','Other'])}</select>`,'h')}
+<p class="under" role="status" hidden>Mailed samples are for projects of 100 square feet or more. For a smaller room, we’ll bring these samples to your free estimate instead.</p>
+${f('so','About the project (optional)','<textarea id="so" rows="2"></textarea>')}
+<input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="send"><button class="solid" id="sb">Mail my free samples</button><p>We’ll be in touch within one business day to confirm.</p></div>
+</form><div class="fdone" id="sd" role="status" tabindex="-1" hidden></div></div></div></section>`};
+const reach=b=>{const n=(id,v,u,l)=>`<input id="${id}" type="number" inputmode="decimal" min="0" value="${v}" aria-label="${l}">${u}`;return`<section class="sec sqft" id="size" style="padding-top:0"><div class="rg"><div class="copy"><h2>${b.h}</h2>${b.ps.map(p=>`<p>${p}</p>`).join('')}</div><div><div class="sums"><div><span class="nm">Counters along the walls<small>At the usual 25½ inch depth</small></span><span class="q">${n('rc',24,'ft long','Length of counters in feet')}</span></div><div><span class="nm">Island</span><span class="q">${n('ri',9,'×','Island length in feet')}${n('rj',4,'ft','Island width in feet')}</span></div><div><span class="nm">Backsplash</span><span class="q">${n('rb',10,'ft ×','Backsplash length in feet')}${n('rh',18,'in','Backsplash height in inches')}</span></div><div><span class="nm">Other rooms<small>Vanities, fireplace, bar, outdoor kitchen</small></span><span class="q">${n('ro',0,'sq ft','Square feet in other rooms')}</span></div></div>
+<div class="sum100"><output>102<small>square feet</small></output><div class="bar100" aria-hidden="true"><i></i></div><p class="verdict" role="status">That’s enough. We’ll mail your samples free.</p><a class="solid" href="#samples">Choose my free samples</a></div></div></div></section>`};
 /* ---- pages ---- */
 export function build({S,up,cut,dim}){
  const HAVE=new Set(['','portfolio',...Object.keys(PAGES)]);let count=0;
@@ -44,6 +70,8 @@ export function build({S,up,cut,dim}){
    case'prices':return`<section class="sec trio"><h2>${b.h}</h2><dl class="costs">${b.rows.map(([a,c])=>`<div><dt>${a}</dt><dd>${c}</dd></div>`).join('')}</dl><p class="note">${b.p}</p></section>`;
    case'photos':{const L=(pic[2]||'').split(' ').filter(Boolean);return`<section class="pics3" style="--n:${L.length}" aria-label="Photos of our work">${L.map((x,k)=>`<figure class="ph in-view">${img(x,rel,`(max-width:860px) ${!k&&L.length%2?100:50}vw, ${Math.round(94/L.length)}vw`)}<figcaption>${cap(x)}</figcaption></figure>`).join('')}</section>`}
    case'two':return pair(b);
+   case'samples':return samplesForm(b,rel);
+   case'reach':return reach(b);
    case'places':return`<section class="sec places"><div class="split"><div><h2>${b.h}</h2><p class="note">${b.p}</p></div><ul class="names">${b.names.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>`;
    case'cards':{const g=u==='guides',st=u==='areas-we-serve';return`<section class="sec"><h2>${b.h}</h2>${g||st?`<div class="linkcards">${b.items.map(i=>{const k=i.href.replace(/^~\/|\/$/g,'');return`<a href="${i.href}"><figure class="ph in-view">${img(PIC[k][0],rel,'(max-width:560px) 100vw, (max-width:860px) 50vw, 32vw')}</figure><h3>${i.h}</h3><p>${i.p}</p></a>`}).join('')}</div>`:`<div class="towncards">${b.items.map(i=>`<a href="${i.href}"><h3>${i.h}</h3><p>${i.p}</p></a>`).join('')}</div>`}${b.p?`<p class="note">${b.p}</p>`:''}</section>`}
    case'search':return`<section class="sec"><h2>${b.h}</h2><div class="find" data-find="${rel}assets/areas/${b.data}" data-label="${b.label}"><label for="q">${b.ask}</label><div class="q"><input id="q" type="search" autocomplete="postal-code" placeholder="Town or ZIP code"></div><p class="sum" role="status">Loading the list</p><div class="out"></div></div><p class="note">ZIP codes are for mail delivery and don’t always match town lines, so we confirm service for your exact address. <a href="~/contact-us/">Contact us</a> if you don’t see your town.</p>${links(b.links)}</section>`;
@@ -58,6 +86,7 @@ export function build({S,up,cut,dim}){
   const f=P.blocks.findIndex(b=>b.k==='faq');if(f>=0&&!u.startsWith('guides')){const c=P.blocks.findIndex(b=>b.k==='cta');const r=reviews(1,TOPIC[u],n);B[f]=r+'\n'+B[f];if(c>=0)B[c]=B[c].replace(/<section class="rev"[\s\S]*?<\/section>/,'')}
   const cr=P.crumbs,url='https://stonebellisimollc.com/'+u+'/',crumbUrl=k=>k===cr.length-1?url:'https://stonebellisimollc.com/'+(cr[k][1]||'').replace(/^~\//,'').replace(/^#top$/,''),faq=P.blocks.find(b=>b.k==='faq'),ld=[{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:cr.map(([t],k)=>({'@type':'ListItem',position:k+1,name:plain(t),item:crumbUrl(k)}))}];
   if(faq)ld.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.items.map(q=>({'@type':'Question',name:plain(q.q),acceptedAnswer:{'@type':'Answer',text:plain(q.a)}}))});
+  if(P.offer)ld.push({'@context':'https://schema.org','@type':'Service',name:P.offer,serviceType:'Countertop stone samples by mail',url,description:plain(P.desc),provider:{'@type':'LocalBusiness',name:'Stone Bellisimo LLC',telephone:'+1-201-553-1919',url:'https://stonebellisimollc.com/',address:{'@type':'PostalAddress',streetAddress:'618 23rd Street',addressLocality:'Union City',addressRegion:'NJ',postalCode:'07087',addressCountry:'US'}},offers:{'@type':'Offer',price:0,priceCurrency:'USD',eligibleQuantity:{'@type':'QuantitativeValue',minValue:100,unitCode:'FTK'}}});
   const hero=pic[0],hd=hero in WK?'work':'pages';
   const html=`<!doctype html>
 <html lang="en">
@@ -78,7 +107,7 @@ export function build({S,up,cut,dim}){
 <link rel="icon" href="${rel}assets/favicon.png">
 <link rel="preload" href="${rel}assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${rel}assets/site.css">
-<link rel="stylesheet" href="${rel}assets/pages.css">
+<link rel="stylesheet" href="${rel}assets/pages.css">${P.act?`\n<link rel="stylesheet" href="${rel}assets/samples.css">`:''}
 ${ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x).replace(/</g,'\\u003c')}</script>`).join('\n')}
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -86,12 +115,12 @@ ${ld.map(x=>`<script type="application/ld+json">${JSON.stringify(x).replace(/</g
 <a class="skip" href="#content">Skip to content</a>
 ${up(cut('top'),rel,u).replace('<header id="top">','<header id="top" class="on">')}
 <main class="page">
-<div class="lead top"><div class="t"><nav class="crumbs" aria-label="Breadcrumb">${cr.map(([t,h])=>h?`<a href="${h}">${t}</a>`:`<span aria-current="page">${t}</span>`).join('')}</nav><h1>${P.h1}</h1><p>${P.sub}</p><div class="acts"><a class="frame" href="#estimate">Get a free estimate</a><a class="plain" href="tel:+12015531919">Call 201.553.1919</a></div></div><figure>${img(hero,rel,'(max-width:860px) 100vw, 50vw',1)}</figure></div>
+<div class="lead top"><div class="t"><nav class="crumbs" aria-label="Breadcrumb">${cr.map(([t,h])=>h?`<a href="${h}">${t}</a>`:`<span aria-current="page">${t}</span>`).join('')}</nav><h1>${P.h1}</h1><p>${P.sub}</p><div class="acts">${P.act?`<a class="solid" href="${P.act[0]}">${P.act[1]}</a>`:`<a class="frame" href="#estimate">Get a free estimate</a>`}<a class="plain" href="tel:+12015531919">Call 201.553.1919</a></div></div><figure>${img(hero,rel,'(max-width:860px) 100vw, 50vw',1)}</figure></div>
 <div id="content"></div>
 ${B.join('\n').replace(/<section class="(sec|half|pics3)/g,'<section class="$1')}
 </main>
 ${up(cut('end'),rel,u)}
-${up(cut('porcelain'),rel,u)}${P.blocks.some(b=>b.k==='search')?`\n<script src="${rel}assets/find.js"></script>`:''}
+${up(cut('porcelain'),rel,u)}${P.blocks.some(b=>b.k==='search')?`\n<script src="${rel}assets/find.js"></script>`:''}${P.act?`\n<script src="${rel}assets/samples.js"></script>`:''}
 </body>
 </html>
 `;

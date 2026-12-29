@@ -1,5 +1,6 @@
 // The showroom on the homepage and the walk behind it.
-// The homepage itself is only pictures: one of the counter, and one small strip with every stone on it. The 3D model, and the code that draws it, come in later
+// The homepage itself is only pictures: one of the room, and one of the counters for each stone, laid over it. A picture is shown only once it is all there, at full sharpness,
+// so nothing is ever seen blurred. The 3D model, and the code that draws it, come in later
 // (in the background on a good connection, otherwise when someone asks to look around), so nothing on the page ever waits for them.
 import {Plan} from './plan.js';
 import {sideSamples,onSide} from './side.js';
@@ -14,8 +15,8 @@ const PATH=[[0,...START],...(small?[]:[[.1,...START]]),[.38,...COUNTER],[.5,...C
 const SPOTS={showroom:{t:0},island:{t:.44,name:'Try a stone',pin:[-3.4,3.4,1.12]},racks:{t:.94,name:'Samples',pin:[-1.62,.75,1.05]}};
 // The stops under the picture: name, how far along the path, and which words show there
 const RACK=0,PICK=1,STOPS=[['Counter',0,PICK],['Samples',.94,RACK]],CUTS=[.69];
-// What the counter shuffles through when someone first walks in. The quick part stays among light stones, so it never flashes; darker ones come once it has slowed down.
-const SPIN=[['soft-grey','taupe','gold','night','rust','statuario'],['silver','blackgold','shop-green']],LAND=['gold','midnight','statuario'];
+// What the counter changes through when someone first walks in: a few stones that look nothing like each other, each fading into the next, and the one it settles on.
+const SPIN=['night','taupe','midnight'],LAND='gold';
 /* indoors the baked light is held down a little, so the sun from the door and windows stands out the way it does to a camera */const ROOMLIGHT=.54,EXPO=.86,VIEWLIGHT=6.4,wait=ms=>new Promise(r=>setTimeout(r,ms));
 const v=a=>({x:a[0],y:a[2],z:-a[1]}),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),PI=Math.PI,near=a=>a-2*PI*Math.round(a/2/PI);
 const aim=(p,l)=>{const a=v(p),b=v(l),d={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z};return{p:a,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))}};
@@ -87,7 +88,7 @@ let arrive;const ready=new Promise(r=>arrive=r);let begun=false;
 /* files: each is asked for once, and can be fetched long before it is used */
 const got={},far={};function pull(n){return got[n]||(got[n]=(async()=>{const s=far[n]=[0,3e5],r=await fetch(B+'3d/'+n,{priority:inside?'high':'low'});if(!r.ok)throw Error(n+' '+r.status);s[1]=+r.headers.get('content-length')||s[1];const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);s[0]+=value.length;tick()}s[1]=s[0];return new Blob(c)})().catch(e=>{delete got[n];throw e}))}
 /* phones, and slow connections, get the smaller of the two light pictures */
-const conn=navigator.connection,slowNet=()=>{if(conn?.saveData)return true;/* timed on the strip of stones, which has only just come in; the browser's own guess if it was already here */const e=performance.getEntriesByType('resource').find(e=>/view\/[dp]-stones/.test(e.name));return e&&e.encodedBodySize>2e4&&e.transferSize>e.encodedBodySize*.5?e.encodedBodySize*8/Math.max(1,e.responseEnd-e.responseStart)<3500:!!conn&&(/2g|3g/.test(conn.effectiveType||'')||conn.downlink<2.5)},weak=(navigator.deviceMemory||8)<4||(navigator.hardwareConcurrency||8)<4;
+const conn=navigator.connection,slowNet=()=>{if(conn?.saveData)return true;/* timed on the picture of the room, which has only just come in; the browser's own guess if it was already here */const e=performance.getEntriesByType('resource').find(e=>/view\/[dp](-s)?\.(avif|webp)/.test(e.name));return e&&e.encodedBodySize>2e4&&e.transferSize>e.encodedBodySize*.5?e.encodedBodySize*8/Math.max(1,e.responseEnd-e.responseStart)<3500:!!conn&&(/2g|3g/.test(conn.effectiveType||'')||conn.downlink<2.5)},weak=(navigator.deviceMemory||8)<4||(navigator.hardwareConcurrency||8)<4;
 let q='';const FILES=()=>['room.glb',`light-ext${q}.webp`,`light-show${q}.webp`,`outside${q}.webp`,'env-show.webp','floor.webp','medallion.webp','border.webp'];
 /** Show that the visitor is waiting for the room, and how far along it is. */
 let waiting=false;const bar=$('.load');function tick(){if(!waiting)return;let a=0,b=0;for(const n of FILES()){const s=far[n]||[0,3e5];a+=s[0];b+=s[1]}bar.lastElementChild.style.setProperty('--p',Math.min(.96,a/b))}
@@ -98,25 +99,48 @@ for(const b of[$('.walk'),$('.guide')])for(const e of['pointerenter','touchstart
 addEventListener('resize',()=>{if(!inside)mark()});
 
 /* the stones, on pictures. The strip holds the counter with each stone, small; the full picture of one comes in when it stays. */
-let STONES=[];const VIEW={d:[0.0, 32.1429, 100.0, 67.8571],p:[11.4286, 25.0, 88.5714, 37.8571]},still=$('.still'),flip=$('.flip'),slab=$('.full'),box=$('.swatches'),tiles=[],now=$('.now'),byKey=k=>STONES.findIndex(s=>s.k===k),side=upright()?'p':'d';
-for(const e of[flip,slab])['left','top','width','height'].forEach((k,i)=>e.style[k]=VIEW[side][i]+'%');
-function paint(i,quick){flip.style.backgroundPositionY=i/(STONES.length-1)*100+'%';slab.classList.remove('is');if(quick||!i)return;/* the first stone is the picture itself */const im=new Image;im.alt='';im.src=`${B}3d/view/${side}-${STONES[i].k}.webp`;im.decode().then(()=>{if(stone!==i)return;slab.replaceChildren(im);slab.classList.add('is')}).catch(()=>{})}
-function aimAt(i,smooth){tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));const b=tiles[i];/* the row only: scrollIntoView would drag the page back up */box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.offsetWidth/2,behavior:smooth&&!calm?'smooth':'auto'})}
-async function pick(i,quietly,own){if(!own)spin++;if(!quietly)spun=true;stone=i;const s=STONES[i];if(quietly)tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));else aimAt(i,true);
+let STONES=[];const VIEW={d:[0.0, 31.9444, 100.0, 68.0556],p:[10.7143, 25.0, 89.2857, 38.0952]},still=$('.still'),slab=$('.full'),box=$('.swatches'),tiles=[],now=$('.now'),byKey=k=>STONES.findIndex(s=>s.k===k),side=upright()?'p':'d';
+['left','top','width','height'].forEach((k,i)=>slab.style[k]=VIEW[side][i]+'%');
+/* each stone's picture is asked for once. The size follows the screen, and the kind follows what the browser chose for the room. */
+const pics={};function picOf(k,rush){return pics[k]||(pics[k]=(async()=>{await $('.poster').decode().catch(()=>{});const im=new Image,u=$('.poster').currentSrc;im.alt='';im.fetchPriority=rush?'high':'auto';im.src=`${B}3d/view/${side}-${k}`+(/avif/.test(u)?/-s\.avif/.test(u)?'-s.avif':'.avif':'.webp');await im.decode();return im})().catch(e=>{delete pics[k];throw e}))}
+/** Put a stone on the pictured counter. The one that is there stays until the new one is ready, then the new one fades in over it. */
+let brush=0;async function paint(i,ms=380){const me=++brush;let im=null;const slow=setTimeout(()=>tiles[i]?.classList.add('wait'),180);try{if(i)im=await picOf(STONES[i].k,true)/* the first stone is the picture of the room itself */}catch{return}finally{clearTimeout(slow);tiles[i]?.classList.remove('wait')}
+ if(me!==brush)return;const old=[...slab.children].filter(x=>x!==im),t={duration:calm?0:ms,easing:'ease-in-out',fill:'both'};for(const x of[...old,...(im?[im]:[])])for(const a of x.getAnimations())a.commitStyles?.();
+ if(im){if(im.parentNode!==slab)im.style.opacity=0;slab.append(im)}const f=im?im.animate([{opacity:im.style.opacity||0},{opacity:1}],t):null,o=im?[]:old.map(x=>x.animate([{opacity:x.style.opacity||1},{opacity:0}],t));await Promise.all([f,...o].filter(Boolean).map(a=>a.finished.catch(()=>{})));
+ if(me===brush){if(im)im.style.opacity=1;for(const x of old){x.getAnimations().forEach(a=>a.cancel());x.remove()}}}
+/* on a phone one button stands in for the whole grid: it shows the stone that is on now, and opens every stone full screen */
+const pickBtn=$('.pickbtn');function badge(i){const t=pickBtn.firstChild;if(!STONES[i])return;t.style.backgroundImage=`url(${B}3d/view/swatches.webp)`;t.style.backgroundSize=STONES.length*100+'% 100%';t.style.backgroundPosition=i/(STONES.length-1)*100+'% 0';pickBtn.querySelector('small').textContent=STONES[i].name}
+function aimAt(i,smooth){badge(i);tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));const b=tiles[i];/* the row only: scrollIntoView would drag the page back up */box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.offsetWidth/2,behavior:smooth&&!calm?'smooth':'auto'})}
+async function pick(i,quietly,own){if(!own)spin++;if(!quietly)spun=true;stone=i;const s=STONES[i];if(quietly){badge(i);tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i))}else aimAt(i,true);
  now.replaceChildren(Object.assign(document.createElement('b'),{textContent:s.name+'.'}),` ${s.kind}. `+(s.own?s.like+'.':s.ask?`On our racks, ask for ${s.ask}.`:'Ask to see slabs like this one.')+' ',Object.assign(document.createElement('span'),{textContent:'Every slab is a little different.'}));
  paint(i);if(live){const t=await live.tex(i);if(stone!==i)return;live.wear(i,t)}if(!quietly)dispatchEvent(new CustomEvent('sb-stone',{detail:s}))}
-/* the shuffle: quick at first, then slower and slower until it settles, so it is plain that the stone can be changed. It plays once per visit, and any choice of their own ends it. */
-async function shuffle(land){const end=byKey(land||LAND[Math.floor(Math.random()*LAND.length)]);if(calm){spun=true;if(land)await pick(end,false,true);return true}spun=true;const me=++spin,[q,l]=SPIN.map(a=>a.map(byKey)),run=[...q,...q,...(land?q:[]),...l,end],Q=run.length-l.length-1,box4=$('.choose'),real=()=>live&&(inside||test!==null);now.setAttribute('aria-live','off');box4.classList.add('spinning');if(real())await Promise.race([live.warm(),wait(1200)]);
- for(let k=0;k<run.length;k++){if(me!==spin)break;const i=run[k];if(real()){const t=await live.tex(i,k<Q);if(me!==spin)break;live.wear(i,t)}if(!near4&&!(k<3)){pick(end);break}if(k===run.length-1){now.setAttribute('aria-live','polite');pick(end,false,true);box4.classList.add('landed');setTimeout(()=>box4.classList.remove('landed'),2600);break}
-  paint(i,true);stone=i;aimAt(i,k>Q-3);now.replaceChildren(Object.assign(document.createElement('b'),{textContent:STONES[i].name+'.'}));
-  await wait(k<Q?105+95*(k/Q)**1.6:[340,430,560][k-Q])}
- now.setAttribute('aria-live','polite');box4.classList.remove('spinning');return me===spin}
-const stones=(async()=>{const strip=new Image;strip.src=`${B}3d/view/${side}-stones.webp`;const list=await fetch(B+'3d/stone/stones.json').then(r=>r.json());
+/* the shuffle: a few stones, each fading into the next, so it is plain that the counter can be changed. It plays once per visit, and any choice of their own ends it.
+   It never waits on a slow line: if the next picture isn't there yet it goes straight to the last one. */
+async function shuffle(land){const end=byKey(land||LAND);if(calm){spun=true;await pick(end,false,true);return true}spun=true;const me=++spin,box4=$('.choose'),real=()=>live&&(inside||test!==null),run=SPIN.map(byKey).filter(i=>i>=0&&i!==end&&i!==stone);now.setAttribute('aria-live','off');box4.classList.add('spinning');
+ for(const i of run){const k=STONES[i].k;if(real()){const t=await live.tex(i);if(me!==spin)break;live.wear(i,t);paint(i,0)}else{const ok=await Promise.race([picOf(k).then(()=>1,()=>0),wait(900)]);if(me!==spin)break;if(!ok)break;paint(i,460)}
+  if(!near4)break;stone=i;aimAt(i,true);now.replaceChildren(Object.assign(document.createElement('b'),{textContent:STONES[i].name+'.'}));await wait(real()?620:780);if(me!==spin)break}
+ now.setAttribute('aria-live','polite');box4.classList.remove('spinning');if(me!==spin)return false;await pick(end,false,true);if(me===spin){box4.classList.add('landed');setTimeout(()=>box4.classList.remove('landed'),2600)}return me===spin}
+let sheet;pickBtn.onclick=()=>{hush();if(!STONES.length)return;spin++;$('.choose').classList.remove('spinning');now.setAttribute('aria-live','polite');(sheet||(sheet=picker())).show()};
+/** Every stone, full screen, for phones: the counter stays in view at the top and changes with each tap, so stones can be compared without going back and forth. */
+function picker(){const D=document.createElement('dialog'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};D.className='pk';D.setAttribute('aria-label','Choose your stone');D.setAttribute('data-lenis-prevent','');
+ D.innerHTML='<div class="hd"><h2>Choose your stone</h2><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="pv" aria-hidden="true"><div class="sq"><img alt=""><i></i></div></div><div class="fl" role="group" aria-label="Type of stone"></div><div class="gr" role="group" aria-label="Stones"></div><div class="ft"><p aria-live="polite"><b></b><span></span></p><div><button class="ok" type="button">Done</button><a class="sm" href="free-stone-samples/">Mail me free samples<small>Projects of 100+ sq ft</small></a></div></div>';
+ const q=s=>D.querySelector(s),gr=q('.gr'),fl=q('.fl'),lay=q('.pv i'),base=q('.pv img'),kinds=['All',...new Set(STONES.map(s=>s.kind))],cards=[];let turn=0,back=false;['left','top','width','height'].forEach((k,i)=>lay.style[k]=VIEW.p[i]+'%');
+ base.src=side==='p'?$('.poster').currentSrc:`${B}3d/view/p-s.avif`;
+ STONES.forEach((s,i)=>{const b=el('button'),im=el('img');b.type='button';im.alt='';im.width=640;im.height=480;im.loading=i<8?'eager':'lazy';im.decoding='async';im.src=`${B}../assets/stones/${s.k}.webp`;b.append(im,el('b','',s.name),el('small','',s.kind));b.onclick=()=>{set(i);pick(i);chose(i)};cards.push(b);gr.append(b)});
+ kinds.forEach((k,n)=>{const b=el('button','',k);b.type='button';b.setAttribute('aria-pressed',!n);b.onclick=()=>{[...fl.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cards.forEach((c,i)=>c.hidden=k!=='All'&&STONES[i].kind!==k);gr.scrollTop=0;fl.scrollTo({left:b.offsetLeft-20,behavior:calm?'auto':'smooth'})};fl.append(b)});
+ async function set(i){const s=STONES[i],me=++turn;cards.forEach((c,n)=>c.setAttribute('aria-pressed',n===i));q('.ft b').textContent=s.name;q('.ft span').textContent=s.own?s.like:s.ask?`Ask for ${s.ask}`:'Ask to see slabs like this one';q('.sm').href='free-stone-samples/?stones='+s.k;
+  let im=null;if(i||side!=='p')try{im=(await picOf(s.k,true)).cloneNode()}catch{return}if(me!==turn)return;if(side!=='p')return;const old=[...lay.children];if(im){lay.append(im);await im.animate([{opacity:0},{opacity:1}],{duration:calm?0:280,easing:'ease-in-out'}).finished.catch(()=>{})}else await Promise.all(old.map(o=>o.animate([{opacity:1},{opacity:0}],{duration:calm?0:280,fill:'forwards'}).finished.catch(()=>{})));old.forEach(o=>o.remove())}
+ const shut=()=>D.close();q('.x').onclick=shut;q('.ok').onclick=shut;
+ D.addEventListener('close',()=>{root.classList.remove('picking');if(!inside)window.__lenis?.start();if(!back&&history.state?.pick)history.back();back=false;pickBtn.focus({preventScroll:true})});
+ // the phone's own Back button closes it
+ addEventListener('popstate',e=>{if(D.open){back=true;D.close();e.stopImmediatePropagation()}},true);
+ return{show(){history.pushState({...history.state,pick:1},'');window.__lenis?.stop();root.classList.add('picking');D.parentNode||document.body.append(D);D.showModal();set(stone);const c=cards[stone];const r=c.getBoundingClientRect(),g=gr.getBoundingClientRect();if(r.bottom>g.bottom||r.top<g.top)gr.scrollTop+=r.top-g.top-2;q('.x').focus({preventScroll:true})}}}
+const stones=(async()=>{if(!calm&&test===null&&!qs.has('s'))[...SPIN,LAND].forEach((k,i)=>picOf(k,i<2).catch(()=>{}));const list=await fetch(B+'3d/stone/stones.json').then(r=>r.json());
  // "ask" is the closest name on our own racks; the pictures are open-license photos of similar stone, except the two filmed in the shop
  STONES=list.map(s=>({...s,ask:/^(Photographed|The slab)/.test(s.like)?'':s.like,own:/^(Photographed|The slab)/.test(s.like)}));
- STONES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.style.backgroundImage=`url(${B}3d/view/swatches.webp)`;b.style.backgroundSize=STONES.length*100+'% 100%';b.style.backgroundPosition=i/(STONES.length-1)*100+'% 0';b.setAttribute('aria-label',s.name+', '+s.kind);b.title=s.name;b.onclick=()=>{pick(i);chose(i)};tiles.push(b);box.append(b)});
+ STONES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.style.backgroundImage=`url(${B}3d/view/swatches.webp)`;b.style.backgroundSize=STONES.length*100+'% 100%';b.style.backgroundPosition=i/(STONES.length-1)*100+'% 0';b.setAttribute('aria-label',s.name+', '+s.kind);b.title=s.name;b.onclick=()=>{pick(i);chose(i)};for(const e of['pointerenter','focus','touchstart'])b.addEventListener(e,()=>i&&picOf(s.k).catch(()=>{}),{passive:true,once:true});tiles.push(b);box.append(b)});
  /* the last square of the grid walks over to the racks */const more=document.createElement('button');more.type='button';more.className='racks';more.textContent='More samples';more.onclick=()=>{if(led)return dispatchEvent(new Event('sb-more'));open();hush();visit('racks')};box.append(more);
- await Promise.all([strip.decode(),$('.poster').decode()].map(p=>p.catch(()=>{})));flip.style.backgroundImage=`url(${strip.src})`;flip.classList.add('is');await pick(+(qs.get('s')||0),true);door.classList.add('dressed')})();
+ await $('.poster').decode().catch(()=>{});await pick(+(qs.get('s')||0),true);door.classList.add('dressed')})();
 stones.catch(e=>console.error('stones',e));
 /* a small marker floats over each place you can go from here */
 const pins=Object.entries(SPOTS).filter(([,s])=>s.pin).map(([n,s])=>{const b=document.createElement('button');b.type='button';b.className='spot';b.innerHTML='<i></i><span></span>';b.lastChild.textContent=s.name;b.onclick=()=>{open();hush();dispatchEvent(new Event('sb-self'));visit(n)};$('.pins').append(b);return{b,n,s}});
@@ -190,7 +214,7 @@ async function start(){
  /** quick: a small picture will do if the full one isn't here yet */
  function stoneTex(i,quick){const k=STONES[i].k;if(cache[k]?.done||!quick)return cache[k]||(cache[k]=slabTex(i,k).then(t=>{cache[k].done=1;return t}));return tiny2[k]||(tiny2[k]=slabTex(i,k+'-s'))}
  function wear(i,t){for(const m of island){const first=!m.map;m.map=t;m.color.setScalar(.84);m.roughness=STONES[i].rough;if(first)m.needsUpdate=true}dirty=true}
- const spinSet=()=>[...SPIN[0],...SPIN[1],...LAND].map(byKey).filter((x,i,a)=>x>=0&&a.indexOf(x)===i),warm=()=>Promise.all(spinSet().map(i=>stoneTex(i,slowNet()))).catch(()=>{});
+ const spinSet=()=>[...SPIN,LAND].map(byKey).filter((x,i,a)=>x>=0&&a.indexOf(x)===i),warm=()=>Promise.all(spinSet().map(i=>stoneTex(i,slowNet()))).catch(()=>{});
 
  /* look around, and click things */
  if(test!==null){ly=ty=+(qs.get('y')||0);lp=tp=+(qs.get('p')||0)}
@@ -212,11 +236,11 @@ async function start(){
  roll.addEventListener('scroll',()=>{if(!down){ty*=.86;tp*=.86}},{passive:true});
  function hover(){if(!hov)return;const e=hov;hov=null;if(e.target.closest?.('button,a')){tag.classList.remove('is');stage.classList.remove('pick');return}beam(e);const s=over(),k=s&&s.distance<8?STONES[byKey(sampleAt(s))]:null;stage.classList.toggle('pick',!!k);tag.classList.toggle('is',!!k);if(k){const r=stage.getBoundingClientRect();tag.textContent=k.name;tag.style.transform=`translate(${Math.min(e.clientX-r.left+16,r.width-240)}px,${e.clientY-r.top+18}px)`}}
 
- /* three grades of the same picture, for fast, ordinary and slow graphics */
- const GRADE=[{q:2,ratio:small?1.6:1.5,px:3.1e6,lens:{ao:1,fog:2,steps:18,glow:1,aa:small?2:4},floor:.45,top:.5},{q:1,ratio:1.15,px:1.5e6,lens:{ao:1,fog:3,steps:11,glow:1,aa:2},floor:0,top:.35},{q:0,ratio:.85,px:.75e6,lens:{ao:0,fog:0,steps:0,glow:0,aa:0},floor:0,top:0}];
- let w=0,h=0,running=false,seen=true,slow=0,frames=0,last={},cut=1;cur=want();
+ /* three grades of the same picture, for fast, ordinary and slow graphics. While you move it is drawn lighter; once you stand still it is drawn again at the size under `rest`, and `fine` slightly shifted pictures of it are averaged. */
+ const GRADE=[{q:2,ratio:small?1.5:1.35,px:2.4e6,rest:{ratio:2,px:4e6},fine:20,lens:{ao:1,fog:2,steps:18,glow:1,aa:2},floor:.45,top:.5},{q:1,ratio:1.1,px:1.3e6,rest:{ratio:1.6,px:2.6e6},fine:12,lens:{ao:1,fog:3,steps:11,glow:1,aa:2},floor:0,top:.35},{q:0,ratio:.85,px:.75e6,rest:{ratio:1.25,px:1.5e6},fine:8,lens:{ao:0,fog:0,steps:0,glow:0,aa:0},floor:0,top:0}];
+ let w=0,h=0,running=false,seen=true,slow=0,frames=0,last={},cut=1,atRest=false,stoodAt=0;cur=want();
  function grade(k){tier=k;const g=GRADE[k];QUAL.value=g.q;lens.set(g.lens);if(floor)floor.on.value=g.floor?1:0;top.on.value=g.top?1:0;w=0;size()}
- const size=()=>{const g=GRADE[tier],a=stage.clientWidth||2,b=stage.clientHeight||2,k=Math.min(devicePixelRatio||1,g.ratio,Math.sqrt(g.px/(a*b)))*cut,W=Math.max(2,Math.round(a*k)),H=Math.max(2,Math.round(b*k));if(W===w&&H===h)return;w=W;h=H;gl.setPixelRatio(1);gl.setSize(W,H,false);lens.size(W,H);if(g.floor)floor?.size(W,H,g.floor);if(g.top)top.size(W,H,g.top);cam.aspect=W/H;dirty=true};
+ const size=()=>{const g=GRADE[tier],f=atRest?g.rest:g,a=stage.clientWidth||2,b=stage.clientHeight||2,k=Math.min(devicePixelRatio||1,f.ratio,Math.sqrt(f.px/(a*b)))*(atRest?1:cut),W=Math.max(2,Math.round(a*k)),H=Math.max(2,Math.round(b*k));if(W===w&&H===h)return;w=W;h=H;gl.setPixelRatio(1);gl.setSize(W,H,false);lens.size(W,H);if(g.floor)floor?.size(W,H,g.floor);if(g.top)top.size(W,H,g.top);cam.aspect=W/H;dirty=true};
  new ResizeObserver(()=>{if(inside||leaving||test!==null)size()}).observe(stage);
  /** One step of free walking, or of the walk to somewhere. */
  function step(dt){const f=free;let tx=0,tyy=0;
@@ -228,12 +252,12 @@ async function start(){
   f.h+=(1.64-f.h)*Math.min(1,dt*7)}
  let fast=false;for(const n of['keydown','keyup'])addEventListener(n,e=>fast=e.shiftKey);
  let clock=0,lastAir=0,air=false,settled=false;
- /* pictures averaged while standing still: enough to clear every jagged edge and speckle, then it rests */const FINE=24;
+ 
  const paintAll=still=>{if(!still){const g=GRADE[tier];if(g.top)top.draw(gl,scene,cam);if(g.floor)floor?.draw(gl,scene,cam)}lens.draw(scene,cam,.055,1.6/EXPO,still)};
  const kick=()=>{if(running)return;running=true;clock=0;size();dirty=true;last={};requestAnimationFrame(frame)};
  function frame(T=0){if(!(inside||leaving||test!==null)||!seen){running=false;return}
-  /* slower than it should be: take the next grade down, then draw smaller */
-  const gap=clock?T-clock:16;if(gap<250&&test===null){frames++;slow+=gap;if(frames===50){if(slow/50>26){if(tier<2)grade(tier+1);else if(cut>.7){cut-=.15;w=0;size()}}frames=slow=0}}
+  /* slower than it should be while walking: take the next grade down, then draw smaller. Half a second is enough to tell. */
+  const gap=clock?T-clock:16;if(!settled&&gap<400&&test===null){frames++;slow+=gap;if(frames>=12&&slow>450){if(slow/frames>26){if(tier<2)grade(tier+1);else if(cut>.7){cut-=.15;w=0;size()}}frames=slow=0}}else frames=slow=0;
   const dt=cl(gap/1000,0,.05);clock=T;hover();if(free&&test===null)step(dt);
   const t=want(),d=t-cur;if(!free)cur=calm||test!==null?t:Math.abs(d)<.00004?t:cur+d*(inside?.085:.12);ly+=(ty-ly)*(inside?.14:.05);lp+=(tp-lp)*(inside?.14:.05);
   const k=pose(cur);let P;
@@ -242,19 +266,21 @@ async function start(){
   if(mix){const u=cl((performance.now()-mix.t)/mix.ms),e=u*u*(3-2*u),m=mix.from;for(const n of['x','y','h','pitch','fov'])P[n]=m[n]+(P[n]-m[n])*e;P.yaw=m.yaw+near(P.yaw-m.yaw)*e;if(u===1)mix=null}
   if(free){P.fov=here.fov?here.fov+(P.fov-here.fov)*.07:P.fov;if(Math.abs(P.fov-lensAt())<.05)P.fov=lensAt()}
   here=P;if(free&&!go&&!keys.size&&T-(frame.pt||0)>350){frame.pt=T;const n=nearest(free);if(Math.abs(n*span()-roll.scrollTop)>3)park(n)}near4=P.x<-1.2&&P.x>-5.6&&P.y>0&&P.y<2.6&&P.pitch<-.12&&Math.abs(near(P.yaw))<.7;show(t);onward(cur);
-  const moving=['x','y','h','yaw','pitch','fov'].some(n=>Math.abs(P[n]-(last[n]??9))>.00003);if(moving)last={...P};
+  const moving=['x','y','h','yaw','pitch','fov'].some(n=>Math.abs(P[n]-(last[n]??9))>.00003);if(moving){last={...P};stoodAt=T;if(atRest){atRest=false;size()}}else if(!atRest&&!dirty&&test===null&&T-stoodAt>160&&!mix&&!go){atRest=true;size()}
   /* the dust keeps drifting while you stand still, about 24 times a second. Nothing else moves, so the room itself isn't drawn again. */
-  air=!calm&&test===null&&!dirty&&!moving&&T-lastAir>40&&tier<2&&!document.hidden;if(!calm&&test===null)TIME.value=T/1000;
+  air=!calm&&test===null&&!dirty&&!moving&&T-lastAir>40&&tier<1&&!document.hidden;if(!calm&&test===null)TIME.value=T/1000;
   /* standing still: use the quiet moments to sharpen the picture, one frame at a time */
-  if(!dirty&&!moving&&settled&&lens.n<FINE&&!document.hidden){lens.refine(scene,cam);if(lens.n>1&&(lens.n<4||lens.n%4===0||lens.n===FINE)){lastAir=T;paintAll(true)}requestAnimationFrame(frame);return}
+  if(!dirty&&!moving&&settled&&lens.n<GRADE[tier].fine&&!document.hidden){lens.refine(scene,cam);if(lens.n>1&&(lens.n<4||lens.n%4===0||lens.n===GRADE[tier].fine)){lastAir=T;paintAll(true)}requestAnimationFrame(frame);return}
   settled=!dirty&&!moving;
   if(dirty||moving||air){lastAir=T;cam.fov=P.fov;cam.updateProjectionMatrix();cam.position.set(P.x,P.h,-P.y);cam.rotation.set(P.pitch,P.yaw,0);cam.updateMatrixWorld();if(!air)mark();paintAll(air);dirty=false}
   requestAnimationFrame(frame)}
  /* the first view, drawn out of sight: it warms everything up, and shows how fast this device is */
  grade(test!==null?+(qs.get('q')||0):weak?1:0);await lens.warm();await breathe();sideSamples(THREE,roomScene,cells.cells,lm.show.image,info.show/info.pshow);await prime(roomScene);shade();wear(stone,await stoneTex(stone));
- const place=t=>{const k=pose(t);cam.fov=lensAt();cam.updateProjectionMatrix();cam.position.set(k.x,k.y,k.z);cam.rotation.set(k.pitch,k.yaw,0);cam.updateMatrixWorld()},c2=gl.getContext(),px1=new Uint8Array(4);
+ const place=t=>{const k=pose(t);cam.fov=lensAt();cam.updateProjectionMatrix();cam.position.set(k.x,k.y,k.z);cam.rotation.set(k.pitch,k.yaw,0);cam.updateMatrixWorld()},c2=gl.getContext(),px1=new Uint8Array(4),turn=()=>new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=r;c.port2.postMessage(0)});
+ /** How long the graphics chip needs for one picture, without making the page wait for it. */
+ const timed=async()=>{const a=performance.now();paintAll();const f=c2.fenceSync(c2.SYNC_GPU_COMMANDS_COMPLETE,0);c2.flush();for(;;){const s=c2.clientWaitSync(f,0,0);if(s!==c2.TIMEOUT_EXPIRED||performance.now()-a>1500)break;await turn()}c2.deleteSync(f);return performance.now()-a};
  const shot=(n=0)=>{const a=performance.now();paintAll();for(let i=0;i<n;i++)lens.refine(scene,cam);if(n)paintAll(true);c2.readPixels(0,0,1,1,c2.RGBA,c2.UNSIGNED_BYTE,px1);return performance.now()-a};
- place(0);shot();await breathe();if(test===null)for(;;){shot();await breathe();let b=1e9;for(let i=0;i<3;i++){b=Math.min(b,shot());await breathe()}if(b<[19,24,0][tier]||tier===2)break;grade(tier+1)}
+ place(0);if(test!==null)shot();else for(;;){await timed();await breathe();let b=1e9;for(let i=0;i<3;i++){b=Math.min(b,await timed());await breathe()}if(b<[15,22,0][tier]||tier===2)break;grade(tier+1)}
  new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()}).observe(stage);
  live={tex:stoneTex,wear,warm,kick};
  if(test!==null){window.__sb={gl,scene,cam,lens,THREE,lm,floor,top,plan,grade,shot,place,get tier(){return tier},redraw(){dirty=true}};if(qs.get('at')){const a=qs.get('at').split(',').map(Number);free={x:a[0],y:a[1],h:1.64,yaw:a[2]||0,pitch:a[3]||0,vx:0,vy:0}}}

@@ -239,6 +239,7 @@
      }
     ],
     "links": [
+     "<a href=\"~/free-stone-samples/\">Free Samples by Mail, 100+ Sq Ft</a>",
      "<a href=\"~/quartz-countertops/\">Quartz Countertops</a>",
      "<a href=\"~/granite-countertops/\">Granite Countertops</a>",
      "<a href=\"~/marble-quartzite-countertops/\">Marble and Quartzite Countertops</a>",
@@ -355,6 +356,7 @@
      }
     ],
     "links": [
+     "<a href=\"~/free-stone-samples/\">Free Samples by Mail, 100+ Sq Ft</a>",
      "<a href=\"~/granite-countertops/\">Granite Countertops</a>",
      "<a href=\"~/marble-quartzite-countertops/\">Marble and Quartzite Countertops</a>",
      "<a href=\"~/bathroom-vanity-tops/\">Bathroom Vanity Tops</a>",
@@ -467,6 +469,7 @@
      }
     ],
     "links": [
+     "<a href=\"~/free-stone-samples/\">Free Samples by Mail, 100+ Sq Ft</a>",
      "<a href=\"~/quartz-countertops/\">Quartz Countertops</a>",
      "<a href=\"~/marble-quartzite-countertops/\">Marble and Quartzite Countertops</a>",
      "<a href=\"~/soapstone-countertops/\">Soapstone Countertops</a>",
@@ -579,6 +582,7 @@
      }
     ],
     "links": [
+     "<a href=\"~/free-stone-samples/\">Free Samples by Mail, 100+ Sq Ft</a>",
      "<a href=\"~/quartz-countertops/\">Quartz Countertops</a>",
      "<a href=\"~/granite-countertops/\">Granite Countertops</a>",
      "<a href=\"~/soapstone-countertops/\">Soapstone Countertops</a>",
@@ -691,6 +695,7 @@
      }
     ],
     "links": [
+     "<a href=\"~/free-stone-samples/\">Free Samples by Mail, 100+ Sq Ft</a>",
      "<a href=\"~/granite-countertops/\">Granite Countertops</a>",
      "<a href=\"~/marble-quartzite-countertops/\">Marble and Quartzite Countertops</a>",
      "<a href=\"~/fireplace-surrounds/\">Fireplace Surrounds</a>",
@@ -1070,6 +1075,130 @@
    "source": "Service Page: Repair"
   },
   "faq_ld": true
+ },
+ "free-stone-samples": {
+  "title": "Free Countertop Samples by Mail, 100+ Sq Ft | Stone Bellisimo",
+  "desc": "Planning 100 sq ft or more of stone? Pick quartz, marble, quartzite, granite or soapstone and we’ll mail you samples, free. Stone Bellisimo, Union City, NJ.",
+  "h1": "Free stone samples, mailed to you",
+  "sub": "Planning 100 square feet or more? Pick the stones you’re deciding between and we’ll mail you samples, free.",
+  "act": [
+   "#samples",
+   "Choose my free samples"
+  ],
+  "offer": "Free stone samples by mail",
+  "crumbs": [
+   [
+    "Home",
+    "~/"
+   ],
+   [
+    "Free samples",
+    ""
+   ]
+  ],
+  "blocks": [
+   {
+    "k": "samples",
+    "h": "Pick your stones",
+    "p": "Tap every stone you’re deciding between. These show the look of each one. We’ll confirm the closest match we have before we mail it."
+   },
+   {
+    "k": "three",
+    "h": "How it works",
+    "items": [
+     {
+      "h": "Pick your stones",
+      "p": "Choose from quartz, marble, quartzite, granite and soapstone above.",
+      "a": []
+     },
+     {
+      "h": "We confirm and mail them",
+      "p": "We’ll be in touch within one business day to confirm the stones and your address. The samples and the mailing are free.",
+      "a": []
+     },
+     {
+      "h": "See them at home",
+      "p": "Compare them in your own light. When you’re ready, we’ll come measure for free and put the price in writing.",
+      "a": []
+     }
+    ]
+   },
+   {
+    "k": "reach",
+    "h": "Does your project reach 100 square feet?",
+    "ps": [
+     "Most kitchens run 30 to 60 square feet, and a big one can be 60 to 100. So 100 usually means a large kitchen with a full backsplash, a kitchen plus bathrooms or a fireplace, a whole house, or a commercial space.",
+     "The numbers here are only an example. Change them to match your project. Rough is fine, because we measure everything ourselves before we cut."
+    ]
+   },
+   {
+    "k": "two",
+    "items": [
+     {
+      "h": "Look at them morning and night.",
+      "p": "White stone can read warm under kitchen lights and cool by a window. Set each sample where it will really go, and check it at both ends of the day."
+     },
+     {
+      "h": "Put them next to what’s staying.",
+      "p": "Hold samples against your cabinets, floor and wall color. For a backsplash, stand the sample up, because stone looks different upright."
+     },
+     {
+      "h": "Expect natural stone to vary.",
+      "p": "Marble, granite and quartzite come out of the ground, so no two slabs match exactly. Use the sample for color and feel, then come choose the actual slab."
+     },
+     {
+      "h": "Working on several homes or a commercial job?",
+      "p": "Tell us about the project in the form. Builders, designers and contractors can have samples mailed to the site or the office."
+     }
+    ]
+   },
+   {
+    "k": "photos",
+    "h": "Bigger projects we’ve done"
+   },
+   {
+    "k": "faq",
+    "h": "Questions about samples",
+    "items": [
+     {
+      "q": "Who gets free samples by mail?",
+      "a": "Anyone planning a stone project of 100 square feet or more with us. That can be one large kitchen, several rooms in one house, or a commercial space."
+     },
+     {
+      "q": "Do I pay for the samples or the mailing?",
+      "a": "No. Both are free for projects of 100 square feet or more."
+     },
+     {
+      "q": "What if my project is under 100 square feet?",
+      "a": "You can still see the stone at home. Book a free in-home estimate and we’ll bring samples with us. You can also see everything at our showroom at 618 23rd Street in Union City, Monday to Friday, 8 to 5, and Saturday by appointment."
+     },
+     {
+      "q": "How do I work out my square footage?",
+      "a": "Multiply length by width in feet for each piece, then add them up. A 10 foot run of standard counter is about 21 square feet, and a 9 by 4 foot island is 36. If you’re close to 100 and not sure, send the request anyway and we’ll help you work it out."
+     },
+     {
+      "q": "Will my counters look exactly like the sample?",
+      "a": "Quartz stays very consistent from slab to slab. Marble, granite and quartzite are natural, so color and veining change from one slab to the next. That’s why we have you choose the actual slab before we cut."
+     },
+     {
+      "q": "Which stones can I ask for?",
+      "a": "Quartz, marble, quartzite, granite and soapstone. Porcelain is by consultation only, so call us about that one at <a href=\"tel:+12015531919\">201.553.1919</a>."
+     }
+    ],
+    "links": [
+     "<a href=\"~/quartz-countertops/\">Quartz Countertops</a>",
+     "<a href=\"~/marble-quartzite-countertops/\">Marble and Quartzite Countertops</a>",
+     "<a href=\"~/granite-countertops/\">Granite Countertops</a>",
+     "<a href=\"~/kitchen-countertops/\">Kitchen Countertops</a>",
+     "<a href=\"~/guides/countertop-cost-nj/\">What Countertops Cost in NJ</a>"
+    ]
+   },
+   {
+    "k": "cta",
+    "h": "Already know what you want?",
+    "p": "Skip the samples. Tell us about the project and we’ll come measure it and give you the price in writing."
+   }
+  ]
  },
  "areas-we-serve": {
   "title": "Countertop Service Areas | Union City, Hudson County & Beyond | Stone Bellisimo",
