@@ -61,6 +61,10 @@ The showroom is modeled in Blender from the shop's own video and photos. This br
 
 **Three grades of drawing.** Before the room is shown, `tour.js` times a few frames and picks one (`GRADE`): full, lighter, or plain. It steps down again if the walk ever gets choppy. While someone stands still, only the dust is redrawn.
 
+**The stones are a grid**, six across, on the homepage picture and inside the tour. The last square, More samples, walks to the racks. It becomes one sliding row only where a grid would hide the picture: a phone on its side, or with Bella's whole chat open.
+
+**The tour has two stops, the counter and the samples.** The desk and the full view were taken out. The room is still all there, so W A S D can walk to them.
+
 **Out of the windows** is one wide picture of the block (`3d/outside.webp`), drawn from the full street model, so the street itself never loads. In that model, building outlines come from OpenStreetMap (keep its credit in the footer), brick, sky and other scans are CC0 from Poly Haven, and Street View was only looked at, never copied.
 
 `src/walkthrough/3d/` holds the exported room, the baked light, the pictures and the stone textures. The Blender files and scripts are on the Angel drive, in `20-clients/stone-bellisimo/40-3d-walkthrough/blender/`:
@@ -101,7 +105,7 @@ There are two ways to call her, and both are in the chat panel and the footer:
 
 Browsers without speech recognition, such as Firefox, use the paid line for the whole conversation.
 
-**The guided tour** (`src/assets/bella/tour.json`, written by `lines.py` on the Angel drive). She introduces herself once: if she has already said hello, the tour opens with "Sure, come with me" instead. At the counter the stone shuffles while she talks, then she invites the visitor to pick one. Picking a stone during the tour, on the counter, off the racks or by asking for it, doesn't stop her: she finishes the word, says one thing about that stone, and carries on. Anyone who picks a stone is asked at the end whether to put it in their estimate. Walking off with W A S D pauses her; "keep going" brings her back. The tour stops at the counter, the sample racks, the desk and the full view from the back.
+**The guided tour** (`src/assets/bella/tour.json`, written by `lines.py` on the Angel drive). She introduces herself once: if she has already said hello, the tour opens with "Sure, come with me" instead. At the counter the stone shuffles while she talks, then she invites the visitor to pick one. Picking a stone during the tour, on the counter, off the racks or by asking for it, doesn't stop her: she finishes the word, says one thing about that stone, and carries on. Anyone who picks a stone is asked at the end whether to put it in their estimate. Walking off with W A S D pauses her; "keep going" brings her back. The tour stops at the counter and the sample racks, and ends back at the counter.
 
 **Interrupting her.** On a computer she keeps listening while she talks. Her own voice is taken out of the microphone and her own words are ignored, so she stops when a visitor says something, answers it, and goes back to the tour by herself after about eight quiet seconds. Phones can't play and listen at once: there, tap her or "Ask a question".
 
