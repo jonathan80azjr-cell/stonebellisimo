@@ -2,6 +2,7 @@
 // The homepage itself is only pictures: one of the counter, and one small strip with every stone on it. The 3D model, and the code that draws it, come in later
 // (in the background on a good connection, otherwise when someone asks to look around), so nothing on the page ever waits for them.
 import {Plan} from './plan.js';
+import {sideSamples,onSide} from './side.js';
 const B=new URL('./',import.meta.url).href,root=document.documentElement,door=document.querySelector('.door'),$=s=>door.querySelector(s);
 const roll=$('.roll'),len=$('.len'),stage=$('.stage'),canvas=$('canvas'),head=document.querySelector('header'),qs=new URLSearchParams(location.search),test=qs.get('t');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=innerWidth<=860,upright=()=>innerWidth<=innerHeight;let THREE;/* arrives with the model */
@@ -29,11 +30,11 @@ let cur=0,inside=false,leaving=false,live=null,spun=false,spin=0,auto=0,stone=0,
 const want=()=>test!==null?+test:leaving?1:inside?cl(roll.scrollTop/Math.max(1,span())):0;
 let gliding=0;function glide(t,ms){cancelAnimationFrame(auto);gliding=performance.now()+(calm?0:ms||0)+250;const a=roll.scrollTop,b=t*span(),s=performance.now();if(calm||!ms){roll.scrollTop=b;return}(function f(n){const u=cl((n-s)/ms),e=u<.5?2*u*u:1-(2-2*u)**2/2;roll.scrollTop=a+(b-a)*e;if(u<1&&inside&&!free)auto=requestAnimationFrame(f)})(s)}
 for(const e of['wheel','touchstart','pointerdown'])roll.addEventListener(e,()=>cancelAnimationFrame(auto),{passive:true});
-stops.replaceChildren(...STOPS.map(([l,t,li])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.li=li;b.onclick=()=>{hush();free?rejoin(t):glide(t,900+3200*Math.abs(t-want()))};return b}));
+stops.replaceChildren(...STOPS.map(([l,t,li])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.li=li;b.onclick=()=>{hush();ty=tp=0;free?rejoin(t):glide(t,900+3200*Math.abs(t-want()))};return b}));
 let part=-1,hush=()=>{forced=0};
 function show(t){let n;if(led)n=near4?PICK:-1;else if(free)n=forced||near4?PICK:-1;else n=STOPS[CUTS.filter(c=>t>=c).length][2];
  const at=free?zone(free):n,key=n*10+at;if(key===part)return;part=key;says.forEach((l,i)=>{l.classList.toggle('is',i===n);l.inert=i!==n});for(const b of stops.children)b.setAttribute('aria-current',+b.dataset.li===at)}
-const zone=p=>near4?PICK:p.y>4.2?-1:Math.hypot(p.x+1.6,p.y-.9)<2.3?RACK:PICK;
+const zone=p=>near4?PICK:p.y>4.2?-1:p.y<2.6&&Math.hypot(p.x+1.6,p.y-.9)<2.3?RACK:PICK;
 const rest=()=>[...document.querySelectorAll('main>*,footer')].filter(e=>e!==door);let back;
 function open(push=true){if(inside||door.classList.contains('flat'))return;settle();inside=true;pull1=0;back=document.activeElement;scrollTo(0,0);door.classList.add('in');root.classList.add('touring');head.classList.add('on');window.__lenis?.stop();rest().forEach(e=>e.inert=true);if(push)history.pushState({tour:1},'','#tour');roll.scrollTop=0;roll.focus({preventScroll:true});load();part=-1;show(0);hint();live?.kick();mark()}
 /** pop: the browser's Back button did it. down: they scrolled out of the far end, so carry on down the page. */
@@ -50,6 +51,8 @@ roll.addEventListener('touchmove',e=>{if(touchY===null)return;const y=e.touches[
 roll.addEventListener('keydown',e=>{if(e.target!==roll||e.metaKey||e.ctrlKey||e.altKey)return;const d=e.code==='PageDown'||e.code==='End'||e.code==='Space'&&!e.shiftKey?1:e.code==='PageUp'||e.code==='Home'||e.code==='Space'?-1:0;if(d&&tug(d*500,420))e.preventDefault()});
 /** The line at the bottom that says the page goes on. */
 function onward(t){const n=inside&&!led&&!free&&live?t>.975?1:0:0;if(out._n!==n){out._n=n;out.classList.toggle('is',!!n)}}
+/** Up to the counter by the wall, with the stones to pick from: it changes along with the others. */
+function toSide(){forced=1;/* the samples land beside the grid, or above it on a phone */travel(upright()?{x:-1.72,y:3.62,yaw:-1.55,pitch:-.7}:{x:-1.72,y:3.05,yaw:-1.02,pitch:-.4},()=>{forced=1})}
 $('.walk').onclick=()=>open();$('.leave').onclick=()=>close();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&inside&&!document.querySelector('.chat.open,dialog[open],header.open'))close()});
 addEventListener('popstate',()=>{if(location.hash==='#tour')open(false);else close(true)});
@@ -95,7 +98,7 @@ for(const b of[$('.walk'),$('.guide')])for(const e of['pointerenter','touchstart
 addEventListener('resize',()=>{if(!inside)mark()});
 
 /* the stones, on pictures. The strip holds the counter with each stone, small; the full picture of one comes in when it stays. */
-let STONES=[];const VIEW={d:[0.0, 35.7143, 76.6234, 64.2857],p:[11.4286, 25.0, 81.4286, 37.8571]},still=$('.still'),flip=$('.flip'),slab=$('.full'),box=$('.swatches'),tiles=[],now=$('.now'),byKey=k=>STONES.findIndex(s=>s.k===k),side=upright()?'p':'d';
+let STONES=[];const VIEW={d:[0.0, 32.1429, 100.0, 67.8571],p:[11.4286, 25.0, 88.5714, 37.8571]},still=$('.still'),flip=$('.flip'),slab=$('.full'),box=$('.swatches'),tiles=[],now=$('.now'),byKey=k=>STONES.findIndex(s=>s.k===k),side=upright()?'p':'d';
 for(const e of[flip,slab])['left','top','width','height'].forEach((k,i)=>e.style[k]=VIEW[side][i]+'%');
 function paint(i,quick){flip.style.backgroundPositionY=i/(STONES.length-1)*100+'%';slab.classList.remove('is');if(quick||!i)return;/* the first stone is the picture itself */const im=new Image;im.alt='';im.src=`${B}3d/view/${side}-${STONES[i].k}.webp`;im.decode().then(()=>{if(stone!==i)return;slab.replaceChildren(im);slab.classList.add('is')}).catch(()=>{})}
 function aimAt(i,smooth){tiles.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));const b=tiles[i];/* the row only: scrollIntoView would drag the page back up */box.scrollTo({left:b.offsetLeft-box.clientWidth/2+b.offsetWidth/2,behavior:smooth&&!calm?'smooth':'auto'})}
@@ -154,7 +157,7 @@ async function start(){
  const[glb,le,ls,sight,es,...floorPics]=files;await light('ext',le);await light('show',ls,es);const roomScene=await model(glb);await breathe();
  const aniso=Math.min(8,gl.capabilities.getMaxAnisotropy()),floor=small?null:new Mirror(0),lens=new Lens(gl,small),top=new Mirror(.92),island=[],lit=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
  const WEAR={brick:.34,block:.3,concrete:.3,tile:.2,paver:.3,asphalt:.3,road:.16,walk:.16,redbrick:.2,tanbrick:.2,brnbrick:.2,redbrick2:.15,crmbrick:.2,siding:.12,cream:.07,cherry:.16,slat:.3,timber:.3,ply:.2,orangeW:.26,forkcream:.3,darksteel:.3,black:.16,lpg:.3,steel:.2,greyA:.2,yellow:.3,lintel:.35,jamb:.35,roof:.3,paint2:.3,leather:.05,meter:.2};
- const solid=[];function put(root){for(const g of[...root.children]){const z=g.name.replace(/^p/,''),vl=g.name[0]==='p',mats={};g.traverse(o=>{if(!o.isMesh)return;const n=o.material.name,top3=/^st_(island|counter|desk)$/.test(n);
+ const solid=[];function put(root){for(const g of[...root.children]){const z=g.name.replace(/^p/,''),vl=g.name[0]==='p',mats={};g.traverse(o=>{if(!o.isMesh)return;const n=o.material.name,top3=/^st_(island|counter|desk|coffee)$/.test(n);
    if(vl&&o.geometry.attributes.color){o.geometry.setAttribute('light',o.geometry.attributes.color);o.geometry.deleteAttribute('color');
     // the bake can't light the clock face under its glass
     const L=o.geometry.attributes.light,P=o.geometry.attributes.position,at=n.startsWith('ph_wall_clock')?()=>true:null;
@@ -196,9 +199,10 @@ async function start(){
  // which stone a rack sample shows: its place in the sample sheet says so
  const sampleAt=h=>{if(!h?.uv)return null;const x=cl(h.uv.x,0,.9999)*2048,y=cl(h.uv.y,0,.9999)*2048;return y<1536?cells.cells[(y/192|0)*16+(x/128|0)]:cells.big[((y-1536)/256|0)*4+(x/512|0)]};
  const over=()=>ray.intersectObjects(samples,false)[0];
- function press(e){beam(e);hov=null;tag.classList.remove('is');if(!samples.length)return;const s=over();if(s&&s.distance<8){const i=byKey(sampleAt(s));if(i>=0){forced=1;pick(i);loose();chose(i,true);const a=Math.atan2(3.4+here.x,3.45-here.y);/* the counters are behind you at the racks, so turn and walk over to see them */if(Math.abs(near(a-here.yaw))>.75&&!led)setTimeout(()=>inside&&visit('island'),350);return}}
+ function press(e){beam(e);hov=null;tag.classList.remove('is');if(!samples.length)return;const s=over();if(s&&s.distance<8){const i=byKey(sampleAt(s));if(i>=0){forced=1;pick(i);loose();chose(i,true);const a=Math.atan2(3.4+here.x,3.45-here.y);/* the counters are behind you at the racks, so turn and walk over to see them */if(Math.abs(near(a-here.yaw))>.75&&!led&&!onSide(s.point))setTimeout(()=>inside&&visit('island'),350);return}}
   const h=ray.intersectObjects(scene.children,true).find(h=>h.object.visible&&!/^(glass|outside)$/.test(h.object.material.name));if(!h)return;
-  if(/^st_(island|counter|desk)$/.test(h.object.material.name)){if(!led)visit('island');return}
+  if(h.object.material.name==='st_coffee'&&!led)return toSide();
+  if(/^st_(island|counter|desk|coffee)$/.test(h.object.material.name)){if(!led)visit('island');return}
   door.classList.remove('nudge');void door.offsetWidth;door.classList.add('nudge')}
  stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a')||e.button)return;down=true;px=sx=e.clientX;py=sy=e.clientY;st0=e.timeStamp;stage.classList.add('drag');if(inside&&e.pointerType==='mouse')stage.setPointerCapture(e.pointerId)});
  const hovers=matchMedia('(hover:hover)').matches;stage.addEventListener('pointermove',e=>{if(!inside)return;if(!down){if(hovers&&e.pointerType==='mouse')hov=e;return}
@@ -243,7 +247,7 @@ async function start(){
   if(dirty||moving||air){lastAir=T;cam.fov=P.fov;cam.updateProjectionMatrix();cam.position.set(P.x,P.h,-P.y);cam.rotation.set(P.pitch,P.yaw,0);cam.updateMatrixWorld();if(!air)mark();paintAll(air);dirty=false}
   requestAnimationFrame(frame)}
  /* the first view, drawn out of sight: it warms everything up, and shows how fast this device is */
- grade(test!==null?+(qs.get('q')||0):weak?1:0);await lens.warm();await breathe();await prime(roomScene);shade();wear(stone,await stoneTex(stone));
+ grade(test!==null?+(qs.get('q')||0):weak?1:0);await lens.warm();await breathe();sideSamples(THREE,roomScene,cells.cells,lm.show.image,info.show/info.pshow);await prime(roomScene);shade();wear(stone,await stoneTex(stone));
  const place=t=>{const k=pose(t);cam.fov=lensAt();cam.updateProjectionMatrix();cam.position.set(k.x,k.y,k.z);cam.rotation.set(k.pitch,k.yaw,0);cam.updateMatrixWorld()},c2=gl.getContext(),px1=new Uint8Array(4);
  const shot=()=>{const a=performance.now();paintAll();c2.readPixels(0,0,1,1,c2.RGBA,c2.UNSIGNED_BYTE,px1);return performance.now()-a};
  place(0);shot();await breathe();if(test===null)for(;;){shot();await breathe();let b=1e9;for(let i=0;i<3;i++){b=Math.min(b,shot());await breathe()}if(b<[19,24,0][tier]||tier===2)break;grade(tier+1)}

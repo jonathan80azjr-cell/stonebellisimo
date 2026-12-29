@@ -63,6 +63,8 @@ The showroom is modeled in Blender from the shop's own video and photos. This br
 
 **The stones are a grid**, six across, on the homepage picture and inside the tour. The last square, More samples, walks to the racks. It becomes one sliding row only where a grid would hide the picture: a phone on its side, or with Bella's whole chat open.
 
+**The counter by the wall** (`st_coffee` in the model) changes with the others. The samples on it are built in `side.js`, not in Blender, so they need no bake: they take their light from the baked picture under them, and each one can be clicked. Pressing that counter walks up to it with the grid open (`toSide` in `tour.js`).
+
 **The tour has two stops, the counter and the samples.** The desk and the full view were taken out. The room is still all there, so W A S D can walk to them.
 
 **Out of the windows** is one wide picture of the block (`3d/outside.webp`), drawn from the full street model, so the street itself never loads. In that model, building outlines come from OpenStreetMap (keep its credit in the footer), brick, sky and other scans are CC0 from Poly Haven, and Street View was only looked at, never copied.
